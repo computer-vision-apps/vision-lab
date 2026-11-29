@@ -1,7 +1,7 @@
 # Vision Lab
 
-**CI:** workflows are written and machine-checked locally but have never run on GitHub (nothing has been pushed), so
-there is no badge.
+[![ci](https://github.com/computer-vision-apps/vision-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/computer-vision-apps/vision-lab/actions/workflows/ci.yml)
+[![dependency-audit](https://github.com/computer-vision-apps/vision-lab/actions/workflows/audit.yml/badge.svg)](https://github.com/computer-vision-apps/vision-lab/actions/workflows/audit.yml)
 
 A workbench for learning and checking how computers see. Open a synthetic sample, or your own picture or short video,
 run a named operation (grayscale, convolution, blur, Sobel/Canny, thresholds, morphology, contours, perspective,
@@ -21,7 +21,7 @@ and operating instructions. [ADR-10](docs/architecture.md#adr-10-production-dire
 
 All screenshots in `docs/screenshots/` were captured by the browser tests (Microsoft Edge) from the running app.
 
-For the current implementation task, code entry points and acceptance checks, read the [next engineering milestone](docs/architecture.md#next-engineering-milestone).
+Planned work is described in the [next engineering milestone](docs/architecture.md#next-engineering-milestone).
 
 ## Platforms and version
 
@@ -31,9 +31,9 @@ Python 3.12+ and Node 22.12+ are the declared minimums (Node is needed only to b
 
 ## Download
 
-**There is no published download.** Nothing has been pushed, signed or released. You can build the installable wheel
-yourself (below); `release/vision_lab-0.1.0-py3-none-any.whl` and its `.sha256` file appear after `npm run package`.
-The container image has been built and run locally (see "Container" below); nothing is published, pushed or signed.
+**There is no published download.** No wheel, container image or release has been published or signed. You can build
+the installable wheel yourself (below); `release/vision_lab-0.1.0-py3-none-any.whl` and its `.sha256` file appear after
+`npm run package`. The container image has been built and run locally (see "Container" below); it is not published.
 
 ## What it does
 
@@ -107,7 +107,8 @@ capabilities and a readiness health check, and `compose.yaml` publishes `127.0.0
 2026-11-23** inside WSL2 (Ubuntu 24.04, the free Docker Engine 29.1.3, BuildKit 0.30.1, Compose 2.40.3), both with
 `bash tools/verify_container.sh` and with the command above: a 141 MiB image that is healthy, passes the HTTP smoke test,
 runs as uid 10001 on a read-only root with no test tools and JSON logs, and stops cleanly. That is one machine and one
-day; the CI job for it has never run, and the image has not been scanned for OS-package vulnerabilities. Setting up the
+day; the CI `container` job builds it on GitHub (see the badge above), and the image has not been scanned for
+OS-package vulnerabilities. Setting up the
 free engine on Windows: [docs/runbook.md](docs/runbook.md) section 8. Do not publish the port on a network interface:
 the app has no sign-in.
 
@@ -161,24 +162,24 @@ build and clean-install smoke test. Results of the latest run are in
 | Wheel in a clean environment | `npm run verify:wheel` | passed: runtime lock only, outside the checkout, CLI and HTTP smoke test, graceful shutdown |
 | Dependency audit | `python tools/audit_deps.py` | 0 findings in 37 PyPI and 511 npm packages, positive control detected; needs network |
 | Under CPU load | `node tools/under-load.mjs --burners=64 -- node tools/check.mjs --e2e --audit --package` | passed (19 minutes instead of 2) |
-| Secret scan | `python tools/scan_secrets.py` | 0 findings in 229 files of the working tree (no Git history yet) |
-| Container image | `bash tools/verify_container.sh` (WSL2 or Linux); `docker compose up --build` | passed 2026-11-23 in WSL2: 141 MiB, healthy, smoke test, uid 10001, read-only root, clean stop; the same with Compose. First run found two defects (fixed). CI job never run |
+| Secret scan | `python tools/scan_secrets.py` | 0 findings in 229 files of the working tree (run before the first commit) |
+| Container image | `bash tools/verify_container.sh` (WSL2 or Linux); `docker compose up --build` | passed 2026-11-23 in WSL2: 141 MiB, healthy, smoke test, uid 10001, read-only root, clean stop; the same with Compose. First run found two defects (fixed). Hosted result: CI badge |
 | OpenCV 5.0.0.93 | same suite, throwaway venv | last run 2026-11-11 on earlier code: 348 of 349 (architecture §16); **not re-run** |
 
 **Testing starts from scenarios.** [docs/test-scenarios.md](docs/test-scenarios.md) lists every behaviour as *given /
 when / then* with an ID, a priority and the layers that prove it; each test carries its scenario's ID, and a check fails
 when a scenario has no test. Run one scenario with `npx vitest run -t "RES-03"` or `npx playwright test -g "RES-03"`.
-The same file records the latest QA pass against the running app. Automated checks do not prove WCAG conformance. Real screen readers, real phones, field performance and the hosted CI
-run have **not** been tested.
+The same file records the latest QA pass against the running app. Automated checks do not prove WCAG conformance. Real screen readers, real phones and field performance have **not**
+been tested.
 
 ## Releases and CI
 
 | Event | What runs | Status |
 |---|---|---|
-| push to `main`, pull request | `.github/workflows/ci.yml`: `gates` and `package` (Ubuntu), `container` (Ubuntu, Docker), `e2e` (Windows, Edge) | written and parsed locally, **never run on GitHub** |
-| weekly, on demand, lock-file pull requests | `.github/workflows/audit.yml`: OSV dependency audit | written, **never run** |
-| weekly | `.github/dependabot.yml`: update proposals | inert until pushed; pip lock handling unverified |
-| release, deploy | none exist | N/A: nothing is published, signed or deployed |
+| push to `main`, pull request | `.github/workflows/ci.yml`: `gates` and `package` (Ubuntu), `container` (Ubuntu, Docker), `e2e` (Windows, Edge) | runs on GitHub Actions; current result in the `ci` badge above |
+| weekly, on demand, lock-file pull requests | `.github/workflows/audit.yml`: OSV dependency audit | runs on GitHub Actions; current result in the `dependency-audit` badge |
+| weekly | `.github/dependabot.yml`: update proposals | active: opens update pull requests for review; pip lock handling unverified |
+| release, deploy | none exist | N/A: no release is published, signed or deployed |
 
 ## Layout
 
@@ -214,7 +215,7 @@ docs/                     guide.md  test-scenarios.md  architecture.md  runbook.
 - Workbench results are temporary and disappear at restart. The opt-in service API uses durable storage,
   requires an RSA-signed JWT access token and supports loopback only.
 - Untrusted pictures and video are decoded inside the server process (an operator call cannot be interrupted).
-- The container passed the WSL2 smoke test on November 23. Native Linux and macOS source runs, hosted CI, screen-reader journeys and physical phone checks still need verification.
+- The container passed the WSL2 smoke test on November 23. Native Linux and macOS source runs, screen-reader journeys and physical phone checks still need verification.
 - The Spanish text is the author's own translation and has not been reviewed by a native speaker.
 - The learning checkpoints in `docs/learning.md` are **pending the developer's own teach-back**.
 
