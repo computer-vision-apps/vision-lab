@@ -1,0 +1,101 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vision-lab"
+version = "0.1.0"
+description = "Computer-vision fundamentals laboratory: server, web app, samples and command line."
+requires-python = ">=3.12"
+dependencies = [
+  "cryptography==50.0.2",
+  "pyjwt==2.15.1",
+  "fastapi==0.162.4",
+  "numpy==2.5.4",
+  "opencv-python-headless==4.14.0.94",
+  "pillow==13.0.0",
+  "psutil==7.2.2",
+  "pydantic==2.14.3",
+  "python-multipart==0.0.33",
+  "uvicorn==0.54.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "httpx2==2.16.0",
+  "mypy==2.4.1",
+  "pytest==9.2.0",
+  "pytest-cov==7.1.0",
+  "ruff==0.17.4",
+]
+
+[project.scripts]
+vision-lab = "vision_lab.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+# `_assets/` does not exist in the repository. tools/build_package.py stages the sample fixtures and the built
+# web app there in a temporary copy of the source, so a wheel carries everything it needs to run on its own.
+vision_lab = ["py.typed", "_assets/samples/*", "_assets/web/*", "_assets/web/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers -ra"
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["vision_lab"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+exclude_also = [
+  "if __name__ == .__main__.:",
+  "raise NotImplementedError",
+  "\\.\\.\\.$",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C90", "PLR", "RUF", "S", "T20", "PT"]
+ignore = ["S101"]
+preview = true
+extend-select = ["PLR0917"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 6
+max-positional-args = 4
+max-statements = 50
+max-branches = 12
+
+[tool.ruff.lint.per-file-ignores]
+# Tests: security lints, magic numbers and argument counts do not apply to fixtures and expected values.
+# Exact float equality is intentional (results are deterministic); long lines hold readable expected literals.
+"tests/**" = ["S", "PLR2004", "PLR0913", "PLR0917", "PLR0915", "E501", "RUF069", "PT018", "PT012", "PLR6201", "PLR0914"]
+# Command-line tools report to the terminal.
+"../tools/*.py" = ["T201"]
+# Packaging and verification tools run fixed argument arrays (never a shell string) built in this repository:
+# S404 (importing subprocess) and S603 (running it) are the point of these files.
+"../tools/build_package.py" = ["S404", "S603"]
+"../tools/verify_wheel.py" = ["S404", "S603"]
+"../tools/load_test.py" = ["S404", "S603"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+mypy_path = "src"
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = ["cv2.*", "psutil.*"]
+ignore_missing_imports = true

@@ -1,0 +1,29 @@
+# Run Vision Lab in a container.   STATUS: `docker compose up --build` run on 2026-11-23 (Compose 2.40.3 in WSL2):
+# healthy, uid 10001, read-only root, capabilities dropped, published on 127.0.0.1 only, HTTP smoke test passed.
+#
+#   docker compose up --build        then open http://127.0.0.1:8000
+#
+# This app has no sign-in. The only network boundary is the published port below, and it is bound to the
+# loopback address of the host on purpose. Do NOT change it to "8000:8000" or "0.0.0.0:8000:8000" to share the
+# app with other machines; that needs the service profile (authentication, TLS), which does not exist yet.
+name: vision-lab
+
+services:
+  vision-lab:
+    build: .
+    image: vision-lab:0.1.0
+    ports:
+      - "127.0.0.1:8000:8000"
+    read_only: true # the image's files cannot be changed at run time
+    tmpfs:
+      - /tmp:size=2g,mode=1777 # the only writable place: experiment files, deleted at shutdown and by the TTL
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    mem_limit: 3g
+    cpus: 4
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      VISION_LAB_WORKERS: "2"

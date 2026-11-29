@@ -1,0 +1,819 @@
+{
+  "generatedAtUtc": "2026-11-18T02:00:41Z",
+  "machine": {
+    "python": "3.13.15",
+    "numpy": "2.5.4",
+    "opencv": "4.14.0",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "cpuCount": 16,
+    "description": "AMD Ryzen 7 7840HS w/ Radeon 780M, 8 cores / 16 threads, 31 GB RAM, Windows 11 Home",
+    "totalMemoryGb": 31.2,
+    "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD"
+  },
+  "config": {
+    "workers": 2,
+    "runsPerClient": 12,
+    "repeats": 1,
+    "concurrentUsers": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "server": "python -m vision_lab serve; metrics on and 500 sessions, otherwise defaults"
+  },
+  "apiOverhead": {
+    "/health/ready": {
+      "n": 300,
+      "p50": 1.8,
+      "p95": 2.5,
+      "p99": 2.7,
+      "max": 2.9
+    },
+    "/api/v1/limits": {
+      "n": 300,
+      "p50": 1.0,
+      "p95": 1.5,
+      "p99": 1.7,
+      "max": 2.1
+    }
+  },
+  "scenarios": [
+    {
+      "scenario": "grayscale",
+      "input": "1920x1080",
+      "concurrentUsers": 1,
+      "runs": 12,
+      "completed": 12,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 12,
+        "p50": 136.8,
+        "p95": 153.2,
+        "p99": 153.2,
+        "max": 153.2
+      },
+      "createLatencyMs": {
+        "n": 12,
+        "p50": 2.2,
+        "p95": 17.0,
+        "p99": 17.0,
+        "max": 17.0
+      },
+      "throughputPerSecond": 7.03,
+      "serverRssPeakMb": 125.3
+    },
+    {
+      "scenario": "grayscale",
+      "input": "1920x1080",
+      "concurrentUsers": 2,
+      "runs": 24,
+      "completed": 24,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 24,
+        "p50": 172.2,
+        "p95": 204.0,
+        "p99": 204.4,
+        "max": 204.4
+      },
+      "createLatencyMs": {
+        "n": 24,
+        "p50": 4.0,
+        "p95": 6.5,
+        "p99": 13.8,
+        "max": 13.8
+      },
+      "throughputPerSecond": 10.99,
+      "serverRssPeakMb": 182.6
+    },
+    {
+      "scenario": "grayscale",
+      "input": "1920x1080",
+      "concurrentUsers": 4,
+      "runs": 48,
+      "completed": 48,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 48,
+        "p50": 312.7,
+        "p95": 382.4,
+        "p99": 386.2,
+        "max": 386.2
+      },
+      "createLatencyMs": {
+        "n": 48,
+        "p50": 6.8,
+        "p95": 20.7,
+        "p99": 25.4,
+        "max": 25.4
+      },
+      "throughputPerSecond": 11.89,
+      "serverRssPeakMb": 182.0
+    },
+    {
+      "scenario": "grayscale",
+      "input": "1920x1080",
+      "concurrentUsers": 8,
+      "runs": 96,
+      "completed": 96,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 96,
+        "p50": 662.5,
+        "p95": 773.6,
+        "p99": 804.6,
+        "max": 804.6
+      },
+      "createLatencyMs": {
+        "n": 96,
+        "p50": 4.4,
+        "p95": 19.8,
+        "p99": 25.9,
+        "max": 25.9
+      },
+      "throughputPerSecond": 11.69,
+      "serverRssPeakMb": 180.0
+    },
+    {
+      "scenario": "gaussian_blur",
+      "input": "1920x1080",
+      "concurrentUsers": 1,
+      "runs": 12,
+      "completed": 12,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 12,
+        "p50": 143.1,
+        "p95": 153.3,
+        "p99": 153.3,
+        "max": 153.3
+      },
+      "createLatencyMs": {
+        "n": 12,
+        "p50": 2.4,
+        "p95": 4.2,
+        "p99": 4.2,
+        "max": 4.2
+      },
+      "throughputPerSecond": 6.87,
+      "serverRssPeakMb": 99.3
+    },
+    {
+      "scenario": "gaussian_blur",
+      "input": "1920x1080",
+      "concurrentUsers": 2,
+      "runs": 24,
+      "completed": 24,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 24,
+        "p50": 153.4,
+        "p95": 190.9,
+        "p99": 191.6,
+        "max": 191.6
+      },
+      "createLatencyMs": {
+        "n": 24,
+        "p50": 4.3,
+        "p95": 13.5,
+        "p99": 20.8,
+        "max": 20.8
+      },
+      "throughputPerSecond": 12.12,
+      "serverRssPeakMb": 117.4
+    },
+    {
+      "scenario": "gaussian_blur",
+      "input": "1920x1080",
+      "concurrentUsers": 4,
+      "runs": 48,
+      "completed": 48,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 48,
+        "p50": 269.0,
+        "p95": 298.7,
+        "p99": 317.1,
+        "max": 317.1
+      },
+      "createLatencyMs": {
+        "n": 48,
+        "p50": 3.6,
+        "p95": 11.2,
+        "p99": 21.4,
+        "max": 21.4
+      },
+      "throughputPerSecond": 14.24,
+      "serverRssPeakMb": 121.7
+    },
+    {
+      "scenario": "gaussian_blur",
+      "input": "1920x1080",
+      "concurrentUsers": 8,
+      "runs": 96,
+      "completed": 96,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 96,
+        "p50": 558.0,
+        "p95": 604.9,
+        "p99": 630.1,
+        "max": 630.1
+      },
+      "createLatencyMs": {
+        "n": 96,
+        "p50": 3.3,
+        "p95": 18.2,
+        "p99": 32.1,
+        "max": 32.1
+      },
+      "throughputPerSecond": 14.05,
+      "serverRssPeakMb": 118.5
+    },
+    {
+      "scenario": "canny",
+      "input": "1920x1080",
+      "concurrentUsers": 1,
+      "runs": 12,
+      "completed": 12,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 12,
+        "p50": 151.7,
+        "p95": 181.8,
+        "p99": 181.8,
+        "max": 181.8
+      },
+      "createLatencyMs": {
+        "n": 12,
+        "p50": 2.5,
+        "p95": 4.4,
+        "p99": 4.4,
+        "max": 4.4
+      },
+      "throughputPerSecond": 6.3,
+      "serverRssPeakMb": 129.9
+    },
+    {
+      "scenario": "canny",
+      "input": "1920x1080",
+      "concurrentUsers": 2,
+      "runs": 24,
+      "completed": 24,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 24,
+        "p50": 169.4,
+        "p95": 184.0,
+        "p99": 197.1,
+        "max": 197.1
+      },
+      "createLatencyMs": {
+        "n": 24,
+        "p50": 2.9,
+        "p95": 5.7,
+        "p99": 6.1,
+        "max": 6.1
+      },
+      "throughputPerSecond": 11.24,
+      "serverRssPeakMb": 167.0
+    },
+    {
+      "scenario": "canny",
+      "input": "1920x1080",
+      "concurrentUsers": 4,
+      "runs": 48,
+      "completed": 48,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 48,
+        "p50": 286.6,
+        "p95": 335.3,
+        "p99": 354.0,
+        "max": 354.0
+      },
+      "createLatencyMs": {
+        "n": 48,
+        "p50": 4.2,
+        "p95": 15.2,
+        "p99": 17.4,
+        "max": 17.4
+      },
+      "throughputPerSecond": 13.22,
+      "serverRssPeakMb": 177.4
+    },
+    {
+      "scenario": "canny",
+      "input": "1920x1080",
+      "concurrentUsers": 8,
+      "runs": 96,
+      "completed": 96,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 96,
+        "p50": 602.5,
+        "p95": 661.9,
+        "p99": 683.7,
+        "max": 683.7
+      },
+      "createLatencyMs": {
+        "n": 96,
+        "p50": 6.1,
+        "p95": 22.5,
+        "p99": 28.2,
+        "max": 28.2
+      },
+      "throughputPerSecond": 12.9,
+      "serverRssPeakMb": 187.5
+    },
+    {
+      "scenario": "threshold_adaptive",
+      "input": "1920x1080",
+      "concurrentUsers": 1,
+      "runs": 12,
+      "completed": 12,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 12,
+        "p50": 147.5,
+        "p95": 163.5,
+        "p99": 163.5,
+        "max": 163.5
+      },
+      "createLatencyMs": {
+        "n": 12,
+        "p50": 2.5,
+        "p95": 3.5,
+        "p99": 3.5,
+        "max": 3.5
+      },
+      "throughputPerSecond": 6.65,
+      "serverRssPeakMb": 146.8
+    },
+    {
+      "scenario": "threshold_adaptive",
+      "input": "1920x1080",
+      "concurrentUsers": 2,
+      "runs": 24,
+      "completed": 24,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 24,
+        "p50": 176.7,
+        "p95": 202.3,
+        "p99": 202.5,
+        "max": 202.5
+      },
+      "createLatencyMs": {
+        "n": 24,
+        "p50": 3.8,
+        "p95": 15.7,
+        "p99": 16.0,
+        "max": 16.0
+      },
+      "throughputPerSecond": 11.0,
+      "serverRssPeakMb": 191.3
+    },
+    {
+      "scenario": "threshold_adaptive",
+      "input": "1920x1080",
+      "concurrentUsers": 4,
+      "runs": 48,
+      "completed": 48,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 48,
+        "p50": 311.7,
+        "p95": 352.6,
+        "p99": 361.2,
+        "max": 361.2
+      },
+      "createLatencyMs": {
+        "n": 48,
+        "p50": 6.9,
+        "p95": 18.0,
+        "p99": 22.1,
+        "max": 22.1
+      },
+      "throughputPerSecond": 12.25,
+      "serverRssPeakMb": 182.4
+    },
+    {
+      "scenario": "threshold_adaptive",
+      "input": "1920x1080",
+      "concurrentUsers": 8,
+      "runs": 96,
+      "completed": 96,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 96,
+        "p50": 643.6,
+        "p95": 691.0,
+        "p99": 706.3,
+        "max": 706.3
+      },
+      "createLatencyMs": {
+        "n": 96,
+        "p50": 3.9,
+        "p95": 19.9,
+        "p99": 27.5,
+        "max": 27.5
+      },
+      "throughputPerSecond": 12.14,
+      "serverRssPeakMb": 178.6
+    },
+    {
+      "scenario": "contours",
+      "input": "1920x1080",
+      "concurrentUsers": 1,
+      "runs": 12,
+      "completed": 12,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 12,
+        "p50": 164.0,
+        "p95": 182.3,
+        "p99": 182.3,
+        "max": 182.3
+      },
+      "createLatencyMs": {
+        "n": 12,
+        "p50": 2.4,
+        "p95": 3.4,
+        "p99": 3.4,
+        "max": 3.4
+      },
+      "throughputPerSecond": 5.84,
+      "serverRssPeakMb": 142.8
+    },
+    {
+      "scenario": "contours",
+      "input": "1920x1080",
+      "concurrentUsers": 2,
+      "runs": 24,
+      "completed": 24,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 24,
+        "p50": 189.3,
+        "p95": 231.8,
+        "p99": 232.0,
+        "max": 232.0
+      },
+      "createLatencyMs": {
+        "n": 24,
+        "p50": 4.1,
+        "p95": 5.9,
+        "p99": 6.3,
+        "max": 6.3
+      },
+      "throughputPerSecond": 9.85,
+      "serverRssPeakMb": 179.5
+    },
+    {
+      "scenario": "contours",
+      "input": "1920x1080",
+      "concurrentUsers": 4,
+      "runs": 48,
+      "completed": 48,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 48,
+        "p50": 362.4,
+        "p95": 396.5,
+        "p99": 409.7,
+        "max": 409.7
+      },
+      "createLatencyMs": {
+        "n": 48,
+        "p50": 8.1,
+        "p95": 20.1,
+        "p99": 24.3,
+        "max": 24.3
+      },
+      "throughputPerSecond": 10.68,
+      "serverRssPeakMb": 190.1
+    },
+    {
+      "scenario": "contours",
+      "input": "1920x1080",
+      "concurrentUsers": 8,
+      "runs": 96,
+      "completed": 96,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 96,
+        "p50": 750.1,
+        "p95": 808.8,
+        "p99": 827.5,
+        "max": 827.5
+      },
+      "createLatencyMs": {
+        "n": 96,
+        "p50": 7.7,
+        "p95": 25.1,
+        "p99": 51.3,
+        "max": 51.3
+      },
+      "throughputPerSecond": 10.42,
+      "serverRssPeakMb": 192.3
+    },
+    {
+      "scenario": "grayscale",
+      "input": "4000x3000",
+      "concurrentUsers": 1,
+      "runs": 12,
+      "completed": 12,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 12,
+        "p50": 700.7,
+        "p95": 777.3,
+        "p99": 777.3,
+        "max": 777.3
+      },
+      "createLatencyMs": {
+        "n": 12,
+        "p50": 2.8,
+        "p95": 3.8,
+        "p99": 3.8,
+        "max": 3.8
+      },
+      "throughputPerSecond": 1.39,
+      "serverRssPeakMb": 406.4
+    },
+    {
+      "scenario": "grayscale",
+      "input": "4000x3000",
+      "concurrentUsers": 2,
+      "runs": 24,
+      "completed": 24,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 24,
+        "p50": 893.7,
+        "p95": 931.9,
+        "p99": 936.8,
+        "max": 936.8
+      },
+      "createLatencyMs": {
+        "n": 24,
+        "p50": 4.0,
+        "p95": 6.3,
+        "p99": 6.5,
+        "max": 6.5
+      },
+      "throughputPerSecond": 2.22,
+      "serverRssPeakMb": 692.8
+    },
+    {
+      "scenario": "grayscale",
+      "input": "4000x3000",
+      "concurrentUsers": 4,
+      "runs": 48,
+      "completed": 48,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 48,
+        "p50": 1901.3,
+        "p95": 2299.1,
+        "p99": 2393.9,
+        "max": 2393.9
+      },
+      "createLatencyMs": {
+        "n": 48,
+        "p50": 5.6,
+        "p95": 11.9,
+        "p99": 18.2,
+        "max": 18.2
+      },
+      "throughputPerSecond": 2.03,
+      "serverRssPeakMb": 705.6
+    },
+    {
+      "scenario": "grayscale",
+      "input": "4000x3000",
+      "concurrentUsers": 8,
+      "runs": 96,
+      "completed": 96,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 96,
+        "p50": 3399.7,
+        "p95": 3757.8,
+        "p99": 4011.7,
+        "max": 4011.7
+      },
+      "createLatencyMs": {
+        "n": 96,
+        "p50": 3.8,
+        "p95": 19.1,
+        "p99": 25.2,
+        "max": 25.2
+      },
+      "throughputPerSecond": 2.29,
+      "serverRssPeakMb": 672.5
+    },
+    {
+      "scenario": "canny",
+      "input": "4000x3000",
+      "concurrentUsers": 1,
+      "runs": 12,
+      "completed": 12,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 12,
+        "p50": 674.1,
+        "p95": 734.1,
+        "p99": 734.1,
+        "max": 734.1
+      },
+      "createLatencyMs": {
+        "n": 12,
+        "p50": 2.9,
+        "p95": 4.3,
+        "p99": 4.3,
+        "max": 4.3
+      },
+      "throughputPerSecond": 1.46,
+      "serverRssPeakMb": 388.2
+    },
+    {
+      "scenario": "canny",
+      "input": "4000x3000",
+      "concurrentUsers": 2,
+      "runs": 24,
+      "completed": 24,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 24,
+        "p50": 823.9,
+        "p95": 883.5,
+        "p99": 889.1,
+        "max": 889.1
+      },
+      "createLatencyMs": {
+        "n": 24,
+        "p50": 3.4,
+        "p95": 7.2,
+        "p99": 8.2,
+        "max": 8.2
+      },
+      "throughputPerSecond": 2.37,
+      "serverRssPeakMb": 655.6
+    },
+    {
+      "scenario": "canny",
+      "input": "4000x3000",
+      "concurrentUsers": 4,
+      "runs": 48,
+      "completed": 48,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 48,
+        "p50": 1610.3,
+        "p95": 1726.4,
+        "p99": 1743.0,
+        "max": 1743.0
+      },
+      "createLatencyMs": {
+        "n": 48,
+        "p50": 3.9,
+        "p95": 14.3,
+        "p99": 21.9,
+        "max": 21.9
+      },
+      "throughputPerSecond": 2.44,
+      "serverRssPeakMb": 697.7
+    },
+    {
+      "scenario": "canny",
+      "input": "4000x3000",
+      "concurrentUsers": 8,
+      "runs": 96,
+      "completed": 96,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 96,
+        "p50": 3248.0,
+        "p95": 3346.0,
+        "p99": 3445.9,
+        "max": 3445.9
+      },
+      "createLatencyMs": {
+        "n": 96,
+        "p50": 3.8,
+        "p95": 22.8,
+        "p99": 35.0,
+        "max": 35.0
+      },
+      "throughputPerSecond": 2.43,
+      "serverRssPeakMb": 646.8
+    },
+    {
+      "scenario": "video_motion",
+      "input": "sample clip, 120 frames",
+      "concurrentUsers": 1,
+      "runs": 12,
+      "completed": 12,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 12,
+        "p50": 399.3,
+        "p95": 481.9,
+        "p99": 481.9,
+        "max": 481.9
+      },
+      "createLatencyMs": {
+        "n": 12,
+        "p50": 2.3,
+        "p95": 11.1,
+        "p99": 11.1,
+        "max": 11.1
+      },
+      "throughputPerSecond": 2.3,
+      "serverRssPeakMb": 102.4
+    },
+    {
+      "scenario": "video_motion",
+      "input": "sample clip, 120 frames",
+      "concurrentUsers": 2,
+      "runs": 24,
+      "completed": 24,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 24,
+        "p50": 533.1,
+        "p95": 577.6,
+        "p99": 579.1,
+        "max": 579.1
+      },
+      "createLatencyMs": {
+        "n": 24,
+        "p50": 3.3,
+        "p95": 7.9,
+        "p99": 8.0,
+        "max": 8.0
+      },
+      "throughputPerSecond": 3.54,
+      "serverRssPeakMb": 118.7
+    },
+    {
+      "scenario": "video_motion",
+      "input": "sample clip, 120 frames",
+      "concurrentUsers": 4,
+      "runs": 48,
+      "completed": 48,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 48,
+        "p50": 1040.1,
+        "p95": 1129.4,
+        "p99": 1135.0,
+        "max": 1135.0
+      },
+      "createLatencyMs": {
+        "n": 48,
+        "p50": 4.1,
+        "p95": 8.0,
+        "p99": 15.4,
+        "max": 15.4
+      },
+      "throughputPerSecond": 3.7,
+      "serverRssPeakMb": 123.3
+    },
+    {
+      "scenario": "video_motion",
+      "input": "sample clip, 120 frames",
+      "concurrentUsers": 8,
+      "runs": 96,
+      "completed": 96,
+      "failures": {},
+      "totalLatencyMs": {
+        "n": 96,
+        "p50": 2287.4,
+        "p95": 2935.0,
+        "p99": 3086.2,
+        "max": 3086.2
+      },
+      "createLatencyMs": {
+        "n": 96,
+        "p50": 3.7,
+        "p95": 21.9,
+        "p99": 35.7,
+        "max": 35.7
+      },
+      "throughputPerSecond": 3.28,
+      "serverRssPeakMb": 123.5
+    }
+  ],
+  "metricsCrossCheck": {
+    "clientCountedRuns": 1440,
+    "serverCountedJobs": 1440,
+    "agree": true
+  },
+  "note": "Single machine, single run of the tool, anonymous sessions on loopback. Not a capacity guarantee.",
+  "shutdown": "graceful"
+}

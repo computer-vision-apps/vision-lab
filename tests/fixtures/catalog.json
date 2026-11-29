@@ -1,0 +1,848 @@
+{
+  "operators": [
+    {
+      "id": "identity",
+      "kind": "image",
+      "group": "pixels",
+      "params": []
+    },
+    {
+      "id": "grayscale",
+      "kind": "image",
+      "group": "pixels",
+      "params": [
+        {
+          "name": "method",
+          "kind": "enum",
+          "default": "numpy",
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "choices": [
+            "numpy",
+            "opencv"
+          ],
+          "odd": false
+        }
+      ]
+    },
+    {
+      "id": "channel",
+      "kind": "image",
+      "group": "pixels",
+      "params": [
+        {
+          "name": "channel",
+          "kind": "enum",
+          "default": "r",
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "choices": [
+            "b",
+            "g",
+            "r",
+            "h",
+            "s",
+            "v"
+          ],
+          "odd": false
+        }
+      ]
+    },
+    {
+      "id": "resize",
+      "kind": "image",
+      "group": "pixels",
+      "params": [
+        {
+          "name": "scale",
+          "kind": "float",
+          "default": 0.5,
+          "minimum": 0.1,
+          "maximum": 8.0,
+          "step": 0.05,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "interpolation",
+          "kind": "enum",
+          "default": "bilinear_numpy",
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "choices": [
+            "nearest_numpy",
+            "bilinear_numpy",
+            "nearest_opencv",
+            "bilinear_opencv"
+          ],
+          "odd": false
+        }
+      ]
+    },
+    {
+      "id": "crop",
+      "kind": "image",
+      "group": "pixels",
+      "params": [
+        {
+          "name": "x",
+          "kind": "float",
+          "default": 0.25,
+          "minimum": 0.0,
+          "maximum": 0.95,
+          "step": 0.01,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "y",
+          "kind": "float",
+          "default": 0.25,
+          "minimum": 0.0,
+          "maximum": 0.95,
+          "step": 0.01,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "width",
+          "kind": "float",
+          "default": 0.5,
+          "minimum": 0.05,
+          "maximum": 1.0,
+          "step": 0.01,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "height",
+          "kind": "float",
+          "default": 0.5,
+          "minimum": 0.05,
+          "maximum": 1.0,
+          "step": 0.01,
+          "choices": [],
+          "odd": false
+        }
+      ]
+    },
+    {
+      "id": "convolve",
+      "kind": "image",
+      "group": "filters",
+      "params": [
+        {
+          "name": "kernel",
+          "kind": "enum",
+          "default": "sharpen",
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "choices": [
+            "identity",
+            "box",
+            "gaussian",
+            "sharpen",
+            "sobel_x",
+            "sobel_y",
+            "laplacian",
+            "emboss"
+          ],
+          "odd": false
+        },
+        {
+          "name": "border",
+          "kind": "enum",
+          "default": "reflect101",
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "choices": [
+            "zero",
+            "replicate",
+            "reflect",
+            "reflect101"
+          ],
+          "odd": false
+        },
+        {
+          "name": "mode",
+          "kind": "enum",
+          "default": "correlation",
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "choices": [
+            "correlation",
+            "convolution"
+          ],
+          "odd": false
+        },
+        {
+          "name": "bias",
+          "kind": "int",
+          "default": 0,
+          "minimum": 0.0,
+          "maximum": 128.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        }
+      ]
+    },
+    {
+      "id": "box_blur",
+      "kind": "image",
+      "group": "filters",
+      "params": [
+        {
+          "name": "ksize",
+          "kind": "int",
+          "default": 5,
+          "minimum": 3.0,
+          "maximum": 31.0,
+          "step": 2.0,
+          "choices": [],
+          "odd": true
+        }
+      ]
+    },
+    {
+      "id": "gaussian_blur",
+      "kind": "image",
+      "group": "filters",
+      "params": [
+        {
+          "name": "ksize",
+          "kind": "int",
+          "default": 5,
+          "minimum": 3.0,
+          "maximum": 31.0,
+          "step": 2.0,
+          "choices": [],
+          "odd": true
+        },
+        {
+          "name": "sigma",
+          "kind": "float",
+          "default": 0.0,
+          "minimum": 0.0,
+          "maximum": 20.0,
+          "step": 0.1,
+          "choices": [],
+          "odd": false
+        }
+      ]
+    },
+    {
+      "id": "median_blur",
+      "kind": "image",
+      "group": "filters",
+      "params": [
+        {
+          "name": "ksize",
+          "kind": "int",
+          "default": 5,
+          "minimum": 3.0,
+          "maximum": 31.0,
+          "step": 2.0,
+          "choices": [],
+          "odd": true
+        }
+      ]
+    },
+    {
+      "id": "sobel",
+      "kind": "image",
+      "group": "filters",
+      "params": [
+        {
+          "name": "ksize",
+          "kind": "int",
+          "default": 3,
+          "minimum": 3.0,
+          "maximum": 7.0,
+          "step": 2.0,
+          "choices": [],
+          "odd": true
+        }
+      ]
+    },
+    {
+      "id": "canny",
+      "kind": "image",
+      "group": "filters",
+      "params": [
+        {
+          "name": "low",
+          "kind": "int",
+          "default": 50,
+          "minimum": 0.0,
+          "maximum": 500.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "high",
+          "kind": "int",
+          "default": 150,
+          "minimum": 0.0,
+          "maximum": 1000.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "aperture",
+          "kind": "int",
+          "default": 3,
+          "minimum": 3.0,
+          "maximum": 7.0,
+          "step": 2.0,
+          "choices": [],
+          "odd": true
+        },
+        {
+          "name": "l2_gradient",
+          "kind": "bool",
+          "default": false,
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "pre_blur",
+          "kind": "int",
+          "default": 1,
+          "minimum": 1.0,
+          "maximum": 15.0,
+          "step": 2.0,
+          "choices": [],
+          "odd": true
+        }
+      ]
+    },
+    {
+      "id": "threshold_global",
+      "kind": "image",
+      "group": "regions",
+      "params": [
+        {
+          "name": "mode",
+          "kind": "enum",
+          "default": "otsu",
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "choices": [
+            "binary",
+            "binary_inv",
+            "trunc",
+            "tozero",
+            "otsu",
+            "triangle"
+          ],
+          "odd": false
+        },
+        {
+          "name": "value",
+          "kind": "int",
+          "default": 127,
+          "minimum": 0.0,
+          "maximum": 255.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        }
+      ]
+    },
+    {
+      "id": "threshold_adaptive",
+      "kind": "image",
+      "group": "regions",
+      "params": [
+        {
+          "name": "method",
+          "kind": "enum",
+          "default": "gaussian",
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "choices": [
+            "mean",
+            "gaussian"
+          ],
+          "odd": false
+        },
+        {
+          "name": "block_size",
+          "kind": "int",
+          "default": 31,
+          "minimum": 3.0,
+          "maximum": 99.0,
+          "step": 2.0,
+          "choices": [],
+          "odd": true
+        },
+        {
+          "name": "offset",
+          "kind": "float",
+          "default": 10.0,
+          "minimum": -30.0,
+          "maximum": 30.0,
+          "step": 0.5,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "invert",
+          "kind": "bool",
+          "default": false,
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "choices": [],
+          "odd": false
+        }
+      ]
+    },
+    {
+      "id": "morphology",
+      "kind": "image",
+      "group": "regions",
+      "params": [
+        {
+          "name": "operation",
+          "kind": "enum",
+          "default": "open",
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "choices": [
+            "erode",
+            "dilate",
+            "open",
+            "close",
+            "gradient"
+          ],
+          "odd": false
+        },
+        {
+          "name": "shape",
+          "kind": "enum",
+          "default": "rect",
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "choices": [
+            "rect",
+            "ellipse",
+            "cross"
+          ],
+          "odd": false
+        },
+        {
+          "name": "ksize",
+          "kind": "int",
+          "default": 3,
+          "minimum": 1.0,
+          "maximum": 21.0,
+          "step": 2.0,
+          "choices": [],
+          "odd": true
+        },
+        {
+          "name": "iterations",
+          "kind": "int",
+          "default": 1,
+          "minimum": 1.0,
+          "maximum": 5.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "binarize",
+          "kind": "bool",
+          "default": true,
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "choices": [],
+          "odd": false
+        }
+      ]
+    },
+    {
+      "id": "contours",
+      "kind": "image",
+      "group": "regions",
+      "params": [
+        {
+          "name": "threshold",
+          "kind": "int",
+          "default": 0,
+          "minimum": 0.0,
+          "maximum": 255.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "invert",
+          "kind": "bool",
+          "default": false,
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "min_area",
+          "kind": "int",
+          "default": 50,
+          "minimum": 0.0,
+          "maximum": 100000.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        }
+      ]
+    },
+    {
+      "id": "perspective",
+      "kind": "image",
+      "group": "geometry",
+      "params": [
+        {
+          "name": "tl_x",
+          "kind": "float",
+          "default": 0.1,
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "step": 0.01,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "tl_y",
+          "kind": "float",
+          "default": 0.1,
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "step": 0.01,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "tr_x",
+          "kind": "float",
+          "default": 0.9,
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "step": 0.01,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "tr_y",
+          "kind": "float",
+          "default": 0.1,
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "step": 0.01,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "br_x",
+          "kind": "float",
+          "default": 0.9,
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "step": 0.01,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "br_y",
+          "kind": "float",
+          "default": 0.9,
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "step": 0.01,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "bl_x",
+          "kind": "float",
+          "default": 0.1,
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "step": 0.01,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "bl_y",
+          "kind": "float",
+          "default": 0.9,
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "step": 0.01,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "aspect",
+          "kind": "float",
+          "default": 0.0,
+          "minimum": 0.0,
+          "maximum": 5.0,
+          "step": 0.01,
+          "choices": [],
+          "odd": false
+        }
+      ]
+    },
+    {
+      "id": "video_sample",
+      "kind": "video",
+      "group": "video",
+      "params": [
+        {
+          "name": "every_nth",
+          "kind": "int",
+          "default": 2,
+          "minimum": 1.0,
+          "maximum": 30.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        }
+      ]
+    },
+    {
+      "id": "video_motion",
+      "kind": "video",
+      "group": "video",
+      "params": [
+        {
+          "name": "every_nth",
+          "kind": "int",
+          "default": 2,
+          "minimum": 1.0,
+          "maximum": 30.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "history",
+          "kind": "int",
+          "default": 60,
+          "minimum": 10.0,
+          "maximum": 500.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "var_threshold",
+          "kind": "float",
+          "default": 16.0,
+          "minimum": 4.0,
+          "maximum": 100.0,
+          "step": 0.5,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "open_ksize",
+          "kind": "int",
+          "default": 3,
+          "minimum": 1.0,
+          "maximum": 9.0,
+          "step": 2.0,
+          "choices": [],
+          "odd": true
+        },
+        {
+          "name": "min_area",
+          "kind": "int",
+          "default": 30,
+          "minimum": 1.0,
+          "maximum": 5000.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        }
+      ]
+    }
+  ],
+  "groups": [
+    "filters",
+    "geometry",
+    "pixels",
+    "regions",
+    "video"
+  ],
+  "samples": [
+    "shapes",
+    "lines-noise",
+    "uneven-light",
+    "card-perspective",
+    "tiny-pattern",
+    "gradient-ramp",
+    "moving-blob",
+    "moving-blob-webm"
+  ],
+  "errorCodes": [
+    "invalid_request",
+    "invalid_parameter",
+    "unknown_operator",
+    "unknown_sample",
+    "unsupported_media_type",
+    "corrupt_media",
+    "unsupported_codec",
+    "payload_too_large",
+    "dimensions_too_large",
+    "duration_too_long",
+    "resource_limit",
+    "not_found",
+    "cancelled",
+    "processing_failed",
+    "forbidden_origin",
+    "missing_client_header",
+    "authentication_required",
+    "idempotency_conflict",
+    "internal_error"
+  ],
+  "reasons": [
+    "type",
+    "range",
+    "odd",
+    "choice",
+    "unknown",
+    "order",
+    "degenerate"
+  ],
+  "whats": [
+    "experiments",
+    "sessions",
+    "storage",
+    "experiment_bytes",
+    "pending_uploads",
+    "stored_frames",
+    "analysis_busy"
+  ],
+  "suites": [
+    "edges",
+    "thresholds",
+    "convolution",
+    "resize",
+    "perspective",
+    "motion"
+  ],
+  "tables": {
+    "edges_by_noise": [
+      "noise",
+      "detector",
+      "predicted",
+      "precision",
+      "recall",
+      "f1"
+    ],
+    "threshold_by_scene": [
+      "scene",
+      "method",
+      "iou",
+      "precision",
+      "recall"
+    ],
+    "convolution_by_border": [
+      "border",
+      "kernels",
+      "max_diff",
+      "differing_pixels"
+    ],
+    "convolution_border_mismatch": [
+      "kernel",
+      "numpy_border",
+      "opencv_border",
+      "max_diff",
+      "mean_diff",
+      "differing_pixels"
+    ],
+    "resize_agreement": [
+      "method",
+      "scale",
+      "width",
+      "height",
+      "max_diff",
+      "mean_diff",
+      "differing_pixels"
+    ],
+    "perspective_shape": [
+      "mode",
+      "width",
+      "height",
+      "ratio",
+      "true_ratio",
+      "content_error"
+    ],
+    "motion_by_history": [
+      "history",
+      "mean_error_px",
+      "moving_found",
+      "moving_frames",
+      "still_found",
+      "still_frames",
+      "false_detections",
+      "first_lost_frame"
+    ],
+    "motion_trace_history_30": [
+      "frame",
+      "true_x",
+      "true_y",
+      "found_x",
+      "found_y",
+      "error_px"
+    ]
+  },
+  "tableValues": [
+    "adaptive_gaussian",
+    "adaptive_mean",
+    "auto",
+    "bilinear",
+    "canny_blur5",
+    "canny_raw",
+    "even",
+    "global_fixed_127",
+    "global_otsu",
+    "hinted",
+    "nearest",
+    "reflect",
+    "reflect101",
+    "replicate",
+    "sharpen",
+    "uneven",
+    "zero"
+  ],
+  "gallery": [
+    "edges_canny_raw",
+    "edges_canny_blur5",
+    "threshold_global_otsu",
+    "threshold_adaptive_gaussian",
+    "perspective_auto",
+    "perspective_hinted"
+  ]
+}

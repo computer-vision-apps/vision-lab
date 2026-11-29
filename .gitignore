@@ -1,0 +1,42 @@
+# dependencies and build output
+node_modules/
+dist/
+release/
+build/
+# staged only inside a temporary copy by tools/build_package.py; must never appear in the source tree
+backend/src/vision_lab/_assets/
+.venv/
+*.egg-info/
+__pycache__/
+*.py[cod]
+*.tsbuildinfo
+
+# caches, coverage and test output
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.vite/
+.coverage
+.coverage.*
+htmlcov/
+coverage/
+playwright-report/
+test-results/
+
+# runtime data: uploads, derived output and experiment stores are ephemeral
+.tmp/
+data/
+*.log
+
+# secrets and machine configuration (this app reads real environment variables only)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# editor / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

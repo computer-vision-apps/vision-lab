@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "generator": "tools/generate_samples.py",
+  "opencv": "4.14.0",
+  "samples": [
+    {
+      "id": "shapes",
+      "file": "shapes.png",
+      "kind": "image",
+      "width": 320,
+      "height": 240,
+      "bytes": 3155,
+      "sha256": "9040684d82283a85f8bb5702b162c6d6ef421d20fc09cd5ffe7799a21bd8aecf",
+      "license": "project-generated; no third-party content; reuse terms follow the repository (owner has not chosen a license yet)",
+      "source": "synthetic.shapes_scene()",
+      "suggested": {
+        "operator": "contours",
+        "parameters": {
+          "threshold": 0,
+          "invert": true,
+          "min_area": 50
+        }
+      }
+    },
+    {
+      "id": "lines-noise",
+      "file": "lines-noise.png",
+      "kind": "image",
+      "width": 320,
+      "height": 240,
+      "bytes": 92382,
+      "sha256": "c7ad7534ac751438247a40b731a36ad25f4dcaeecc7ac6bb6e84e91de2eee0a7",
+      "license": "project-generated; no third-party content; reuse terms follow the repository (owner has not chosen a license yet)",
+      "source": "synthetic.lines_scene(noise_sigma=14, seed=11)",
+      "suggested": {
+        "operator": "canny",
+        "parameters": {
+          "low": 50,
+          "high": 150
+        }
+      }
+    },
+    {
+      "id": "uneven-light",
+      "file": "uneven-light.png",
+      "kind": "image",
+      "width": 320,
+      "height": 240,
+      "bytes": 63575,
+      "sha256": "36756ce59edb60acbf75291f00d6d5b9f82f842e2771ba0e5e6589c857f0854b",
+      "license": "project-generated; no third-party content; reuse terms follow the repository (owner has not chosen a license yet)",
+      "source": "synthetic.uneven_light_scene(seed=3)",
+      "suggested": {
+        "operator": "threshold_adaptive",
+        "parameters": {
+          "block_size": 31,
+          "offset": 10
+        }
+      }
+    },
+    {
+      "id": "card-perspective",
+      "file": "card-perspective.png",
+      "kind": "image",
+      "width": 400,
+      "height": 300,
+      "bytes": 13221,
+      "sha256": "a095b5c25f6b2787a32661288cf7bc37454fab0caf5d570dd9ce84a6d0e0c752",
+      "license": "project-generated; no third-party content; reuse terms follow the repository (owner has not chosen a license yet)",
+      "source": "synthetic.card_scene()",
+      "suggested": {
+        "operator": "perspective",
+        "parameters": {
+          "tl_x": 0.175,
+          "tl_y": 0.1667,
+          "tr_x": 0.85,
+          "tr_y": 0.2667,
+          "br_x": 0.9,
+          "br_y": 0.8667,
+          "bl_x": 0.125,
+          "bl_y": 0.7667,
+          "aspect": 1.3333
+        }
+      }
+    },
+    {
+      "id": "tiny-pattern",
+      "file": "tiny-pattern.png",
+      "kind": "image",
+      "width": 16,
+      "height": 16,
+      "bytes": 134,
+      "sha256": "123a77806d83795f768f493eaeb2df4a5a4d7f9075b020d34777031c6e5c2134",
+      "license": "project-generated; no third-party content; reuse terms follow the repository (owner has not chosen a license yet)",
+      "source": "synthetic.tiny_pattern()",
+      "suggested": {
+        "operator": "resize",
+        "parameters": {
+          "scale": 8.0,
+          "interpolation": "nearest_numpy"
+        }
+      }
+    },
+    {
+      "id": "gradient-ramp",
+      "file": "gradient-ramp.png",
+      "kind": "image",
+      "width": 256,
+      "height": 64,
+      "bytes": 395,
+      "sha256": "032b639fe2ddfc7c6755461acee9b9785e9cc7659c728d062f4aa793bf635154",
+      "license": "project-generated; no third-party content; reuse terms follow the repository (owner has not chosen a license yet)",
+      "source": "synthetic.gradient_ramp()",
+      "suggested": {
+        "operator": "threshold_global",
+        "parameters": {
+          "mode": "binary",
+          "value": 127
+        }
+      }
+    },
+    {
+      "id": "moving-blob",
+      "file": "moving-blob.mp4",
+      "kind": "video",
+      "width": 160,
+      "height": 120,
+      "frames": 120,
+      "fps": 30.0,
+      "bytes": 38271,
+      "sha256": "ea539d3b2217cacada6ebe798edd081468bc3820f5fd63311c54469d278291fb",
+      "license": "project-generated; no third-party content; reuse terms follow the repository (owner has not chosen a license yet)",
+      "source": "tools/generate_samples.py blob_clip(seed=5)",
+      "suggested": {
+        "operator": "video_motion",
+        "parameters": {
+          "every_nth": 2,
+          "history": 60
+        }
+      }
+    },
+    {
+      "id": "moving-blob-webm",
+      "file": "moving-blob-webm.webm",
+      "kind": "video",
+      "width": 160,
+      "height": 120,
+      "frames": 120,
+      "fps": 30.0,
+      "bytes": 416029,
+      "sha256": "12bd5a3ffb4b6d25f27b847f556ead24dd9b1a726044f3bf8e4467c322c0c9f7",
+      "license": "project-generated; no third-party content; reuse terms follow the repository (owner has not chosen a license yet)",
+      "source": "tools/generate_samples.py blob_clip(seed=5)",
+      "suggested": {
+        "operator": "video_motion",
+        "parameters": {
+          "every_nth": 2,
+          "history": 60
+        }
+      }
+    }
+  ]
+}

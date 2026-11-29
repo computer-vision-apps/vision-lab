@@ -1,0 +1,796 @@
+{
+  "schemaVersion": 1,
+  "suites": [
+    {
+      "suite": "edges",
+      "generatedAtUtc": "2026-11-11T14:48:50Z",
+      "elapsedSeconds": 0.074,
+      "environment": {
+        "python": "3.13.15",
+        "numpy": "2.5.4",
+        "opencv": "4.14.0",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "machine": "AMD64",
+        "cpuCount": 16
+      },
+      "tables": [
+        {
+          "id": "edges_by_noise",
+          "columns": [
+            "noise",
+            "detector",
+            "predicted",
+            "precision",
+            "recall",
+            "f1"
+          ],
+          "rows": [
+            [
+              0.0,
+              "canny_raw",
+              1949,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              0.0,
+              "canny_blur5",
+              1950,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              6.0,
+              "canny_raw",
+              2071,
+              0.9831,
+              1.0,
+              0.9915
+            ],
+            [
+              6.0,
+              "canny_blur5",
+              2003,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              12.0,
+              "canny_raw",
+              17430,
+              0.1322,
+              1.0,
+              0.2335
+            ],
+            [
+              12.0,
+              "canny_blur5",
+              2005,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              18.0,
+              "canny_raw",
+              25970,
+              0.0947,
+              1.0,
+              0.173
+            ],
+            [
+              18.0,
+              "canny_blur5",
+              2010,
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              24.0,
+              "canny_raw",
+              27373,
+              0.0933,
+              1.0,
+              0.1707
+            ],
+            [
+              24.0,
+              "canny_blur5",
+              2089,
+              0.9617,
+              1.0,
+              0.9805
+            ]
+          ]
+        }
+      ],
+      "gallery": [
+        {
+          "id": "edges_canny_raw"
+        },
+        {
+          "id": "edges_canny_blur5"
+        }
+      ]
+    },
+    {
+      "suite": "thresholds",
+      "generatedAtUtc": "2026-11-11T14:48:50Z",
+      "elapsedSeconds": 0.016,
+      "environment": {
+        "python": "3.13.15",
+        "numpy": "2.5.4",
+        "opencv": "4.14.0",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "machine": "AMD64",
+        "cpuCount": 16
+      },
+      "tables": [
+        {
+          "id": "threshold_by_scene",
+          "columns": [
+            "scene",
+            "method",
+            "iou",
+            "precision",
+            "recall"
+          ],
+          "rows": [
+            [
+              "even",
+              "global_fixed_127",
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              "even",
+              "global_otsu",
+              1.0,
+              1.0,
+              1.0
+            ],
+            [
+              "even",
+              "adaptive_mean",
+              0.9999,
+              0.9999,
+              1.0
+            ],
+            [
+              "even",
+              "adaptive_gaussian",
+              0.9999,
+              0.9999,
+              1.0
+            ],
+            [
+              "uneven",
+              "global_fixed_127",
+              0.4404,
+              0.4404,
+              1.0
+            ],
+            [
+              "uneven",
+              "global_otsu",
+              0.3895,
+              0.3895,
+              1.0
+            ],
+            [
+              "uneven",
+              "adaptive_mean",
+              0.9998,
+              0.9998,
+              1.0
+            ],
+            [
+              "uneven",
+              "adaptive_gaussian",
+              0.9999,
+              0.9999,
+              1.0
+            ]
+          ]
+        }
+      ],
+      "gallery": [
+        {
+          "id": "threshold_global_otsu"
+        },
+        {
+          "id": "threshold_adaptive_gaussian"
+        }
+      ]
+    },
+    {
+      "suite": "convolution",
+      "generatedAtUtc": "2026-11-11T14:48:50Z",
+      "elapsedSeconds": 0.429,
+      "environment": {
+        "python": "3.13.15",
+        "numpy": "2.5.4",
+        "opencv": "4.14.0",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "machine": "AMD64",
+        "cpuCount": 16
+      },
+      "tables": [
+        {
+          "id": "convolution_by_border",
+          "columns": [
+            "border",
+            "kernels",
+            "max_diff",
+            "differing_pixels"
+          ],
+          "rows": [
+            [
+              "zero",
+              8,
+              0,
+              0
+            ],
+            [
+              "replicate",
+              8,
+              0,
+              0
+            ],
+            [
+              "reflect",
+              8,
+              0,
+              0
+            ],
+            [
+              "reflect101",
+              8,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "id": "convolution_border_mismatch",
+          "columns": [
+            "kernel",
+            "numpy_border",
+            "opencv_border",
+            "max_diff",
+            "mean_diff",
+            "differing_pixels"
+          ],
+          "rows": [
+            [
+              "sharpen",
+              "zero",
+              "reflect101",
+              131,
+              0.900104,
+              1078
+            ],
+            [
+              "sharpen",
+              "replicate",
+              "reflect101",
+              58,
+              0.170651,
+              957
+            ],
+            [
+              "sharpen",
+              "reflect101",
+              "reflect101",
+              0,
+              0.0,
+              0
+            ]
+          ]
+        }
+      ],
+      "gallery": []
+    },
+    {
+      "suite": "resize",
+      "generatedAtUtc": "2026-11-11T14:48:51Z",
+      "elapsedSeconds": 0.308,
+      "environment": {
+        "python": "3.13.15",
+        "numpy": "2.5.4",
+        "opencv": "4.14.0",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "machine": "AMD64",
+        "cpuCount": 16
+      },
+      "tables": [
+        {
+          "id": "resize_agreement",
+          "columns": [
+            "method",
+            "scale",
+            "width",
+            "height",
+            "max_diff",
+            "mean_diff",
+            "differing_pixels"
+          ],
+          "rows": [
+            [
+              "nearest",
+              0.5,
+              160,
+              120,
+              0,
+              0.0,
+              0
+            ],
+            [
+              "nearest",
+              0.75,
+              240,
+              180,
+              0,
+              0.0,
+              0
+            ],
+            [
+              "nearest",
+              1.5,
+              480,
+              360,
+              0,
+              0.0,
+              0
+            ],
+            [
+              "nearest",
+              2.0,
+              640,
+              480,
+              0,
+              0.0,
+              0
+            ],
+            [
+              "nearest",
+              4.0,
+              1280,
+              960,
+              0,
+              0.0,
+              0
+            ],
+            [
+              "bilinear",
+              0.5,
+              160,
+              120,
+              1,
+              0.059288,
+              1181
+            ],
+            [
+              "bilinear",
+              0.75,
+              240,
+              180,
+              1,
+              0.022631,
+              1082
+            ],
+            [
+              "bilinear",
+              1.5,
+              480,
+              360,
+              1,
+              0.020459,
+              3774
+            ],
+            [
+              "bilinear",
+              2.0,
+              640,
+              480,
+              1,
+              0.001044,
+              904
+            ],
+            [
+              "bilinear",
+              4.0,
+              1280,
+              960,
+              1,
+              0.000843,
+              3002
+            ]
+          ]
+        }
+      ],
+      "gallery": []
+    },
+    {
+      "suite": "perspective",
+      "generatedAtUtc": "2026-11-11T14:48:51Z",
+      "elapsedSeconds": 0.013,
+      "environment": {
+        "python": "3.13.15",
+        "numpy": "2.5.4",
+        "opencv": "4.14.0",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "machine": "AMD64",
+        "cpuCount": 16
+      },
+      "tables": [
+        {
+          "id": "perspective_shape",
+          "columns": [
+            "mode",
+            "width",
+            "height",
+            "ratio",
+            "true_ratio",
+            "content_error"
+          ],
+          "rows": [
+            [
+              "auto",
+              311,
+              181,
+              1.718,
+              1.333,
+              4.76
+            ],
+            [
+              "hinted",
+              311,
+              234,
+              1.329,
+              1.333,
+              4.24
+            ]
+          ]
+        }
+      ],
+      "gallery": [
+        {
+          "id": "perspective_auto"
+        },
+        {
+          "id": "perspective_hinted"
+        }
+      ]
+    },
+    {
+      "suite": "motion",
+      "generatedAtUtc": "2026-11-11T14:48:51Z",
+      "elapsedSeconds": 0.278,
+      "environment": {
+        "python": "3.13.15",
+        "numpy": "2.5.4",
+        "opencv": "4.14.0",
+        "platform": "Windows-11-10.0.26300-SP0",
+        "machine": "AMD64",
+        "cpuCount": 16
+      },
+      "tables": [
+        {
+          "id": "motion_by_history",
+          "columns": [
+            "history",
+            "mean_error_px",
+            "moving_found",
+            "moving_frames",
+            "still_found",
+            "still_frames",
+            "false_detections",
+            "first_lost_frame"
+          ],
+          "rows": [
+            [
+              15,
+              6.667,
+              52,
+              70,
+              1,
+              40,
+              0,
+              51
+            ],
+            [
+              30,
+              3.714,
+              69,
+              70,
+              3,
+              40,
+              0,
+              53
+            ],
+            [
+              60,
+              1.765,
+              69,
+              70,
+              5,
+              40,
+              0,
+              55
+            ],
+            [
+              200,
+              1.433,
+              69,
+              70,
+              11,
+              40,
+              0,
+              61
+            ]
+          ]
+        },
+        {
+          "id": "motion_trace_history_30",
+          "columns": [
+            "frame",
+            "true_x",
+            "true_y",
+            "found_x",
+            "found_y",
+            "error_px"
+          ],
+          "rows": [
+            [
+              0,
+              80,
+              60,
+              79.5,
+              59.5,
+              0.71
+            ],
+            [
+              4,
+              97,
+              74,
+              100.9,
+              77.9,
+              5.46
+            ],
+            [
+              8,
+              112,
+              84,
+              118.0,
+              87.9,
+              7.16
+            ],
+            [
+              12,
+              124,
+              90,
+              129.7,
+              91.9,
+              5.95
+            ],
+            [
+              16,
+              132,
+              88,
+              137.8,
+              86.1,
+              6.08
+            ],
+            [
+              20,
+              135,
+              81,
+              136.7,
+              75.4,
+              5.88
+            ],
+            [
+              24,
+              132,
+              69,
+              130.5,
+              65.1,
+              4.21
+            ],
+            [
+              28,
+              124,
+              55,
+              122.0,
+              52.7,
+              3.11
+            ],
+            [
+              32,
+              112,
+              42,
+              110.4,
+              40.3,
+              2.36
+            ],
+            [
+              36,
+              97,
+              33,
+              94.4,
+              32.0,
+              2.8
+            ],
+            [
+              40,
+              80,
+              30,
+              77.6,
+              29.7,
+              2.41
+            ],
+            [
+              44,
+              63,
+              34,
+              60.9,
+              34.8,
+              2.23
+            ],
+            [
+              48,
+              48,
+              43,
+              46.1,
+              44.4,
+              2.29
+            ],
+            [
+              52,
+              41,
+              50,
+              37.8,
+              55.0,
+              5.94
+            ],
+            [
+              56,
+              41,
+              50,
+              null,
+              null,
+              null
+            ],
+            [
+              60,
+              41,
+              50,
+              null,
+              null,
+              null
+            ],
+            [
+              64,
+              41,
+              50,
+              null,
+              null,
+              null
+            ],
+            [
+              68,
+              41,
+              50,
+              null,
+              null,
+              null
+            ],
+            [
+              72,
+              41,
+              50,
+              null,
+              null,
+              null
+            ],
+            [
+              76,
+              41,
+              50,
+              null,
+              null,
+              null
+            ],
+            [
+              80,
+              41,
+              50,
+              null,
+              null,
+              null
+            ],
+            [
+              84,
+              41,
+              50,
+              null,
+              null,
+              null
+            ],
+            [
+              88,
+              41,
+              50,
+              null,
+              null,
+              null
+            ],
+            [
+              92,
+              36,
+              56,
+              33.2,
+              59.3,
+              4.35
+            ],
+            [
+              96,
+              28,
+              70,
+              26.7,
+              72.7,
+              2.99
+            ],
+            [
+              100,
+              25,
+              82,
+              24.0,
+              86.3,
+              4.4
+            ],
+            [
+              104,
+              28,
+              89,
+              30.7,
+              93.9,
+              5.59
+            ],
+            [
+              108,
+              36,
+              89,
+              41.1,
+              88.5,
+              5.13
+            ],
+            [
+              112,
+              48,
+              83,
+              50.6,
+              81.7,
+              2.91
+            ],
+            [
+              116,
+              63,
+              72,
+              64.2,
+              71.1,
+              1.44
+            ]
+          ]
+        }
+      ],
+      "gallery": []
+    }
+  ]
+}

@@ -1,0 +1,340 @@
+{
+  "schemaVersion": 1,
+  "measuredAt": "2026-11-11T08:49:03-0600",
+  "repeatsPerImageOperator": 10,
+  "machine": {
+    "python": "3.13.15",
+    "numpy": "2.5.4",
+    "opencv": "4.14.0",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "cpuCount": 16,
+    "processor": "AMD64 Family 25 Model 116 Stepping 1, AuthenticAMD",
+    "logicalCpus": 16,
+    "ramGb": 31.2
+  },
+  "images": [
+    {
+      "operator": "identity",
+      "input": "320x240",
+      "status": "completed",
+      "medianMs": 0.028,
+      "minMs": 0.005,
+      "maxMs": 0.606,
+      "rssPeakMb": 69.69
+    },
+    {
+      "operator": "identity",
+      "input": "1920x1080",
+      "status": "completed",
+      "medianMs": 1.492,
+      "minMs": 1.151,
+      "maxMs": 1.663,
+      "rssPeakMb": 81.79
+    },
+    {
+      "operator": "grayscale",
+      "input": "320x240",
+      "status": "completed",
+      "medianMs": 1.043,
+      "minMs": 0.81,
+      "maxMs": 1.167,
+      "rssPeakMb": 70.56
+    },
+    {
+      "operator": "grayscale",
+      "input": "1920x1080",
+      "status": "completed",
+      "medianMs": 47.154,
+      "minMs": 45.451,
+      "maxMs": 50.757,
+      "rssPeakMb": 124.39
+    },
+    {
+      "operator": "channel",
+      "input": "320x240",
+      "status": "completed",
+      "medianMs": 0.226,
+      "minMs": 0.073,
+      "maxMs": 0.48,
+      "rssPeakMb": 70.2
+    },
+    {
+      "operator": "channel",
+      "input": "1920x1080",
+      "status": "completed",
+      "medianMs": 2.743,
+      "minMs": 2.557,
+      "maxMs": 3.019,
+      "rssPeakMb": 80.52
+    },
+    {
+      "operator": "resize",
+      "input": "320x240",
+      "status": "completed",
+      "medianMs": 2.986,
+      "minMs": 2.282,
+      "maxMs": 4.154,
+      "rssPeakMb": 72.89
+    },
+    {
+      "operator": "resize",
+      "input": "1920x1080",
+      "status": "completed",
+      "medianMs": 125.182,
+      "minMs": 120.273,
+      "maxMs": 142.36,
+      "rssPeakMb": 191.45
+    },
+    {
+      "operator": "crop",
+      "input": "320x240",
+      "status": "completed",
+      "medianMs": 0.015,
+      "minMs": 0.01,
+      "maxMs": 0.159,
+      "rssPeakMb": 70.84
+    },
+    {
+      "operator": "crop",
+      "input": "1920x1080",
+      "status": "completed",
+      "medianMs": 0.357,
+      "minMs": 0.295,
+      "maxMs": 0.541,
+      "rssPeakMb": 78.27
+    },
+    {
+      "operator": "convolve",
+      "input": "320x240",
+      "status": "completed",
+      "medianMs": 12.293,
+      "minMs": 10.683,
+      "maxMs": 13.919,
+      "rssPeakMb": 77.86
+    },
+    {
+      "operator": "convolve",
+      "input": "1920x1080",
+      "status": "completed",
+      "medianMs": 260.169,
+      "minMs": 246.876,
+      "maxMs": 379.769,
+      "rssPeakMb": 272.92
+    },
+    {
+      "operator": "box_blur",
+      "input": "320x240",
+      "status": "completed",
+      "medianMs": 0.194,
+      "minMs": 0.18,
+      "maxMs": 0.448,
+      "rssPeakMb": 71.15
+    },
+    {
+      "operator": "box_blur",
+      "input": "1920x1080",
+      "status": "completed",
+      "medianMs": 6.796,
+      "minMs": 6.209,
+      "maxMs": 9.166,
+      "rssPeakMb": 87.84
+    },
+    {
+      "operator": "gaussian_blur",
+      "input": "320x240",
+      "status": "completed",
+      "medianMs": 0.119,
+      "minMs": 0.04,
+      "maxMs": 0.471,
+      "rssPeakMb": 71.96
+    },
+    {
+      "operator": "gaussian_blur",
+      "input": "1920x1080",
+      "status": "completed",
+      "medianMs": 2.609,
+      "minMs": 2.116,
+      "maxMs": 2.957,
+      "rssPeakMb": 90.26
+    },
+    {
+      "operator": "median_blur",
+      "input": "320x240",
+      "status": "completed",
+      "medianMs": 0.465,
+      "minMs": 0.454,
+      "maxMs": 0.685,
+      "rssPeakMb": 72.48
+    },
+    {
+      "operator": "median_blur",
+      "input": "1920x1080",
+      "status": "completed",
+      "medianMs": 6.896,
+      "minMs": 6.365,
+      "maxMs": 7.574,
+      "rssPeakMb": 89.34
+    },
+    {
+      "operator": "sobel",
+      "input": "320x240",
+      "status": "completed",
+      "medianMs": 1.273,
+      "minMs": 1.061,
+      "maxMs": 1.695,
+      "rssPeakMb": 72.49
+    },
+    {
+      "operator": "sobel",
+      "input": "1920x1080",
+      "status": "completed",
+      "medianMs": 42.284,
+      "minMs": 39.753,
+      "maxMs": 47.267,
+      "rssPeakMb": 126.11
+    },
+    {
+      "operator": "canny",
+      "input": "320x240",
+      "status": "completed",
+      "medianMs": 1.032,
+      "minMs": 0.817,
+      "maxMs": 1.963,
+      "rssPeakMb": 74.9
+    },
+    {
+      "operator": "canny",
+      "input": "1920x1080",
+      "status": "completed",
+      "medianMs": 28.893,
+      "minMs": 27.312,
+      "maxMs": 30.141,
+      "rssPeakMb": 128.6
+    },
+    {
+      "operator": "threshold_global",
+      "input": "320x240",
+      "status": "completed",
+      "medianMs": 0.406,
+      "minMs": 0.388,
+      "maxMs": 0.783,
+      "rssPeakMb": 76.75
+    },
+    {
+      "operator": "threshold_global",
+      "input": "1920x1080",
+      "status": "completed",
+      "medianMs": 25.409,
+      "minMs": 24.441,
+      "maxMs": 27.745,
+      "rssPeakMb": 128.25
+    },
+    {
+      "operator": "threshold_adaptive",
+      "input": "320x240",
+      "status": "completed",
+      "medianMs": 1.182,
+      "minMs": 0.907,
+      "maxMs": 1.67,
+      "rssPeakMb": 76.26
+    },
+    {
+      "operator": "threshold_adaptive",
+      "input": "1920x1080",
+      "status": "completed",
+      "medianMs": 34.995,
+      "minMs": 33.565,
+      "maxMs": 46.448,
+      "rssPeakMb": 130.08
+    },
+    {
+      "operator": "morphology",
+      "input": "320x240",
+      "status": "completed",
+      "medianMs": 1.209,
+      "minMs": 0.954,
+      "maxMs": 1.713,
+      "rssPeakMb": 75.31
+    },
+    {
+      "operator": "morphology",
+      "input": "1920x1080",
+      "status": "completed",
+      "medianMs": 27.762,
+      "minMs": 26.031,
+      "maxMs": 29.841,
+      "rssPeakMb": 128.73
+    },
+    {
+      "operator": "contours",
+      "input": "320x240",
+      "status": "completed",
+      "medianMs": 0.453,
+      "minMs": 0.427,
+      "maxMs": 0.878,
+      "rssPeakMb": 77.58
+    },
+    {
+      "operator": "contours",
+      "input": "1920x1080",
+      "status": "completed",
+      "medianMs": 26.016,
+      "minMs": 25.029,
+      "maxMs": 27.263,
+      "rssPeakMb": 134.27
+    },
+    {
+      "operator": "perspective",
+      "input": "320x240",
+      "status": "completed",
+      "medianMs": 0.377,
+      "minMs": 0.364,
+      "maxMs": 0.678,
+      "rssPeakMb": 75.45
+    },
+    {
+      "operator": "perspective",
+      "input": "1920x1080",
+      "status": "completed",
+      "medianMs": 3.174,
+      "minMs": 2.633,
+      "maxMs": 4.086,
+      "rssPeakMb": 89.34
+    }
+  ],
+  "videos": [
+    {
+      "operator": "video_sample",
+      "input": "160x120, 120 frames @ 30 fps, every 2nd",
+      "processedFrames": 60,
+      "sourceFps": 30.0,
+      "processedFps": 62021.91,
+      "endToEndFps": 178.78,
+      "videoSecondsPerWallSecond": 11.92,
+      "medianMs": 0.012,
+      "p95Ms": 0.027,
+      "wallSeconds": 0.3356,
+      "rssPeakMb": 88.8
+    },
+    {
+      "operator": "video_motion",
+      "input": "160x120, 120 frames @ 30 fps, every 2nd",
+      "processedFrames": 60,
+      "sourceFps": 30.0,
+      "processedFps": 1400.47,
+      "endToEndFps": 131.58,
+      "videoSecondsPerWallSecond": 8.77,
+      "medianMs": 0.598,
+      "p95Ms": 1.463,
+      "wallSeconds": 0.456,
+      "rssPeakMb": 92.44
+    }
+  ],
+  "numpyVsOpenCV": {
+    "picture": "1920x1080x3",
+    "kernel": "sharpen",
+    "numpyMedianMs": 217.627,
+    "opencvMedianMs": 2.236
+  }
+}

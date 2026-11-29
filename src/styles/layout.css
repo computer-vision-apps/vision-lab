@@ -1,0 +1,155 @@
+.skip-link {
+  position: absolute;
+  inset-inline-start: var(--space-3);
+  inset-block-start: -4rem;
+  padding: var(--space-2) var(--space-4);
+  background: var(--surface);
+  border: 2px solid var(--focus);
+  border-radius: var(--radius);
+  z-index: 10;
+}
+.skip-link:focus { inset-block-start: var(--space-3); }
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-4) var(--space-4) var(--space-2);
+  max-width: 80rem;
+  margin: 0 auto;
+}
+.app-header h1 { margin: 0; }
+.tagline { margin: 0; color: var(--text-muted); max-width: 42rem; }
+.lang-picker { display: flex; align-items: center; gap: var(--space-2); }
+
+.main-nav { max-width: 80rem; margin: 0 auto; padding: 0 var(--space-4); }
+.main-nav ul { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
+.main-nav button { border-radius: var(--radius); }
+.main-nav button[aria-current='page'] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+main {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+main:focus { outline: none; }
+main > section > h2 { outline-offset: 4px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+}
+.stack > * + * { margin-block-start: var(--space-4); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.muted { color: var(--text-muted); }
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--info-bg);
+}
+.banner.error { background: var(--danger-bg); border-color: var(--danger); }
+.banner.success { background: var(--success-bg); border-color: var(--success); }
+
+.sample-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--space-4);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.sample-card { display: flex; flex-direction: column; gap: var(--space-2); }
+.sample-card img {
+  width: 100%;
+  height: 9rem;
+  object-fit: contain;
+  image-rendering: pixelated;
+  background: repeating-conic-gradient(var(--canvas-a) 0% 25%, var(--canvas-b) 0% 50%) 50% / 16px 16px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.sample-card h3 { margin: 0; }
+.sample-card .actions { margin-block-start: auto; }
+
+.inspector-grid {
+  display: grid;
+  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.panes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.pane-frame {
+  overflow: auto;
+  max-height: 28rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: repeating-conic-gradient(var(--canvas-a) 0% 25%, var(--canvas-b) 0% 50%) 50% / 16px 16px;
+}
+.pane-frame[data-selected='true'] { border-color: var(--accent); border-width: 2px; }
+.pane-stage { position: relative; display: inline-block; line-height: 0; min-width: 100%; }
+.pane-stage img { display: block; image-rendering: pixelated; cursor: crosshair; }
+.pane-hit {
+  display: block;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  min-height: 0;
+  line-height: 0;
+}
+.pane-hit:hover:not(:disabled) { background: transparent; }
+.pane-stage { position: relative; display: inline-block; min-width: 100%; }
+.pane-marker {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  translate: -50% -50%;
+  border: 2px solid var(--marker);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3px #000;
+  pointer-events: none;
+}
+
+.param-list { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-4); }
+.param { display: grid; gap: var(--space-1); }
+.param .controls { display: grid; grid-template-columns: minmax(0, 1fr) 6.5rem; gap: var(--space-3); align-items: center; }
+.field-error { color: var(--danger); font-weight: 600; margin: 0; }
+
+/* The label column may take up to 60% and then wraps; a plain `max-content` column could not shrink, so at 200% text
+   size a long label pushed the readout 20 px past the viewport (found by tests/e2e/sections.spec.ts once it measured
+   the settled page). `max-width` lets the grid shrink inside a flex row; `minmax(0, 1fr)` lets values wrap. */
+.kv { display: grid; grid-template-columns: fit-content(60%) minmax(0, 1fr); gap: var(--space-1) var(--space-4); margin: 0; max-width: 100%; }
+.kv dt { color: var(--text-muted); overflow-wrap: anywhere; }
+.kv dd { margin: 0; overflow-wrap: anywhere; }
+
+.matrix td, .matrix th { text-align: center; }
+.swatch { display: inline-block; width: 1.25rem; height: 1.25rem; border: 1px solid var(--text); vertical-align: middle; }
+.spark-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: var(--space-4); }
+.spark svg { width: 100%; height: 6rem; display: block; background: var(--surface-2); border-radius: 4px; }
+
+.scroll-x { overflow-x: auto; }
+
+@media (max-width: 860px) {
+  .inspector-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .panes { grid-template-columns: minmax(0, 1fr); }
+  .param .controls { grid-template-columns: minmax(0, 1fr) 5.5rem; }
+  .kv { grid-template-columns: minmax(0, 1fr); }
+}
