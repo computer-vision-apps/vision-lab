@@ -15,6 +15,7 @@ from types import TracebackType
 import psutil
 
 from vision_lab.core.types import JsonValue
+from vision_lab.errors import ErrorCode, LabError
 
 _SAMPLE_INTERVAL_SECONDS = 0.01
 
@@ -58,14 +59,34 @@ class ResourceMonitor:
         }
 
 
-def measure[T](function: Callable[[], T], repeats: int) -> tuple[T, dict[str, JsonValue]]:
+class CpuBudget:
+    """The CPU time one job may use, counted on the worker thread that runs it (`time.thread_time`).
+
+    A single OpenCV or onnxruntime call cannot be interrupted, so the budget is checked between calls: after each
+    timing repeat and after each video frame. Helper threads inside those libraries are not counted. 0 = no limit.
+    """
+
+    def __init__(self, seconds: float) -> None:
+        self.seconds = seconds
+        self._start = time.thread_time()
+
+    def check(self) -> None:
+        if self.seconds > 0 and time.thread_time() - self._start > self.seconds:
+            raise LabError(ErrorCode.RESOURCE_LIMIT, what="cpu_time", limit=round(self.seconds))
+
+
+def measure[T](
+    function: Callable[[], T], repeats: int, budget: CpuBudget | None = None
+) -> tuple[T, dict[str, JsonValue]]:
     """Run `function` once as warm-up, then `repeats` timed runs. Returns the last result and the stats."""
     samples: list[float] = []
+    check = budget.check if budget is not None else (lambda: None)
     with ResourceMonitor() as monitor:
         started = time.perf_counter()
         result = function()
         warmup_ms = (time.perf_counter() - started) * 1000.0
         for _ in range(repeats):
+            check()
             started = time.perf_counter()
             result = function()
             samples.append((time.perf_counter() - started) * 1000.0)

@@ -11,6 +11,9 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from vision_lab.errors import HTTP_STATUS, ErrorCode, LabError
 
+TOO_MANY_REQUESTS = 429
+DEFAULT_RETRY_SECONDS = 30
+
 
 def correlation_id_of(scope_or_request: Any) -> str:
     state = scope_or_request.get("state") if isinstance(scope_or_request, dict) else scope_or_request.scope.get("state")
@@ -22,6 +25,9 @@ def error_response(code: ErrorCode, params: dict[str, Any], correlation_id: str)
     headers = {"Cache-Control": "no-store"}
     if code == ErrorCode.AUTHENTICATION_REQUIRED:
         headers["WWW-Authenticate"] = "Bearer"
+    if HTTP_STATUS[code] == TOO_MANY_REQUESTS:  # every 429 says when to come back
+        retry = params.get("retryAfter")
+        headers["Retry-After"] = str(retry if isinstance(retry, int) and retry > 0 else DEFAULT_RETRY_SECONDS)
     return JSONResponse(body, status_code=HTTP_STATUS[code], headers=headers)
 
 

@@ -31,6 +31,7 @@ REQUIRED = (
     "vision_lab/_assets/samples/manifest.json",
     "vision_lab/_assets/web/index.html",
     f"vision_lab/_assets/web/{CONTENT_FILE}",
+    "vision_lab/_assets/models/register.json",
 )
 FORBIDDEN_PARTS = ("__pycache__", "tests/", ".env", ".map")  # caches, tests, env files, source maps
 MAX_WHEEL_BYTES = 20 * 1024 * 1024
@@ -68,6 +69,8 @@ def stage(target: Path, web: Path, samples: Path) -> None:
     assets = target / "src" / "vision_lab" / "_assets"
     shutil.copytree(samples, assets / "samples")
     shutil.copytree(web, assets / "web")
+    (assets / "models").mkdir()
+    shutil.copy2(ROOT / "models" / "register.json", assets / "models" / "register.json")  # the list, never weights
 
 
 def build(staged: Path, output: Path) -> Path:

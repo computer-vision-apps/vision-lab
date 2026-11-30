@@ -110,6 +110,7 @@ async def prepare_experiment(
 async def create_experiment(
     request: Request, response: Response, session: SessionDep, state: StateDep
 ) -> CreatedExperiment:
+    state.admit(request)  # demo mode: rate and capacity are checked before the body is read
     new, data, fmt = await prepare_experiment(request, state.samples, state.settings.limits)
     state.store.reserve_payload(len(data))
     try:
@@ -124,6 +125,8 @@ async def create_experiment(
 
 @router.get("", response_model=list[ExperimentView])
 def list_experiments(session: SessionDep, state: StateDep) -> list[ExperimentView]:
+    if not session:  # demo mode: nobody has run anything in this browser yet
+        return []
     return [view_snapshot(e.snapshot()) for e in reversed(state.store.list(session))]
 
 

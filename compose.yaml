@@ -1,11 +1,11 @@
-# Run Vision Lab in a container.   STATUS: `docker compose up --build` run on 2026-11-23 (Compose 2.40.3 in WSL2):
-# healthy, uid 10001, read-only root, capabilities dropped, published on 127.0.0.1 only, HTTP smoke test passed.
+# Run Vision Lab in a container.
 #
-#   docker compose up --build        then open http://127.0.0.1:8000
+#   docker compose up --build vision-lab           the workbench for you alone: http://127.0.0.1:8000
+#   docker compose --profile demo up --build -d demo caddy
+#                                                  the public demo behind Caddy (automatic HTTPS); see docs/deploy.md
 #
-# This app has no sign-in. The only network boundary is the published port below, and it is bound to the
-# loopback address of the host on purpose. Do NOT change it to "8000:8000" or "0.0.0.0:8000:8000" to share the
-# app with other machines; that needs the service profile (authentication, TLS), which does not exist yet.
+# The workbench has no sign-in, so its port is published on the host's loopback address only. Do not change that
+# to share it: use the demo profile, which is built for strangers (rate limits, short-lived files, a banner).
 name: vision-lab
 
 services:
@@ -27,3 +27,66 @@ services:
     stop_grace_period: 30s
     environment:
       VISION_LAB_WORKERS: "2"
+
+  # The public demo. Caddy (below) terminates HTTPS and is the only service reachable from the internet. The demo
+  # port is also published on the host's loopback address so you can smoke-test it without Caddy.
+  demo:
+    profiles: [demo]
+    build: .
+    image: vision-lab:0.1.0
+    ports:
+      - "127.0.0.1:8000:8000"
+    read_only: true
+    tmpfs:
+      - /tmp:size=1g,mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    mem_limit: 2g
+    cpus: 2
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      VISION_LAB_MODE: demo
+      # The public name, plus the loopback names used by the smoke test. Set VISION_LAB_DOMAIN in .env next to
+      # this file (Compose reads that file; the app itself never does).
+      VISION_LAB_ALLOWED_HOSTS: "${VISION_LAB_DOMAIN:-localhost},localhost,127.0.0.1"
+      VISION_LAB_TRUSTED_PROXIES: "172.30.0.0/24" # only Caddy, on the private network below, may set X-Forwarded-For
+      VISION_LAB_WORKERS: "2"
+      VISION_LAB_DEMO_MAX_ACTIVE_JOBS: "4"
+      VISION_LAB_DEMO_RATE_PER_MINUTE: "12"
+      VISION_LAB_JOB_CPU_SECONDS: "30"
+      VISION_LAB_EXPERIMENT_TTL_SECONDS: "1800"
+      VISION_LAB_MAX_SESSIONS: "500"
+    networks: [demo-net]
+
+  caddy:
+    profiles: [demo]
+    # Resolved from Docker Hub on 2026-11-30 (tag 2.11.9-alpine). Move it deliberately when you update.
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data # certificates: keep this volume, or Let's Encrypt rate limits may lock you out
+      - caddy-config:/config
+    environment:
+      VISION_LAB_DOMAIN: "${VISION_LAB_DOMAIN:-localhost}"
+    depends_on:
+      demo:
+        condition: service_healthy
+    restart: unless-stopped
+    networks: [demo-net]
+
+networks:
+  demo-net:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  caddy-data:
+  caddy-config:

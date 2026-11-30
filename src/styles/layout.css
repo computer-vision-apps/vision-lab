@@ -127,7 +127,7 @@ main > section > h2 { outline-offset: 4px; }
 }
 
 .param-list { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-4); }
-.param { display: grid; gap: var(--space-1); }
+.param { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
 .param .controls { display: grid; grid-template-columns: minmax(0, 1fr) 6.5rem; gap: var(--space-3); align-items: center; }
 .field-error { color: var(--danger); font-weight: 600; margin: 0; }
 
@@ -152,4 +152,15 @@ main > section > h2 { outline-offset: 4px; }
   .panes { grid-template-columns: minmax(0, 1fr); }
   .param .controls { grid-template-columns: minmax(0, 1fr) 5.5rem; }
   .kv { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Public demo notice: shown above every section when the server runs in demo mode. */
+.demo-banner {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--info-bg);
+  color: var(--text);
+  border-block-end: 2px solid var(--accent);
+  font-weight: 600;
+  text-align: center;
 }

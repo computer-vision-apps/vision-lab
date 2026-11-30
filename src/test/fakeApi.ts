@@ -23,6 +23,8 @@ export const LIMITS: Limits = {
   storedFrames: 90,
   timingRepeats: 20,
   experimentsPerSession: 12,
+  mode: 'local',
+  retentionMinutes: 30,
 };
 
 const VIDEO_SAMPLES = new Set(['moving-blob', 'moving-blob-webm', 'motorway-clip']);

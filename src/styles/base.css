@@ -45,6 +45,11 @@ select {
   color: inherit;
 }
 
+/* A select is as wide as its longest option; long operation names must not widen the page at 320 px. */
+select {
+  max-width: 100%;
+}
+
 button,
 select,
 input[type='number'],

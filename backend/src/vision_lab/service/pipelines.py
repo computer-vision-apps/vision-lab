@@ -20,7 +20,7 @@ from vision_lab.io.images import decode_image
 from vision_lab.io.video_source import probe_video, read_sampled_frames, scratch_media
 from vision_lab.service.experiment import Experiment, FrameRef
 from vision_lab.service.store import ExperimentStore
-from vision_lab.service.timing import ResourceMonitor, measure
+from vision_lab.service.timing import CpuBudget, ResourceMonitor, measure
 
 
 def array_digest(array: Image) -> str:
@@ -39,7 +39,8 @@ def run_image(
     experiment.input_info = image_info(image)
     run = spec.run
     parameters = experiment.spec.parameters
-    result, timing = measure(lambda: run(image, parameters), experiment.spec.repeats)
+    budget = CpuBudget(limits.max_job_cpu_seconds)
+    result, timing = measure(lambda: run(image, parameters), experiment.spec.repeats, budget)
     store.write_array(experiment, "source.npy", image)
     store.write_bytes(experiment, "source.png", encode_png(image))
     store.write_array(experiment, "output.npy", result.output)
@@ -98,6 +99,7 @@ def run_video(
         experiment.set_progress(0, expected)
         processor = spec.make_video(experiment.spec.parameters, info.width, info.height, info.fps)
         digest, per_frame_ms = hashlib.sha256(), []
+        budget = CpuBudget(limits.max_job_cpu_seconds)
         frames = read_sampled_frames(path, info, every, limits, should_stop=experiment.cancel_event.is_set)
         # closing(): on cancel or error the generator must release the video file *before* the scratch copy is
         # deleted, otherwise Windows refuses to delete a file that OpenCV still has open.
@@ -113,6 +115,7 @@ def run_video(
                 with experiment.lock:
                     experiment.frames.append(FrameRef(index, round(index / info.fps, 4), result.measurements))
                 experiment.set_progress(position + 1, expected)
+                budget.check()
             wall = time.perf_counter() - started
     experiment.timing = _video_timing(per_frame_ms, wall, monitor, fps=info.fps, every=every)
     experiment.measurements = {**processor.summary(), "sampledFrames": len(per_frame_ms)}

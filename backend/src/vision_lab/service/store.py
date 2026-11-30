@@ -27,6 +27,7 @@ from vision_lab.service.experiment import Experiment, NewExperiment
 Layer = Literal["source", "output"]
 _ID = re.compile(r"[0-9a-f]{32}")
 MAX_PENDING_PAYLOAD_BYTES = 100 * 1024 * 1024
+BUSY_RETRY_SECONDS = 5
 
 
 @dataclass(frozen=True)
@@ -82,14 +83,17 @@ class ExperimentStore:
             probe.unlink(missing_ok=True)
 
     # ---- sessions -----------------------------------------------------------------------------
-    def resolve_session(self, token: str | None) -> tuple[str, bool]:
-        """Return (token, created). Unknown or missing tokens get a fresh session if capacity allows."""
+    def resolve_session(self, token: str | None, *, create: bool = True) -> tuple[str, bool]:
+        """Return (token, created). Unknown or missing tokens get a fresh session if capacity allows, or the empty
+        token "" (no session) when `create` is false."""
         with self._lock:
             self._purge_locked()
             session = self._sessions.get(token) if token else None
             if session is not None and token is not None:
                 session.last_seen = self._clock()
                 return token, False
+            if not create:
+                return "", False
             if len(self._sessions) >= self._settings.max_sessions:
                 raise LabError(ErrorCode.RESOURCE_LIMIT, what="sessions", limit=self._settings.max_sessions)
             fresh = secrets.token_urlsafe(24)
@@ -107,6 +111,7 @@ class ExperimentStore:
     def create(self, token: str, spec: NewExperiment) -> Experiment:
         with self._lock:
             self._purge_locked()
+            self._check_capacity_locked()  # under the lock, so two requests cannot both take the last slot
             session = self._session(token)
             if len(session.experiments) >= self._settings.max_experiments_per_session:
                 limit = self._settings.max_experiments_per_session
@@ -119,6 +124,17 @@ class ExperimentStore:
             experiment = Experiment(id=experiment_id, spec=spec, directory=directory, touched=self._clock())
             session.experiments[experiment_id] = experiment
             return experiment
+
+    def _check_capacity_locked(self) -> None:
+        """Demo mode: refuse new work while too many jobs are queued or running across all sessions."""
+        demo = self._settings.demo
+        if demo is None:
+            return
+        experiments = (e for s in self._sessions.values() for e in s.experiments.values())
+        active = sum(e.status in {"queued", "processing"} for e in experiments)
+        if active >= demo.max_active_jobs:
+            limit = demo.max_active_jobs
+            raise LabError(ErrorCode.RESOURCE_LIMIT, what="busy", limit=limit, retryAfter=BUSY_RETRY_SECONDS)
 
     def get(self, token: str, experiment_id: str) -> Experiment:
         with self._lock:

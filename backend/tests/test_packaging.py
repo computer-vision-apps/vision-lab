@@ -152,7 +152,7 @@ def dockerfile() -> str:
 # Scenario [PKG-09] (docs/test-scenarios.md)
 def test_every_base_image_is_pinned_by_digest(dockerfile: str) -> None:
     bases = re.findall(r"^FROM\s+(\S+)", dockerfile, flags=re.MULTILINE)
-    assert len(bases) == 3
+    assert len(bases) == 4  # web app, models, wheel, runtime
     for base in bases:
         assert re.fullmatch(r"[\w./:-]+@sha256:[0-9a-f]{64}", base), f"{base} is not pinned by digest"
         assert ":latest" not in base
@@ -172,12 +172,40 @@ def test_the_runtime_stage_is_unprivileged_checked_and_minimal(dockerfile: str) 
 
 
 # Scenario [PKG-09] (docs/test-scenarios.md)
-def test_compose_publishes_on_loopback_only_and_locks_the_container_down() -> None:
+def compose_services() -> dict[str, str]:
+    """The text of each service block in compose.yaml."""
     text = (REPO_ROOT / "compose.yaml").read_text(encoding="utf-8")
-    ports = re.findall(r'^\s*-\s*"?([\d.:]+:\d+:\d+)"?\s*$', text, flags=re.MULTILINE)
-    assert ports == ["127.0.0.1:8000:8000"], "this app has no sign-in: never publish it beyond the host"
-    for required in ("read_only: true", "cap_drop: [ALL]", "no-new-privileges:true", "pids_limit", "mem_limit"):
-        assert required in text
+    body = text.split("\nservices:\n", 1)[1].split("\nnetworks:\n", 1)[0]
+    blocks: dict[str, str] = {}
+    name = ""
+    for line in body.splitlines():
+        match = re.match(r"^  ([a-z-]+):\s*$", line)
+        if match:
+            name = match[1]
+            blocks[name] = ""
+        elif name:
+            blocks[name] += line + "\n"
+    return blocks
+
+
+def published(block: str) -> list[str]:
+    return re.findall(r'^\s+-\s*"([\d.:]+(?:/udp)?)"\s*$', block, flags=re.MULTILINE)
+
+
+# Scenario [PKG-09] (docs/test-scenarios.md)
+def test_compose_publishes_on_loopback_only_and_locks_the_container_down() -> None:
+    services = compose_services()
+    assert set(services) == {"vision-lab", "demo", "caddy"}
+    for name in ("vision-lab", "demo"):  # the app itself is published on the host's loopback address only
+        assert published(services[name]) == ["127.0.0.1:8000:8000"], f"{name}: never publish the app beyond the host"
+        for required in ("read_only: true", "cap_drop: [ALL]", "no-new-privileges:true", "pids_limit", "mem_limit"):
+            assert required in services[name], f"{name}: {required}"
+    # Only the HTTPS proxy faces the internet, and only when the demo profile is started on purpose.
+    assert "profiles: [demo]" in services["demo"] and "profiles: [demo]" in services["caddy"]
+    assert "profiles" not in services["vision-lab"]
+    assert published(services["caddy"]) == ["80:80", "443:443", "443:443/udp"]
+    assert re.search(r"caddy:[\w.-]+@sha256:[0-9a-f]{64}", services["caddy"]), "pin the proxy image by digest"
+    assert "VISION_LAB_MODE: demo" in services["demo"] and "VISION_LAB_TRUSTED_PROXIES" in services["demo"]
 
 
 # Scenario [PKG-09] (docs/test-scenarios.md)

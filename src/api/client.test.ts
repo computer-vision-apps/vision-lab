@@ -19,7 +19,7 @@ function field(form: FormData, name: string): string {
 
 const limits = {
   imageBytes: 1, videoBytes: 1, imageSide: 1, imagePixels: 1, videoSide: 1, videoSeconds: 1, videoFrames: 1,
-  storedFrames: 1, timingRepeats: 1, experimentsPerSession: 1,
+  storedFrames: 1, timingRepeats: 1, experimentsPerSession: 1, mode: 'local', retentionMinutes: 30,
 };
 
 describe('createApiClient', () => {

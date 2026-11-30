@@ -22,7 +22,7 @@ export function HelpView(): ReactNode {
   return (
     <section aria-labelledby="help-heading" className="stack">
       <h2 id="help-heading" tabIndex={-1}>{t('help.heading')}</h2>
-      {(['local', 'data'] as const).map((part) => (
+      {([catalog.status === 'ready' && catalog.limits.mode === 'demo' ? 'demo' : 'local', 'data'] as const).map((part) => (
         <section key={part} className="card" aria-labelledby={`help-${part}`}>
           <h3 id={`help-${part}`}>{t(`help.${part}.title`)}</h3>
           <p>{t(`help.${part}.body`)}</p>

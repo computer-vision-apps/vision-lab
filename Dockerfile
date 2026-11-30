@@ -8,8 +8,10 @@
 #
 #   docker build -t vision-lab:0.1.0 .
 #   docker compose up            (publishes 127.0.0.1:8000 only; see compose.yaml)
+#   docker compose --profile demo up -d demo caddy      (the public demo behind Caddy; see docs/deploy.md)
 #
-# Three stages: build the web app, build the wheel from it, install only the wheel and the runtime lock.
+# Four stages: build the web app, download and check the models, build the wheel, then install only the wheel, the
+# runtime lock and the checked models.
 # Base images are pinned by digest. Move them deliberately (and re-run the smoke test) when you update.
 
 # ---- 1. web app -------------------------------------------------------------------------------------------
@@ -24,7 +26,16 @@ COPY src ./src
 # gates type-check those). tests/unit/webStage.test.ts rebuilds this stage's file tree and checks it without Docker.
 RUN node node_modules/typescript/bin/tsc -p tsconfig.build.json --noEmit && node node_modules/vite/bin/vite.js build
 
-# ---- 2. wheel ---------------------------------------------------------------------------------------------
+# ---- 2. models ---------------------------------------------------------------------------------------------
+# The neural-network lesson's weights are downloaded at build time and checked against models/register.json
+# (SHA-256 and size); a mismatch stops the build. They are never in the repository.
+FROM python:3.13.15-slim-bookworm@sha256:2325bb286ec344af3e5898cc224b5844e2707ac6e26b1632516fd3edc84a5e26 AS models
+WORKDIR /src
+COPY models/register.json models/register.json
+COPY tools/download_models.py tools/download_models.py
+RUN python tools/download_models.py --dir /models && chmod -R a+rX /models
+
+# ---- 3. wheel ---------------------------------------------------------------------------------------------
 FROM python:3.13.15-slim-bookworm@sha256:2325bb286ec344af3e5898cc224b5844e2707ac6e26b1632516fd3edc84a5e26 AS wheel
 WORKDIR /src
 COPY backend/requirements-build.lock.txt backend/requirements-build.lock.txt
@@ -33,16 +44,18 @@ COPY backend/pyproject.toml backend/pyproject.toml
 COPY backend/src backend/src
 COPY samples ./samples
 COPY public ./public
+COPY models/register.json models/register.json
 COPY tools/build_package.py tools/build_package.py
 COPY --from=web /src/dist ./dist
 RUN python tools/build_package.py
 
-# ---- 3. runtime -------------------------------------------------------------------------------------------
+# ---- 4. runtime -------------------------------------------------------------------------------------------
 FROM python:3.13.15-slim-bookworm@sha256:2325bb286ec344af3e5898cc224b5844e2707ac6e26b1632516fd3edc84a5e26 AS runtime
 LABEL org.opencontainers.image.title="Vision Lab" \
       org.opencontainers.image.description="Computer-vision fundamentals laboratory: server, web app and samples." \
       org.opencontainers.image.version="0.1.0" \
-      org.opencontainers.image.source="https://example.invalid/set-when-a-repository-exists"
+      org.opencontainers.image.source="https://github.com/computer-vision-apps/vision-lab" \
+      org.opencontainers.image.licenses="MIT"
 
 # A fixed, unprivileged user with no login shell and no home directory contents.
 RUN groupadd --system --gid 10001 vision && \
@@ -57,7 +70,8 @@ ENV PYTHONUNBUFFERED=1 \
     VISION_LAB_HOST=0.0.0.0 \
     VISION_LAB_BIND_SCOPE=container \
     VISION_LAB_PORT=8000 \
-    VISION_LAB_LOG_FORMAT=json
+    VISION_LAB_LOG_FORMAT=json \
+    VISION_LAB_MODELS_DIR=/opt/vision-lab/models
 
 WORKDIR /app
 COPY backend/requirements.lock.txt /tmp/requirements.lock.txt
@@ -66,6 +80,7 @@ COPY backend/requirements.lock.txt /tmp/requirements.lock.txt
 RUN python -m venv /opt/venv && \
     pip install --require-hashes -r /tmp/requirements.lock.txt && \
     rm /tmp/requirements.lock.txt
+COPY --from=models /models /opt/vision-lab/models
 COPY --from=wheel /src/release/vision_lab-0.1.0-py3-none-any.whl /tmp/
 RUN pip install --no-deps /tmp/vision_lab-0.1.0-py3-none-any.whl && rm /tmp/vision_lab-0.1.0-py3-none-any.whl && \
     vision-lab check-samples > /dev/null

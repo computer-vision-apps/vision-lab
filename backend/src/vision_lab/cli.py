@@ -24,7 +24,7 @@ from typing import Any
 
 import uvicorn
 
-from vision_lab import __version__
+from vision_lab import __version__, models
 from vision_lab.api.app import create_app
 from vision_lab.assets import discover
 from vision_lab.config import Settings, load_settings
@@ -98,6 +98,8 @@ def serve(args: argparse.Namespace) -> int:
     web = "serving the built web app" if settings.static_dir else "API only (no built web app was found)"
     if settings.service is not None:
         web = "serving the authenticated loopback API"
+    if settings.demo is not None:
+        web += f"; PUBLIC DEMO for {', '.join(settings.demo.allowed_hosts)}"
     LOG.info("http://%s:%d  %s", settings.host, settings.port, web)
     if settings.bind_scope == "container":
         LOG.warning(
@@ -107,7 +109,7 @@ def serve(args: argparse.Namespace) -> int:
         )
     uvicorn.run(
         app, host=settings.host, port=settings.port, access_log=False, server_header=False,
-        proxy_headers=settings.service is None,
+        proxy_headers=settings.service is None and settings.demo is None,  # demo: ClientAddressMiddleware decides
         log_config=None,  # uvicorn's own formatting would bypass the chosen log format
     )  # fmt: skip
     return EXIT_OK
@@ -124,7 +126,10 @@ def _read_input(path: Path, largest: int) -> bytes:
 
 
 def run(args: argparse.Namespace) -> int:
-    limits = _settings({}).limits
+    settings = _settings({})
+    if settings.models_dir is not None:
+        models.configure(settings.models_dir)
+    limits = settings.limits
     spec = get_operator(args.op)
     data = _read_input(args.source, max(limits.max_image_bytes, limits.max_video_bytes))
     request = LocalRequest(

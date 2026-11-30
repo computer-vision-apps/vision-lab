@@ -40,6 +40,7 @@ def limits(state: StateDep) -> LimitsView:
         image_pixels=lim.max_image_pixels, video_side=lim.max_video_side, video_seconds=lim.max_video_seconds,
         video_frames=lim.max_video_frames, stored_frames=lim.max_stored_frames,
         timing_repeats=lim.max_timing_repeats, experiments_per_session=cfg.max_experiments_per_session,
+        mode="demo" if cfg.demo is not None else "local", retention_minutes=cfg.experiment_ttl_seconds // 60,
     )  # fmt: skip
 
 

@@ -26,3 +26,6 @@ htmlcov
 *.key
 *.log
 docs
+# downloaded model weights: the image downloads and checks its own copy (Dockerfile, stage "models")
+models/*
+!models/register.json

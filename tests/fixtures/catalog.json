@@ -1227,7 +1227,11 @@
     "experiment_bytes",
     "pending_uploads",
     "stored_frames",
-    "analysis_busy"
+    "analysis_busy",
+    "rate",
+    "clients",
+    "busy",
+    "cpu_time"
   ],
   "suites": [
     "edges",

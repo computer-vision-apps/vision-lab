@@ -38,6 +38,7 @@ function SampleGroup({ origin, samples, onChosen }: { origin: SampleInfo['origin
 export function Gallery({ onChosen }: Props): ReactNode {
   const { t, has } = useContent();
   const { catalog, reloadCatalog } = useLab();
+  const demo = catalog.status === 'ready' && catalog.limits.mode === 'demo';
 
   return (
     <section aria-labelledby="gallery-heading" className="stack">
@@ -45,7 +46,7 @@ export function Gallery({ onChosen }: Props): ReactNode {
         <h2 id="gallery-heading" tabIndex={-1}>
           {t('gallery.heading')}
         </h2>
-        <p>{t('gallery.intro')}</p>
+        <p>{demo ? t('gallery.introDemo') : t('gallery.intro')}</p>
       </div>
       {catalog.status === 'loading' ? <StatusMessage kind="info">{t('gallery.loading')}</StatusMessage> : null}
       {catalog.status === 'error' ? (

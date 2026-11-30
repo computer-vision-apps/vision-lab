@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Request, Response
 
 from vision_lab.api.deps import StateDep
 from vision_lab.api.models import EvaluationView, SuiteInfo
@@ -18,7 +18,8 @@ def suites(state: StateDep) -> list[SuiteInfo]:
 
 
 @router.post("/suites/{suite_id}/run", response_model=EvaluationView)
-def run_suite(suite_id: str, state: StateDep) -> EvaluationView:
+def run_suite(suite_id: str, request: Request, state: StateDep) -> EvaluationView:
+    state.admit(request)  # demo mode: a suite is CPU work too, so it counts against the same rate
     return EvaluationView.model_validate(state.analysis.run(suite_id))
 
 

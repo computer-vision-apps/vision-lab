@@ -6,7 +6,7 @@ import logging
 import re
 import time
 import uuid
-from ipaddress import ip_address
+from ipaddress import IPv4Network, IPv6Network, ip_address
 from urllib.parse import urlsplit
 
 from starlette.datastructures import Headers, MutableHeaders
@@ -122,10 +122,61 @@ class RequestContextMiddleware:
             )  # fmt: skip  (path only: no query string, headers, cookies or bodies are ever logged)
 
 
+def _in_networks(address: str, networks: tuple[IPv4Network | IPv6Network, ...]) -> bool:
+    try:
+        parsed = ip_address(address)
+    except ValueError:
+        return False
+    return any(parsed in network for network in networks)
+
+
+def client_address(peer: str, forwarded_for: list[str], trusted: tuple[IPv4Network | IPv6Network, ...]) -> str:
+    """The client's address: the TCP peer, unless the peer is a trusted proxy.
+
+    Behind trusted proxies, X-Forwarded-For is read from the right (the end the nearest proxy appended) and the first
+    address that is not a trusted proxy is the client. Anything to its left was written by the client and is ignored,
+    so a client cannot choose its own rate-limit key by sending the header.
+    """
+    if not trusted or not _in_networks(peer, trusted):
+        return peer
+    hops = [hop.strip() for value in forwarded_for for hop in value.split(",") if hop.strip()]
+    client = peer
+    for hop in reversed(hops):
+        try:
+            ip_address(hop)
+        except ValueError:
+            break  # a malformed entry ends the trusted chain; keep the last address that was valid
+        client = hop
+        if not _in_networks(hop, trusted):
+            break
+    return client
+
+
+class ClientAddressMiddleware:
+    """Demo mode: record the client address (and the original scheme) once, for admission control and cookies."""
+
+    def __init__(self, app: ASGIApp, trusted: tuple[IPv4Network | IPv6Network, ...]) -> None:
+        self.app = app
+        self.trusted = trusted
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http":
+            peer = scope["client"][0] if scope.get("client") else "unknown"
+            headers = Headers(scope=scope)
+            scope.setdefault("state", {})["client_ip"] = client_address(
+                peer, headers.getlist("x-forwarded-for"), self.trusted
+            )
+            proto = headers.get("x-forwarded-proto", "")
+            if proto in {"http", "https"} and _in_networks(peer, self.trusted):
+                scope["scheme"] = proto  # the proxy terminated TLS: cookies must still be marked Secure
+        await self.app(scope, receive, send)
+
+
 class LoopbackGuardMiddleware:
     """DNS-rebinding and CSRF defence for a server that only ever talks to its own page.
 
-    * Host must be a loopback name (a rebinding attack arrives with the attacker's hostname).
+    * Host must be a loopback name (a rebinding attack arrives with the attacker's hostname); in demo mode it must be
+      one of the configured public host names instead.
     * Browsers mark cross-site requests with Sec-Fetch-Site; those are refused for every method.
     * An Origin naming another page is refused for every method too: browsers without Fetch Metadata
       still send it on cross-origin requests. The app's own requests omit it or name this host.
@@ -133,14 +184,21 @@ class LoopbackGuardMiddleware:
       preflight that this server never approves.
     """
 
-    def __init__(self, app: ASGIApp) -> None:
+    def __init__(self, app: ASGIApp, allowed_hosts: tuple[str, ...] | None = None) -> None:
         self.app = app
+        self.allowed_hosts = allowed_hosts
 
-    @staticmethod
-    def _verdict(scope: Scope) -> ErrorCode | None:
+    def _host_allowed(self, host: str, path: str) -> bool:
+        name = urlsplit("//" + host).hostname
+        if self.allowed_hosts is None or (path.startswith("/health/") and is_loopback_hostname(name)):
+            return is_loopback_hostname(name)  # the container's own health check calls 127.0.0.1 in demo mode too
+        lowered = host.lower()
+        return any(lowered == entry or (":" not in entry and name == entry) for entry in self.allowed_hosts)
+
+    def _verdict(self, scope: Scope) -> ErrorCode | None:
         headers = Headers(scope=scope)
         host = headers.get("host", "")
-        if not is_loopback_hostname(urlsplit("//" + host).hostname):
+        if not self._host_allowed(host, scope["path"]):
             return ErrorCode.FORBIDDEN_ORIGIN
         if headers.get("sec-fetch-site") == "cross-site":
             return ErrorCode.FORBIDDEN_ORIGIN

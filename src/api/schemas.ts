@@ -54,6 +54,8 @@ export const limitsSchema = z.object({
   storedFrames: z.number(),
   timingRepeats: z.number(),
   experimentsPerSession: z.number(),
+  mode: z.string(),
+  retentionMinutes: z.number(),
 });
 export type Limits = z.infer<typeof limitsSchema>;
 

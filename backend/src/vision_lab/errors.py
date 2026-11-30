@@ -64,6 +64,7 @@ ParamScalar = str | int | float | bool
 PARAM_REASONS = ("type", "range", "odd", "choice", "unknown", "order", "degenerate")
 RESOURCE_WHATS = (
     "experiments", "sessions", "storage", "experiment_bytes", "pending_uploads", "stored_frames", "analysis_busy",
+    "rate", "clients", "busy", "cpu_time",
 )  # fmt: skip
 
 

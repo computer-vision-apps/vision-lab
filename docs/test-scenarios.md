@@ -398,3 +398,17 @@ leaves its temporary folder until the next start sweeps it (by design; STO-05).
 | NN-04 | Given a model file is missing or changed, when a lesson needs it, then the request fails before anything is queued, with a code that names the model and a message that says how to download it | P1 | API, UI |
 | NN-05 | Given a model, when classification or detection runs, then the steps, probabilities, boxes before and after NMS, and timings are reported | P1 | API |
 | NN-06 | Given a finished network run, when the result is shown, then the top five classes, the preprocessing steps and the detections are tables, and the NumPy-against-OpenCV check reads Yes or No | P2 | UI |
+
+## 20. Public demo mode
+
+| ID | Scenario (given / when / then) | Priority | Tested by |
+|---|---|---|---|
+| DEMO-01 | Given demo mode, when the server starts, then it needs the public host names, keeps results 30 minutes at most, refuses the metrics route, caps CPU time per job, and still needs the container bind scope to listen on 0.0.0.0 | P1 | API |
+| DEMO-02 | Given demo mode, when a request names any host other than the configured public names, then it is refused with forbidden_origin | P1 | API |
+| DEMO-03 | Given a reverse proxy, when a request arrives, then X-Forwarded-For is believed only from configured proxies and only its rightmost untrusted address counts, so a client cannot pick its own rate-limit key | P1 | domain |
+| DEMO-04 | Given a client that has used its burst, when it starts another run, then it gets 429 with Retry-After before its request body is read, nothing is created, and its budget refills at the configured rate; a full client table never drops a live budget | P1 | API, domain |
+| DEMO-05 | Given the global job limit is reached, when anyone starts a run, then it gets 429 busy with Retry-After until a slot frees | P1 | API |
+| DEMO-06 | Given a visitor with no session, when the page lists or reads results, then no session is created; only starting a run creates one | P2 | API |
+| DEMO-07 | Given a job that uses more CPU time than allowed, when it runs, then it stops between frames or repeats and fails with resource_limit cpu_time | P1 | API |
+| DEMO-08 | Given expired results and no traffic, when the timer fires, then they are deleted from disk | P1 | API |
+| DEMO-09 | Given demo mode, when any section of the page is shown, then a banner says it is a public demo, not to upload private images, and that files are deleted after processing | P1 | API, UI |
