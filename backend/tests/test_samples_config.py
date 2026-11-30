@@ -1,4 +1,4 @@
-"""M0/M1: fixtures have provenance and checksums; configuration fails closed."""
+"""Fixtures have provenance and checksums; configuration fails closed."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ def manifest() -> dict:
     return json.loads((SAMPLES_DIR / "manifest.json").read_text(encoding="utf-8"))
 
 
-# Scenario [GAL-04] (docs/test-scenarios.md)
+# Scenario [GAL-04] (docs/testing.md)
 def test_every_fixture_matches_its_recorded_checksum_and_has_provenance() -> None:
     data = manifest()
     ids = [entry["id"] for entry in data["samples"]]
@@ -48,7 +48,7 @@ REAL_LICENSES = re.compile(r"(CC0|Public domain|CC BY \d\.\d)")
 METADATA_MARKERS = (b"Exif\x00\x00", b"http://ns.adobe.com/xap", b"ICC_PROFILE", b"GPS")
 
 
-# Scenario [GAL-08] (docs/test-scenarios.md)
+# Scenario [GAL-08] (docs/testing.md)
 def test_real_photos_are_freely_licensed_credited_small_and_free_of_metadata() -> None:
     real = [entry for entry in manifest()["samples"] if entry["origin"] == "real"]
     assert 8 <= sum(entry["kind"] == "image" for entry in real) <= 12
@@ -66,7 +66,7 @@ def test_real_photos_are_freely_licensed_credited_small_and_free_of_metadata() -
             assert not any(marker in raw for marker in METADATA_MARKERS), f"{entry['id']} still carries metadata"
 
 
-# Scenario [GAL-08] (docs/test-scenarios.md)
+# Scenario [GAL-08] (docs/testing.md)
 def test_a_real_photo_without_credit_or_with_an_unknown_origin_is_refused(tmp_path: Path) -> None:
     directory = copy_of_samples(tmp_path)
     position = next(i for i, e in enumerate(manifest()["samples"]) if e["origin"] == "real")
@@ -90,7 +90,7 @@ def rewrite_manifest(directory: Path, change: object) -> None:
     (directory / "manifest.json").write_text(json.dumps(data), encoding="utf-8")
 
 
-# Scenario [GAL-04] (docs/test-scenarios.md)
+# Scenario [GAL-04] (docs/testing.md)
 def test_a_changed_fixture_is_refused_by_name_and_the_server_does_not_start(tmp_path: Path) -> None:
     """Startup fails closed, and the message says which sample is wrong (it used to say only 'unusable')."""
     directory = copy_of_samples(tmp_path)
@@ -106,7 +106,7 @@ def test_a_changed_fixture_is_refused_by_name_and_the_server_does_not_start(tmp_
         SampleCatalog.load(directory)
 
 
-# Scenario [GAL-04] (docs/test-scenarios.md)
+# Scenario [GAL-04] (docs/testing.md)
 def test_a_missing_fixture_or_a_broken_manifest_is_refused(tmp_path: Path) -> None:
     directory = copy_of_samples(tmp_path)
     (directory / "shapes.png").unlink()
@@ -120,7 +120,7 @@ def test_a_missing_fixture_or_a_broken_manifest_is_refused(tmp_path: Path) -> No
         SampleCatalog.load(tmp_path / "nowhere")
 
 
-# Scenario [GAL-04] (docs/test-scenarios.md)
+# Scenario [GAL-04] (docs/testing.md)
 @pytest.mark.parametrize("name", ["../secret.png", "sub/shapes.png", "C:\\x.png", ".hidden", "Shapes.PNG", ""])
 def test_a_manifest_cannot_point_outside_its_folder(name: str, tmp_path: Path) -> None:
     directory = copy_of_samples(tmp_path)
@@ -129,14 +129,14 @@ def test_a_manifest_cannot_point_outside_its_folder(name: str, tmp_path: Path) -
         SampleCatalog.load(directory)
 
 
-# Scenario [GAL-05] (docs/test-scenarios.md)
+# Scenario [GAL-05] (docs/testing.md)
 def test_suggested_runs_name_real_operators_with_valid_parameters() -> None:
     for entry in manifest()["samples"]:
         spec = get_operator(entry["suggested"]["operator"])
         assert spec.validate(entry["suggested"]["parameters"]) is not None  # raises LabError when invalid
 
 
-# Scenario [GAL-04] (docs/test-scenarios.md)
+# Scenario [GAL-04] (docs/testing.md)
 def test_committed_pictures_equal_a_fresh_generation(limits: Limits) -> None:
     """Determinism: regenerating a scene reproduces the committed pixels (compared decoded, not as PNG bytes)."""
     lines, _ = synthetic.lines_scene(14.0, 11)
@@ -151,7 +151,7 @@ def test_committed_pictures_equal_a_fresh_generation(limits: Limits) -> None:
         assert np.array_equal(committed, picture), name
 
 
-# Scenario [GAL-04] (docs/test-scenarios.md)
+# Scenario [GAL-04] (docs/testing.md)
 def test_generators_are_deterministic_and_seed_sensitive() -> None:
     a, _ = synthetic.lines_scene(10.0, 1)
     b, _ = synthetic.lines_scene(10.0, 1)
@@ -174,7 +174,7 @@ def test_blob_stands_still_in_the_declared_range() -> None:
 NOTHING_FOUND = AssetLocations(samples=None, web=None, content=None)
 
 
-# Scenario [PKG-06] (docs/test-scenarios.md)
+# Scenario [PKG-06] (docs/testing.md)
 def test_defaults_and_overrides(tmp_path: Path) -> None:
     settings = load_settings({}, tmp_path, NOTHING_FOUND)
     assert (settings.host, settings.port, settings.workers, settings.bind_scope) == ("127.0.0.1", 8000, 2, "loopback")
@@ -184,20 +184,20 @@ def test_defaults_and_overrides(tmp_path: Path) -> None:
     assert (custom.port, custom.limits.max_image_bytes, custom.workers) == (9001, 2048, 4)
 
 
-# Scenario [SEC-09] (docs/test-scenarios.md)
+# Scenario [SEC-09] (docs/testing.md)
 @pytest.mark.parametrize("host", ["127.0.0.1", "localhost", "::1", "127.0.0.5"])
 def test_loopback_hosts_are_accepted(host: str, tmp_path: Path) -> None:
     assert load_settings({"VISION_LAB_HOST": host}, tmp_path).host == host
 
 
-# Scenario [SEC-09] (docs/test-scenarios.md)
+# Scenario [SEC-09] (docs/testing.md)
 @pytest.mark.parametrize("host", ["0.0.0.0", "192.168.1.20", "example.com", "::", ""])
 def test_non_loopback_hosts_are_refused(host: str, tmp_path: Path) -> None:
     with pytest.raises(ConfigError, match="loopback"):
         load_settings({"VISION_LAB_HOST": host}, tmp_path)
 
 
-# Scenario [CLI-05] (docs/test-scenarios.md)
+# Scenario [CLI-05] (docs/testing.md)
 @pytest.mark.parametrize(
     ("name", "value"),
     [("PORT", "0"), ("PORT", "70000"), ("PORT", "abc"), ("WORKERS", "99"), ("MAX_IMAGE_SIDE", "1"), ("MAX_VIDEO_SECONDS", "0")],
@@ -207,7 +207,7 @@ def test_bad_numbers_are_refused_at_startup(name: str, value: str, tmp_path: Pat
         load_settings({f"VISION_LAB_{name}": value}, tmp_path)
 
 
-# Scenario [PKG-03] (docs/test-scenarios.md)
+# Scenario [PKG-03] (docs/testing.md)
 @pytest.mark.parametrize(
     ("variable", "marker", "attribute"),
     [("STATIC_DIR", "index.html", "static_dir"), ("SAMPLES_DIR", "manifest.json", "samples_dir")],
@@ -229,14 +229,14 @@ def test_explicit_directories_must_exist_and_hold_their_marker_file(
     assert getattr(load_settings({name: "  "}, tmp_path, NOTHING_FOUND), attribute) is None, "blank means unset"
 
 
-# Scenario [PKG-03] (docs/test-scenarios.md)
+# Scenario [PKG-03] (docs/testing.md)
 def test_unset_directories_use_the_discovered_defaults(tmp_path: Path) -> None:
     found = AssetLocations(samples=tmp_path / "s", web=tmp_path / "w", content=None)
     settings = load_settings({}, tmp_path, found)
     assert (settings.samples_dir, settings.static_dir) == (tmp_path / "s", tmp_path / "w")
 
 
-# Scenario [PKG-03] (docs/test-scenarios.md)
+# Scenario [PKG-03] (docs/testing.md)
 def test_this_checkout_is_discovered_from_the_package_location() -> None:
     assert checkout_root() == REPO_ROOT
     found = discover()
@@ -262,7 +262,7 @@ def make_layout(root: Path, *, bundled: bool, checkout: bool) -> Path:
     return package
 
 
-# Scenario [PKG-03] (docs/test-scenarios.md)
+# Scenario [PKG-03] (docs/testing.md)
 def test_an_installed_wheel_uses_only_what_it_bundles(tmp_path: Path) -> None:
     package = make_layout(tmp_path, bundled=True, checkout=False)
     assert checkout_root(package) is None
@@ -272,7 +272,7 @@ def test_an_installed_wheel_uses_only_what_it_bundles(tmp_path: Path) -> None:
     )  # fmt: skip
 
 
-# Scenario [PKG-03] (docs/test-scenarios.md)
+# Scenario [PKG-03] (docs/testing.md)
 def test_a_checkout_uses_the_repository_folders_and_the_source_content_file(tmp_path: Path) -> None:
     package = make_layout(tmp_path, bundled=False, checkout=True)
     assert checkout_root(package) == tmp_path
@@ -283,14 +283,14 @@ def test_a_checkout_uses_the_repository_folders_and_the_source_content_file(tmp_
     assert discover(package).web is None, "no build yet means API only, not an error"
 
 
-# Scenario [PKG-03] (docs/test-scenarios.md)
+# Scenario [PKG-03] (docs/testing.md)
 def test_bundled_files_win_over_a_surrounding_checkout(tmp_path: Path) -> None:
     package = make_layout(tmp_path, bundled=True, checkout=True)
     assert discover(package).samples == package / "_assets" / "samples"
     assert discover(package).web == package / "_assets" / "web"
 
 
-# Scenario [PKG-03] (docs/test-scenarios.md)
+# Scenario [PKG-03] (docs/testing.md)
 def test_an_install_with_nothing_bundled_finds_nothing_rather_than_guessing(tmp_path: Path) -> None:
     package = make_layout(tmp_path, bundled=False, checkout=False)
     (tmp_path / "site-packages" / "samples").mkdir()  # a look-alike folder next to the package is not trusted
@@ -301,14 +301,14 @@ def test_an_install_with_nothing_bundled_finds_nothing_rather_than_guessing(tmp_
     assert checkout_root(lookalike) is None, "the right folder names without pyproject.toml are not a checkout"
 
 
-# Scenario [PKG-03] (docs/test-scenarios.md)
+# Scenario [PKG-03] (docs/testing.md)
 def test_the_server_refuses_to_start_without_sample_fixtures(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("vision_lab.api.app.discover", lambda: NOTHING_FOUND)
     with pytest.raises(ConfigError, match="no sample fixtures were found"):
         create_app(Settings())
 
 
-# Scenario [SEC-09] (docs/test-scenarios.md)
+# Scenario [SEC-09] (docs/testing.md)
 @pytest.mark.parametrize("host", ["0.0.0.0", "::", "172.17.0.2"])
 def test_container_scope_accepts_a_non_loopback_address_only_when_asked(host: str, tmp_path: Path) -> None:
     with pytest.raises(ConfigError, match="loopback"):
@@ -317,7 +317,7 @@ def test_container_scope_accepts_a_non_loopback_address_only_when_asked(host: st
     assert (settings.host, settings.bind_scope) == (host, "container")
 
 
-# Scenario [SEC-09] (docs/test-scenarios.md)
+# Scenario [SEC-09] (docs/testing.md)
 @pytest.mark.parametrize(
     ("env", "message"),
     [
@@ -332,7 +332,7 @@ def test_bind_scope_is_validated(env: dict[str, str], message: str, tmp_path: Pa
         load_settings(env, tmp_path, NOTHING_FOUND)
 
 
-# Scenario [SEC-12] (docs/test-scenarios.md)
+# Scenario [SEC-12] (docs/testing.md)
 def test_lab_error_maps_codes_to_http_statuses() -> None:
     assert LabError(ErrorCode.PAYLOAD_TOO_LARGE, limit=1).status == 413
     assert LabError(ErrorCode.UNKNOWN_SAMPLE).status == 404

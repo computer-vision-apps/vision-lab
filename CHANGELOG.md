@@ -6,8 +6,36 @@ and the version is the single product version in `backend/pyproject.toml`, `pack
 
 ## [Unreleased]
 
-Hardening toward a program people other than the original author can install, run and operate. The local profile is
-unchanged in behaviour.
+### Added (2026-11-29)
+
+- 11 real photographs and an 8-second traffic clip from Wikimedia Commons (CC0, public domain, CC BY), imported with
+  their license checked and their metadata removed; the gallery shows them apart from the synthetic samples, and 14
+  operators explain what changes on real photos.
+- Four lessons, each in the interface, the command line, the tests and both languages: Hough lines and circles;
+  keypoints and homography (ORB, ratio test, RANSAC against least squares, a hand-written four-point DLT); optical flow
+  (Lucas–Kanade and Farnebäck, with an exposure change that breaks brightness constancy); neural networks (MobileNetV2
+  and YOLOX-Nano on onnxruntime, with every preprocessing step, softmax, and hand-written IoU and NMS).
+- `models/register.json` and `tools/download_models.py`: model files are hash-checked and never committed.
+- A public demo mode (`VISION_LAB_MODE=demo`), a demo profile in `compose.yaml` with Caddy for HTTPS,
+  `tools/smoke_demo.py` and `docs/deploy.md`.
+- `tools/evaluate_lessons.py` (measured results on real and synthetic samples) and `tools/capture_docs.mjs` (the
+  documentation screenshots and animation, taken from the running app).
+- The MIT license.
+
+### Changed
+
+- The documentation is rewritten for users and engineers: README, user guide, architecture, testing, deploy. The old
+  guide and scenario catalogue were folded into them; superseded material is in `docs/history.md`.
+- The multi-user service is frozen: still tested, no new features.
+- The container image has four stages and includes the models (202 MiB).
+
+### Fixed
+
+- At 320 px, long operation names in the operation list widened the page.
+
+### Earlier, unreleased
+
+Hardening toward a program people other than the original author can install, run and operate.
 
 ### Added
 

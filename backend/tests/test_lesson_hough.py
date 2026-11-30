@@ -23,7 +23,7 @@ def canvas_with_lines() -> np.ndarray:
     return picture
 
 
-# Scenario [HGH-01] (docs/test-scenarios.md)
+# Scenario [HGH-01] (docs/testing.md)
 def test_lines_are_found_where_they_were_drawn_and_classified_by_angle() -> None:
     picture, measured = hough_lines(canvas_with_lines(), **LINE_DEFAULTS)
     assert measured["lineCount"] >= 2
@@ -33,7 +33,7 @@ def test_lines_are_found_where_they_were_drawn_and_classified_by_angle() -> None
     assert (picture[:, :, 2] == 255).sum() > 0  # segments are drawn in red over the picture
 
 
-# Scenario [HGH-01] (docs/test-scenarios.md)
+# Scenario [HGH-01] (docs/testing.md)
 def test_the_edges_view_shows_the_votes_source_and_a_blank_picture_finds_nothing() -> None:
     edges_view, _ = hough_lines(canvas_with_lines(), **{**LINE_DEFAULTS, "show": "edges"})
     assert edges_view[5, 5].tolist() == [0, 0, 0]  # background of the edge map, not the original picture
@@ -42,7 +42,7 @@ def test_the_edges_view_shows_the_votes_source_and_a_blank_picture_finds_nothing
                      "nearVertical": 0, "otherAngles": 0}
 
 
-# Scenario [HGH-02] (docs/test-scenarios.md)
+# Scenario [HGH-02] (docs/testing.md)
 def test_texture_votes_for_lines_that_are_not_there_when_the_settings_are_loose() -> None:
     """Failure case: random texture has no straight objects, yet loose settings report many segments."""
     texture = np.random.default_rng(3).integers(0, 256, size=(240, 320), dtype=np.uint8)
@@ -53,7 +53,7 @@ def test_texture_votes_for_lines_that_are_not_there_when_the_settings_are_loose(
     assert strict["lineCount"] < loose["lineCount"] / 10
 
 
-# Scenario [HGH-03] (docs/test-scenarios.md)
+# Scenario [HGH-03] (docs/testing.md)
 def test_circles_are_found_at_their_centres_and_radii() -> None:
     picture = np.full((240, 320, 3), 30, np.uint8)
     drawn = [(80, 120, 30), (220, 100, 45)]
@@ -77,7 +77,7 @@ def test_no_circles_gives_zero_counts() -> None:
     assert measured == {"circleCount": 0, "medianRadiusPx": 0.0, "circles": []}
 
 
-# Scenario [HGH-01] (docs/test-scenarios.md)
+# Scenario [HGH-01] (docs/testing.md)
 def test_hough_settings_are_validated() -> None:
     spec = get_operator("hough_lines")
     assert spec.validate({}) == LINE_DEFAULTS
@@ -88,7 +88,7 @@ def test_hough_settings_are_validated() -> None:
     assert get_operator("hough_circles").validate({})["dp"] == 1.2
 
 
-# Scenario [HGH-01] (docs/test-scenarios.md)
+# Scenario [HGH-01] (docs/testing.md)
 def test_hough_runs_through_the_api(client: TestClient) -> None:
     created = submit(client, "hough_lines", {}, sample="card-perspective")
     body = wait_for(client, created.json()["experimentId"])

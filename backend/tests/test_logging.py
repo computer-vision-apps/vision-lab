@@ -27,14 +27,14 @@ def render(message: str, *args: object, level: int = logging.INFO, **extra: obje
     return json.loads(line)  # type: ignore[no-any-return]
 
 
-# Scenario [OPS-03] (docs/test-scenarios.md)
+# Scenario [OPS-03] (docs/testing.md)
 def test_a_record_becomes_one_json_line_with_the_standard_fields() -> None:
     entry = render("hello %s", "world", level=logging.WARNING)
     assert entry["level"] == "WARNING" and entry["logger"] == "vision_lab.test" and entry["message"] == "hello world"
     assert entry["ts"].endswith("Z") and "T" in entry["ts"]
 
 
-# Scenario [OPS-03] (docs/test-scenarios.md)
+# Scenario [OPS-03] (docs/testing.md)
 def test_only_known_fields_are_copied_from_a_record_so_nothing_sensitive_can_slip_in() -> None:
     entry = render("x", correlation_id="abc12345", method="GET", path="/api/v1/samples", status=200, duration_ms=1.5,
                    cookie="vl_session=topsecret", authorization="Bearer hunter2", body=b"raw upload bytes")  # fmt: skip
@@ -43,14 +43,14 @@ def test_only_known_fields_are_copied_from_a_record_so_nothing_sensitive_can_sli
     assert "topsecret" not in json.dumps(entry) and "hunter2" not in json.dumps(entry)
 
 
-# Scenario [OPS-03] (docs/test-scenarios.md)
+# Scenario [OPS-03] (docs/testing.md)
 def test_line_breaks_and_quotes_in_a_message_cannot_forge_a_second_log_line() -> None:
     entry = render('line one\n{"level": "CRITICAL", "message": "forged"}')
     assert entry["level"] == "INFO"
     assert entry["message"].startswith("line one\n")
 
 
-# Scenario [OPS-03] (docs/test-scenarios.md)
+# Scenario [OPS-03] (docs/testing.md)
 def test_an_exception_adds_its_type_and_a_bounded_stack() -> None:
     try:
         raise ValueError("boom " + "x" * (MAX_STACK_CHARS * 2))
@@ -62,7 +62,7 @@ def test_an_exception_adds_its_type_and_a_bounded_stack() -> None:
     assert entry["stack"].endswith("[truncated]")
 
 
-# Scenario [OPS-03] (docs/test-scenarios.md)
+# Scenario [OPS-03] (docs/testing.md)
 def test_requests_are_logged_with_method_path_status_duration_and_the_correlation_id(client: TestClient) -> None:
     stream = io.StringIO()
     handler = logging.StreamHandler(stream)
@@ -90,7 +90,7 @@ def clean_root_logger() -> Any:
     root.setLevel(level)
 
 
-# Scenario [OPS-03] (docs/test-scenarios.md)
+# Scenario [OPS-03] (docs/testing.md)
 def test_configure_logging_installs_one_handler_in_the_chosen_format(clean_root_logger: logging.Logger) -> None:
     foreign = logging.NullHandler()  # someone else's handler (a host application, a test runner) must survive
     clean_root_logger.addHandler(foreign)
@@ -108,7 +108,7 @@ def test_configure_logging_installs_one_handler_in_the_chosen_format(clean_root_
     assert foreign in clean_root_logger.handlers
 
 
-# Scenario [OPS-03] (docs/test-scenarios.md)
+# Scenario [OPS-03] (docs/testing.md)
 def test_log_settings_come_from_the_environment_and_are_validated(tmp_path: Path) -> None:
     default = load_settings({}, tmp_path)
     assert (default.log_format, default.log_level) == ("text", "INFO")
@@ -119,7 +119,7 @@ def test_log_settings_come_from_the_environment_and_are_validated(tmp_path: Path
             load_settings({f"VISION_LAB_{name}": value}, tmp_path)
 
 
-# Scenario [OPS-03] (docs/test-scenarios.md)
+# Scenario [OPS-03] (docs/testing.md)
 def test_serving_configures_logging_from_the_settings_and_leaves_uvicorn_to_it(
     monkeypatch: pytest.MonkeyPatch, clean_root_logger: logging.Logger
 ) -> None:

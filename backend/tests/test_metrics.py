@@ -29,7 +29,7 @@ def sample_value(text: str, series: str) -> float:
 # ---- the collector ------------------------------------------------------------------------------------------
 
 
-# Scenario [OPS-04] (docs/test-scenarios.md)
+# Scenario [OPS-04] (docs/testing.md)
 def test_requests_are_counted_by_method_route_and_status_class() -> None:
     metrics = Metrics("1.2.3")
     metrics.observe_request("GET", "/api/v1/samples", 200, 0.004)
@@ -44,7 +44,7 @@ def test_requests_are_counted_by_method_route_and_status_class() -> None:
     )
 
 
-# Scenario [OPS-04] (docs/test-scenarios.md)
+# Scenario [OPS-04] (docs/testing.md)
 def test_the_latency_histogram_is_cumulative_with_sum_count_and_an_infinite_bucket() -> None:
     metrics = Metrics("x")
     for seconds in (0.004, 0.02, 0.02, 30.0):
@@ -61,7 +61,7 @@ def test_the_latency_histogram_is_cumulative_with_sum_count_and_an_infinite_buck
     assert counts == sorted(counts), "histogram buckets never decrease"
 
 
-# Scenario [OPS-04] (docs/test-scenarios.md)
+# Scenario [OPS-04] (docs/testing.md)
 def test_jobs_and_gauges_are_rendered_with_help_and_type_lines() -> None:
     metrics = Metrics("9.9.9")
     metrics.job_finished("image", "completed", 0.3)
@@ -78,7 +78,7 @@ def test_jobs_and_gauges_are_rendered_with_help_and_type_lines() -> None:
     assert text.endswith("\n")
 
 
-# Scenario [OPS-04] (docs/test-scenarios.md)
+# Scenario [OPS-04] (docs/testing.md)
 def test_job_duration_is_a_histogram_per_kind_including_queue_time() -> None:
     metrics = Metrics("x")
     for seconds in (0.04, 0.3, 0.3, 70.0):
@@ -98,7 +98,7 @@ def test_job_duration_is_a_histogram_per_kind_including_queue_time() -> None:
     assert counts == sorted(counts)
 
 
-# Scenario [OPS-04] (docs/test-scenarios.md)
+# Scenario [OPS-04] (docs/testing.md)
 def test_label_values_are_escaped_so_a_hostile_route_cannot_break_the_format() -> None:
     metrics = Metrics("x")
     metrics.observe_request("GET", 'a"b\\c\nd', 200, 0.001)
@@ -109,7 +109,7 @@ def test_label_values_are_escaped_so_a_hostile_route_cannot_break_the_format() -
     )
 
 
-# Scenario [OPS-04] (docs/test-scenarios.md)
+# Scenario [OPS-04] (docs/testing.md)
 def test_the_number_of_series_is_bounded_whatever_the_traffic() -> None:
     metrics = Metrics("x")
     for index in range(MAX_SERIES * 3):
@@ -122,7 +122,7 @@ def test_the_number_of_series_is_bounded_whatever_the_traffic() -> None:
     )
 
 
-# Scenario [OPS-04] (docs/test-scenarios.md)
+# Scenario [OPS-04] (docs/testing.md)
 def test_counting_from_many_threads_loses_nothing() -> None:
     metrics = Metrics("x")
 
@@ -144,7 +144,7 @@ def test_counting_from_many_threads_loses_nothing() -> None:
 # ---- the endpoint -------------------------------------------------------------------------------------------
 
 
-# Scenario [OPS-04] (docs/test-scenarios.md)
+# Scenario [OPS-04] (docs/testing.md)
 def test_the_endpoint_does_not_exist_unless_it_is_switched_on(client: TestClient) -> None:
     response = client.get("/metrics")
     assert response.status_code == 404
@@ -156,7 +156,7 @@ def metered(make_client: Callable[..., TestClient]) -> TestClient:
     return make_client(Settings(metrics=True))
 
 
-# Scenario [OPS-04] (docs/test-scenarios.md)
+# Scenario [OPS-04] (docs/testing.md)
 def test_the_endpoint_reports_requests_jobs_and_the_state_of_the_store(metered: TestClient) -> None:
     created = submit(metered, "grayscale", sample="shapes").json()["experimentId"]
     assert wait_for(metered, created)["status"] == "completed"
@@ -185,7 +185,7 @@ def test_the_endpoint_reports_requests_jobs_and_the_state_of_the_store(metered: 
     assert sample_value(text, "vision_lab_uptime_seconds") >= 0
 
 
-# Scenario [OPS-04] (docs/test-scenarios.md)
+# Scenario [OPS-04] (docs/testing.md)
 def test_a_failed_and_a_cancelled_run_are_counted_by_status(metered: TestClient) -> None:
     bad = submit(metered, "video_motion", {"every_nth": 2}, sample="moving-blob").json()["experimentId"]
     metered.post(f"/api/v1/experiments/{bad}/cancel")
@@ -195,7 +195,7 @@ def test_a_failed_and_a_cancelled_run_are_counted_by_status(metered: TestClient)
     assert done == 1, "exactly one job finished, whichever way it ended"
 
 
-# Scenario [OPS-04] (docs/test-scenarios.md)
+# Scenario [OPS-04] (docs/testing.md)
 def test_nothing_sensitive_reaches_the_metrics(metered: TestClient) -> None:
     metered.get(
         "/api/v1/samples?token=hunter2", headers={"Cookie": "vl_session=topsecret", "X-Request-ID": "trace-0001"}
@@ -205,13 +205,13 @@ def test_nothing_sensitive_reaches_the_metrics(metered: TestClient) -> None:
         assert secret not in text
 
 
-# Scenario [OPS-04] (docs/test-scenarios.md)
+# Scenario [OPS-04] (docs/testing.md)
 def test_the_endpoint_is_subject_to_the_same_host_check_as_everything_else(metered: TestClient) -> None:
     response = metered.get("/metrics", headers={"Host": "attacker.example"})
     assert response.status_code == 403 and response.json()["error"]["code"] == "forbidden_origin"
 
 
-# Scenario [OPS-04] (docs/test-scenarios.md)
+# Scenario [OPS-04] (docs/testing.md)
 def test_the_switch_is_read_from_the_environment_and_validated(tmp_path: Path) -> None:
     assert load_settings({}, tmp_path).metrics is False
     assert load_settings({"VISION_LAB_METRICS": "on"}, tmp_path).metrics is True

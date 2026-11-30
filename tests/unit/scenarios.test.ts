@@ -2,10 +2,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// docs/test-scenarios.md lists the user scenarios; each test names the scenario it proves ("[RES-03]" in a test title,
+// docs/testing.md lists the user scenarios; each test names the scenario it proves ("[RES-03]" in a test title,
 // "# Scenario [RES-14]" above a pytest test). This keeps the two in step: a scenario without a test, or a test citing a
-// scenario nobody wrote down, fails here. Program standard: portfolio_cv_backend_plan/05_QA_SCENARIO_TESTING_STANDARD.md.
-const CATALOGUE = 'docs/test-scenarios.md';
+// scenario nobody wrote down, fails here.
+const CATALOGUE = 'docs/testing.md';
 const ROW = /^\| ([A-Z0-9]+-\d{2}) \|.*\| (P[123]) \| (.+) \|$/;
 const TAG = /\[([A-Z0-9]+-\d{2})\]/g;
 const TEST_FILE = /(\.test\.tsx?|\.spec\.ts|[\\/]test_[a-z0-9_]+\.py)$/;

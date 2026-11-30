@@ -27,7 +27,7 @@ def lucas_kanade(light: tuple[int, int] = (0, 0)) -> LucasKanadeProcessor:
     return LucasKanadeProcessor(max_corners=100, quality=0.01, min_distance=8, window=21, levels=2, light=light)
 
 
-# Scenario [FLW-01] (docs/test-scenarios.md)
+# Scenario [FLW-01] (docs/testing.md)
 def test_lucas_kanade_measures_the_known_shift() -> None:
     tracker = lucas_kanade()
     results = [tracker.process(frame, index) for index, frame in enumerate(moving_texture())]
@@ -40,7 +40,7 @@ def test_lucas_kanade_measures_the_known_shift() -> None:
     assert results[-1].output.shape == (200, 300, 3)
 
 
-# Scenario [FLW-02] (docs/test-scenarios.md)
+# Scenario [FLW-02] (docs/testing.md)
 def test_an_exposure_jump_breaks_brightness_constancy_for_lucas_kanade() -> None:
     """From frame 4 on the exposure drops by 40%: the patches no longer match, so the residual jumps."""
     tracker = lucas_kanade(light=(-40, 4))
@@ -50,7 +50,7 @@ def test_an_exposure_jump_breaks_brightness_constancy_for_lucas_kanade() -> None
     assert int(results[4]["lost"]) > int(results[3]["lost"])  # type: ignore[arg-type]
 
 
-# Scenario [FLW-01] (docs/test-scenarios.md)
+# Scenario [FLW-01] (docs/testing.md)
 def test_farneback_measures_the_shift_and_draws_it_as_colour() -> None:
     dense = FarnebackProcessor(window=15, levels=3, max_px=8.0, light=(0, 0))
     frames = moving_texture()
@@ -62,7 +62,7 @@ def test_farneback_measures_the_shift_and_draws_it_as_colour() -> None:
     assert dense.summary()["processedFrames"] == 2
 
 
-# Scenario [FLW-02] (docs/test-scenarios.md)
+# Scenario [FLW-02] (docs/testing.md)
 def test_farneback_absorbs_a_global_exposure_change_on_a_still_scene() -> None:
     """The measured contrast with Lucas-Kanade: the dense method's polynomial fit hardly reacts to a global gain."""
     still = moving_texture(1)[0]
@@ -84,7 +84,7 @@ def test_relit_and_the_colour_scale() -> None:
     assert hsv[0, 0, 2] == 0 and 120 <= hsv[0, 1, 2] <= 135 and hsv[0, 2, 2] == 255
 
 
-# Scenario [FLW-01] (docs/test-scenarios.md)
+# Scenario [FLW-01] (docs/testing.md)
 def test_flow_operators_run_on_a_video_through_the_api(client: TestClient) -> None:
     for operator in ("flow_lucas_kanade", "flow_farneback"):
         assert get_operator(operator).kind == "video"

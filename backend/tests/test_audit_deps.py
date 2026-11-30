@@ -68,7 +68,7 @@ CLEAN = [Package("PyPI", "fastapi", "1.0", "runtime"), Package("npm", "react", "
 BAD = Package("npm", "leftpad", "1.0.0", "dev")
 
 
-# Scenario [PKG-05] (docs/test-scenarios.md)
+# Scenario [PKG-05] (docs/testing.md)
 def test_a_planted_advisory_is_found_with_its_fix_and_clean_packages_are_not() -> None:
     osv = FakeOsv({"leftpad": ["GHSA-aaaa"]})
     findings = audit_deps.audit([*CLEAN, BAD], osv)
@@ -78,13 +78,13 @@ def test_a_planted_advisory_is_found_with_its_fix_and_clean_packages_are_not() -
     assert audit_deps.audit(CLEAN, FakeOsv({})) == []
 
 
-# Scenario [PKG-05] (docs/test-scenarios.md)
+# Scenario [PKG-05] (docs/testing.md)
 def test_a_clean_answer_is_not_trusted_when_the_known_vulnerable_control_is_missed() -> None:
     with pytest.raises(AuditUnavailable, match="positive control"):
         audit_deps.audit(CLEAN, FakeOsv({}, control=False))
 
 
-# Scenario [PKG-05] (docs/test-scenarios.md)
+# Scenario [PKG-05] (docs/testing.md)
 def test_a_malformed_or_short_batch_answer_is_an_error_not_a_pass() -> None:
     with pytest.raises(AuditUnavailable, match="does not match"):
         audit_deps.audit(CLEAN, lambda url, body: {"results": []})
@@ -136,7 +136,7 @@ def test_allow_list_matches_by_id_or_alias_and_only_for_the_named_package() -> N
     assert problems == ["allow-list entry GHSA-aaaa for rightpad matches nothing; remove it"]
 
 
-# Scenario [PKG-05] (docs/test-scenarios.md)
+# Scenario [PKG-05] (docs/testing.md)
 def test_an_expired_entry_allows_nothing_and_a_stale_entry_is_reported() -> None:
     remaining, problems = audit_deps.apply_allowlist([finding()], [entry("GHSA-aaaa", expires="2026-11-15")], TODAY)
     assert (remaining, problems) == ([finding()], [])
@@ -213,7 +213,7 @@ def run_main(monkeypatch: pytest.MonkeyPatch, transport: Any, argv: list[str], t
     return int(audit_deps.main(["audit_deps.py", *argv]))
 
 
-# Scenario [PKG-05] (docs/test-scenarios.md)
+# Scenario [PKG-05] (docs/testing.md)
 def test_main_exits_0_when_clean_1_on_a_finding_and_2_when_it_could_not_run(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
 ) -> None:

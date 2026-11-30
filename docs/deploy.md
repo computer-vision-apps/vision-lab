@@ -121,6 +121,6 @@ All on 2026-11-29, Docker Engine 29.1.3 in WSL2. Full output: [evidence/containe
 | What | Result |
 |---|---|
 | `bash tools/verify_container.sh`: build, read-only unprivileged run, health, HTTP smoke test, clean stop | passed; image 202 MiB |
-| Demo profile without Caddy, `tools/smoke_demo.py --base-url http://127.0.0.1:8000` | passed: banner text served, foreign Host refused, no session for lookers, classifier ran, 7th run in a burst got 429 with `Retry-After` |
-| Demo profile behind Caddy with `VISION_LAB_DOMAIN=localhost` (Caddy's local certificate) | HTTPS works, HTTP redirects to HTTPS, the session cookie is `Secure` |
+| The demo without Caddy, `tools/smoke_demo.py --base-url http://127.0.0.1:8000` | passed: banner text served, foreign Host refused, no session for lookers, classifier ran, 7th run in a burst got 429 with `Retry-After` |
+| The demo behind Caddy with `VISION_LAB_DOMAIN=localhost` (Caddy's local certificate) | HTTPS works, HTTP redirects to HTTPS, the session cookie is `Secure` |
 | Caddy with a real domain and certificate; Hugging Face Spaces | not run: needs a server, a domain or an account |

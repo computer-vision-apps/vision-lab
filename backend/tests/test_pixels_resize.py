@@ -1,4 +1,4 @@
-"""M1: pixels, colour spaces, histograms, the inspector and NumPy resizing."""
+"""Pixels, colour spaces, histograms, the inspector and NumPy resizing."""
 
 from __future__ import annotations
 
@@ -13,13 +13,13 @@ from vision_lab.core.types import Image
 from vision_lab.errors import ErrorCode, LabError
 
 
-# Scenario [ALG-03] (docs/test-scenarios.md)
+# Scenario [ALG-03] (docs/testing.md)
 def test_numpy_grayscale_is_bit_exact_with_opencv() -> None:
     big = np.random.RandomState(1).randint(0, 256, size=(300, 400, 3)).astype(np.uint8)
     assert np.array_equal(pixels.to_gray(big), pixels.to_gray_opencv(big))
 
 
-# Scenario [ALG-03] (docs/test-scenarios.md)
+# Scenario [ALG-03] (docs/testing.md)
 def test_gray_of_known_colours() -> None:
     bgr = np.array([[[0, 0, 255], [0, 255, 0], [255, 0, 0], [255, 255, 255], [0, 0, 0]]], dtype=np.uint8)
     assert pixels.to_gray(bgr).tolist() == [[76, 150, 29, 255, 0]]  # red, green, blue, white, black
@@ -27,7 +27,7 @@ def test_gray_of_known_colours() -> None:
     assert pixels.to_gray(gray).tolist() == gray.tolist()
 
 
-# Scenario [ALG-03] (docs/test-scenarios.md)
+# Scenario [ALG-03] (docs/testing.md)
 def test_channel_planes_follow_bgr_storage_order() -> None:
     img = np.zeros((2, 2, 3), np.uint8)
     img[..., 0], img[..., 1], img[..., 2] = 10, 20, 30
@@ -65,7 +65,7 @@ def test_pixel_info_reports_every_colour_space_and_neighbourhood() -> None:
     assert "bgr" not in pixels.pixel_info(pixels.to_gray(img), 1, 1)
 
 
-# Scenario [PIX-05] (docs/test-scenarios.md)
+# Scenario [PIX-05] (docs/testing.md)
 @pytest.mark.parametrize(("x", "y"), [(-1, 0), (0, -1), (3, 0), (0, 3)])
 def test_pixel_info_rejects_out_of_range(x: int, y: int) -> None:
     with pytest.raises(LabError) as caught:
@@ -80,20 +80,20 @@ def test_as_bgr_replicates_grey() -> None:
     assert pixels.as_bgr(color) is color
 
 
-# Scenario [ALG-03] (docs/test-scenarios.md)
+# Scenario [ALG-03] (docs/testing.md)
 def test_nearest_upscale_repeats_pixels_exactly() -> None:
     img = np.array([[1, 2], [3, 4]], dtype=np.uint8)
     assert resize.resize_nearest(img, 4, 4).tolist() == [[1, 1, 2, 2], [1, 1, 2, 2], [3, 3, 4, 4], [3, 3, 4, 4]]
 
 
-# Scenario [ALG-03] (docs/test-scenarios.md)
+# Scenario [ALG-03] (docs/testing.md)
 @pytest.mark.parametrize("size", [(106, 74), (20, 11), (53, 37), (160, 100), (7, 5), (1, 1)])
 def test_nearest_is_bit_exact_with_opencv(noise_image: Image, size: tuple[int, int]) -> None:
     mine = resize.resize_nearest(noise_image, *size)
     assert np.array_equal(mine, resize.resize_opencv(noise_image, *size, nearest=True))
 
 
-# Scenario [ALG-03] (docs/test-scenarios.md)
+# Scenario [ALG-03] (docs/testing.md)
 @pytest.mark.parametrize("size", [(106, 74), (20, 11), (53, 37), (160, 100), (7, 5), (1, 1)])
 def test_bilinear_agrees_with_opencv_within_one_level(noise_image: Image, size: tuple[int, int]) -> None:
     """OpenCV uses 11-bit fixed-point weights on uint8, so exact equality is not expected."""
@@ -101,14 +101,14 @@ def test_bilinear_agrees_with_opencv_within_one_level(noise_image: Image, size: 
     assert difference_stats(mine, resize.resize_opencv(noise_image, *size, nearest=False))["maxAbsDiff"] <= 1
 
 
-# Scenario [ALG-03] (docs/test-scenarios.md)
+# Scenario [ALG-03] (docs/testing.md)
 def test_bilinear_of_a_ramp_is_linear_and_grayscale_works() -> None:
     ramp = np.array([[0, 100]], dtype=np.uint8)
     assert resize.resize_bilinear(ramp, 4, 1).tolist() == [[0, 25, 75, 100]]
     assert resize.resize_bilinear(ramp, 2, 1).tolist() == ramp.tolist()
 
 
-# Scenario [ALG-03] (docs/test-scenarios.md)
+# Scenario [ALG-03] (docs/testing.md)
 def test_resizing_tiny_pattern_shows_why_interpolation_matters() -> None:
     tiny = synthetic.tiny_pattern()
     nearest = resize.resize_nearest(tiny, 128, 128)

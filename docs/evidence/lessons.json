@@ -1,0 +1,686 @@
+{
+  "date": "2026-11-30",
+  "repeats": 5,
+  "environment": {
+    "python": "3.13.15",
+    "numpy": "2.5.4",
+    "opencv": "4.14.0",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "Windows-11",
+    "cpuCount": 16,
+    "cpu": "AMD Ryzen 7 7840HS (8 cores, 16 threads), 31 GB RAM",
+    "onnxruntime": "1.32.0",
+    "cv2Threads": 16
+  },
+  "images": [
+    {
+      "origin": "synthetic",
+      "sample": "shapes",
+      "size": "320x240",
+      "grayscaleMaxDiff": 0,
+      "resizeMaxDiff": 1,
+      "convolveMaxDiff": 0,
+      "hough_lines": {
+        "medianMs": 1.55,
+        "lines": 2
+      },
+      "hough_circles": {
+        "medianMs": 1.85,
+        "circles": 0
+      },
+      "keypoints_homography": {
+        "medianMs": 8.19,
+        "inliers": 7,
+        "cornerErrorPx": 24.736,
+        "dltVsOpenCvPx": "9.3e-07"
+      },
+      "nn_classify": {
+        "medianMs": 8.22,
+        "top1": "envelope",
+        "probability": 0.444
+      },
+      "nn_detect": {
+        "medianMs": 15.98,
+        "detections": 2,
+        "nmsNumpyMatchesOpenCV": true,
+        "labels": [
+          "kite"
+        ]
+      },
+      "ransacWith200OutliersPx": 173.799,
+      "leastSquaresWith200OutliersPx": 155.443
+    },
+    {
+      "origin": "synthetic",
+      "sample": "lines-noise",
+      "size": "320x240",
+      "grayscaleMaxDiff": 0,
+      "resizeMaxDiff": 1,
+      "convolveMaxDiff": 0,
+      "hough_lines": {
+        "medianMs": 1.03,
+        "lines": 3
+      },
+      "hough_circles": {
+        "medianMs": 2.03,
+        "circles": 0
+      },
+      "keypoints_homography": {
+        "medianMs": 8.78,
+        "inliers": 58,
+        "cornerErrorPx": 2.113,
+        "dltVsOpenCvPx": "9.3e-07"
+      },
+      "nn_classify": {
+        "medianMs": 9.37,
+        "top1": "matchstick",
+        "probability": 0.313
+      },
+      "nn_detect": {
+        "medianMs": 9.51,
+        "detections": 0,
+        "nmsNumpyMatchesOpenCV": true,
+        "labels": []
+      },
+      "ransacWith200OutliersPx": 1.487,
+      "leastSquaresWith200OutliersPx": 155.952
+    },
+    {
+      "origin": "synthetic",
+      "sample": "uneven-light",
+      "size": "320x240",
+      "grayscaleMaxDiff": 0,
+      "resizeMaxDiff": 1,
+      "convolveMaxDiff": 0,
+      "hough_lines": {
+        "medianMs": 2.1,
+        "lines": 0
+      },
+      "hough_circles": {
+        "medianMs": 2.62,
+        "circles": 13
+      },
+      "keypoints_homography": {
+        "medianMs": 46.07,
+        "inliers": 17,
+        "cornerErrorPx": 3.324,
+        "dltVsOpenCvPx": "9.3e-07"
+      },
+      "nn_classify": {
+        "medianMs": 8.95,
+        "top1": "crossword puzzle",
+        "probability": 0.392
+      },
+      "nn_detect": {
+        "medianMs": 14.84,
+        "detections": 0,
+        "nmsNumpyMatchesOpenCV": true,
+        "labels": []
+      },
+      "ransacWith200OutliersPx": 162.671,
+      "leastSquaresWith200OutliersPx": 206.633
+    },
+    {
+      "origin": "synthetic",
+      "sample": "card-perspective",
+      "size": "400x300",
+      "grayscaleMaxDiff": 0,
+      "resizeMaxDiff": 1,
+      "convolveMaxDiff": 0,
+      "hough_lines": {
+        "medianMs": 2.72,
+        "lines": 15
+      },
+      "hough_circles": {
+        "medianMs": 2.4,
+        "circles": 0
+      },
+      "keypoints_homography": {
+        "medianMs": 45.48,
+        "inliers": 39,
+        "cornerErrorPx": 1.083,
+        "dltVsOpenCvPx": "2.4e-06"
+      },
+      "nn_classify": {
+        "medianMs": 9.36,
+        "top1": "envelope",
+        "probability": 0.521
+      },
+      "nn_detect": {
+        "medianMs": 11.67,
+        "detections": 0,
+        "nmsNumpyMatchesOpenCV": true,
+        "labels": []
+      },
+      "ransacWith200OutliersPx": 1025.835,
+      "leastSquaresWith200OutliersPx": 194.757
+    },
+    {
+      "origin": "synthetic",
+      "sample": "tiny-pattern",
+      "size": "16x16",
+      "grayscaleMaxDiff": 0,
+      "resizeMaxDiff": 0,
+      "convolveMaxDiff": 0,
+      "hough_lines": {
+        "medianMs": 0.1,
+        "lines": 0
+      },
+      "hough_circles": {
+        "medianMs": 0.23,
+        "circles": 0
+      },
+      "keypoints_homography": {
+        "medianMs": 0.48,
+        "inliers": 0,
+        "cornerErrorPx": null,
+        "dltVsOpenCvPx": "1.0e-07"
+      },
+      "nn_classify": {
+        "medianMs": 9.14,
+        "top1": "digital clock",
+        "probability": 0.162
+      },
+      "nn_detect": {
+        "medianMs": 14.48,
+        "detections": 0,
+        "nmsNumpyMatchesOpenCV": true,
+        "labels": []
+      },
+      "ransacWith200OutliersPx": 8.453,
+      "leastSquaresWith200OutliersPx": 8.338
+    },
+    {
+      "origin": "synthetic",
+      "sample": "gradient-ramp",
+      "size": "256x64",
+      "grayscaleMaxDiff": 0,
+      "resizeMaxDiff": 1,
+      "convolveMaxDiff": 0,
+      "hough_lines": {
+        "medianMs": 0.25,
+        "lines": 0
+      },
+      "hough_circles": {
+        "medianMs": 0.36,
+        "circles": 0
+      },
+      "keypoints_homography": {
+        "medianMs": 1.52,
+        "inliers": 0,
+        "cornerErrorPx": null,
+        "dltVsOpenCvPx": "1.9e-06"
+      },
+      "nn_classify": {
+        "medianMs": 6.68,
+        "top1": "table lamp",
+        "probability": 0.049
+      },
+      "nn_detect": {
+        "medianMs": 11.12,
+        "detections": 0,
+        "nmsNumpyMatchesOpenCV": true,
+        "labels": []
+      },
+      "ransacWith200OutliersPx": 122.558,
+      "leastSquaresWith200OutliersPx": 100.624
+    },
+    {
+      "origin": "real",
+      "sample": "letter-uneven-light",
+      "size": "853x1280",
+      "grayscaleMaxDiff": 0,
+      "resizeMaxDiff": 1,
+      "convolveMaxDiff": 0,
+      "hough_lines": {
+        "medianMs": 18.37,
+        "lines": 0
+      },
+      "hough_circles": {
+        "medianMs": 21.23,
+        "circles": 4
+      },
+      "keypoints_homography": {
+        "medianMs": 50.47,
+        "inliers": 361,
+        "cornerErrorPx": 1.144,
+        "dltVsOpenCvPx": "7.4e-06"
+      },
+      "nn_classify": {
+        "medianMs": 12.33,
+        "top1": "envelope",
+        "probability": 0.087
+      },
+      "nn_detect": {
+        "medianMs": 14.48,
+        "detections": 0,
+        "nmsNumpyMatchesOpenCV": true,
+        "labels": []
+      },
+      "ransacWith200OutliersPx": 1.027,
+      "leastSquaresWith200OutliersPx": 453.632
+    },
+    {
+      "origin": "real",
+      "sample": "gravel",
+      "size": "1280x960",
+      "grayscaleMaxDiff": 0,
+      "resizeMaxDiff": 1,
+      "convolveMaxDiff": 0,
+      "hough_lines": {
+        "medianMs": 66.05,
+        "lines": 2
+      },
+      "hough_circles": {
+        "medianMs": 393.0,
+        "circles": 726
+      },
+      "keypoints_homography": {
+        "medianMs": 74.81,
+        "inliers": 390,
+        "cornerErrorPx": 0.954,
+        "dltVsOpenCvPx": "5.3e-06"
+      },
+      "nn_classify": {
+        "medianMs": 19.28,
+        "top1": "dung beetle",
+        "probability": 0.55
+      },
+      "nn_detect": {
+        "medianMs": 13.78,
+        "detections": 0,
+        "nmsNumpyMatchesOpenCV": true,
+        "labels": []
+      },
+      "ransacWith200OutliersPx": 0.33,
+      "leastSquaresWith200OutliersPx": 468.924
+    },
+    {
+      "origin": "real",
+      "sample": "strawberries-iso12800",
+      "size": "2736x1824",
+      "grayscaleMaxDiff": 0,
+      "resizeMaxDiff": 1,
+      "convolveMaxDiff": 0,
+      "hough_lines": {
+        "medianMs": 55.38,
+        "lines": 0
+      },
+      "hough_circles": {
+        "medianMs": 95.17,
+        "circles": 0
+      },
+      "keypoints_homography": {
+        "medianMs": 47.35,
+        "inliers": 317,
+        "cornerErrorPx": 0.281,
+        "dltVsOpenCvPx": "6.3e-06"
+      },
+      "nn_classify": {
+        "medianMs": 40.65,
+        "top1": "strawberry",
+        "probability": 0.904
+      },
+      "nn_detect": {
+        "medianMs": 16.78,
+        "detections": 4,
+        "nmsNumpyMatchesOpenCV": true,
+        "labels": [
+          "broccoli",
+          "donut"
+        ]
+      },
+      "ransacWith200OutliersPx": 0.25,
+      "leastSquaresWith200OutliersPx": 433.242
+    },
+    {
+      "origin": "real",
+      "sample": "strawberries-iso125",
+      "size": "2736x1824",
+      "grayscaleMaxDiff": 0,
+      "resizeMaxDiff": 1,
+      "convolveMaxDiff": 0,
+      "hough_lines": {
+        "medianMs": 61.91,
+        "lines": 0
+      },
+      "hough_circles": {
+        "medianMs": 91.89,
+        "circles": 0
+      },
+      "keypoints_homography": {
+        "medianMs": 52.82,
+        "inliers": 417,
+        "cornerErrorPx": 0.348,
+        "dltVsOpenCvPx": "6.3e-06"
+      },
+      "nn_classify": {
+        "medianMs": 41.9,
+        "top1": "strawberry",
+        "probability": 0.996
+      },
+      "nn_detect": {
+        "medianMs": 20.72,
+        "detections": 1,
+        "nmsNumpyMatchesOpenCV": true,
+        "labels": [
+          "apple"
+        ]
+      },
+      "ransacWith200OutliersPx": 0.304,
+      "leastSquaresWith200OutliersPx": 365.811
+    },
+    {
+      "origin": "real",
+      "sample": "arcade-lines",
+      "size": "1280x919",
+      "grayscaleMaxDiff": 0,
+      "resizeMaxDiff": 1,
+      "convolveMaxDiff": 0,
+      "hough_lines": {
+        "medianMs": 53.2,
+        "lines": 137
+      },
+      "hough_circles": {
+        "medianMs": 305.76,
+        "circles": 405
+      },
+      "keypoints_homography": {
+        "medianMs": 62.35,
+        "inliers": 399,
+        "cornerErrorPx": 1.266,
+        "dltVsOpenCvPx": "8.7e-06"
+      },
+      "nn_classify": {
+        "medianMs": 19.14,
+        "top1": "bannister",
+        "probability": 0.203
+      },
+      "nn_detect": {
+        "medianMs": 13.27,
+        "detections": 0,
+        "nmsNumpyMatchesOpenCV": true,
+        "labels": []
+      },
+      "ransacWith200OutliersPx": 3.286,
+      "leastSquaresWith200OutliersPx": 470.804
+    },
+    {
+      "origin": "real",
+      "sample": "coins",
+      "size": "640x488",
+      "grayscaleMaxDiff": 0,
+      "resizeMaxDiff": 1,
+      "convolveMaxDiff": 0,
+      "hough_lines": {
+        "medianMs": 7.55,
+        "lines": 3
+      },
+      "hough_circles": {
+        "medianMs": 7.77,
+        "circles": 7
+      },
+      "keypoints_homography": {
+        "medianMs": 31.07,
+        "inliers": 299,
+        "cornerErrorPx": 0.854,
+        "dltVsOpenCvPx": "5.4e-06"
+      },
+      "nn_classify": {
+        "medianMs": 11.38,
+        "top1": "envelope",
+        "probability": 0.431
+      },
+      "nn_detect": {
+        "medianMs": 11.03,
+        "detections": 0,
+        "nmsNumpyMatchesOpenCV": true,
+        "labels": []
+      },
+      "ransacWith200OutliersPx": 0.92,
+      "leastSquaresWith200OutliersPx": 305.963
+    },
+    {
+      "origin": "real",
+      "sample": "chess-boards",
+      "size": "1280x853",
+      "grayscaleMaxDiff": 0,
+      "resizeMaxDiff": 1,
+      "convolveMaxDiff": 0,
+      "hough_lines": {
+        "medianMs": 22.7,
+        "lines": 62
+      },
+      "hough_circles": {
+        "medianMs": 27.17,
+        "circles": 23
+      },
+      "keypoints_homography": {
+        "medianMs": 54.11,
+        "inliers": 278,
+        "cornerErrorPx": 5.859,
+        "dltVsOpenCvPx": "6.3e-06"
+      },
+      "nn_classify": {
+        "medianMs": 14.44,
+        "top1": "crossword puzzle",
+        "probability": 0.805
+      },
+      "nn_detect": {
+        "medianMs": 17.6,
+        "detections": 0,
+        "nmsNumpyMatchesOpenCV": true,
+        "labels": []
+      },
+      "ransacWith200OutliersPx": 1.925,
+      "leastSquaresWith200OutliersPx": 507.69
+    },
+    {
+      "origin": "real",
+      "sample": "brick-wall",
+      "size": "1280x960",
+      "grayscaleMaxDiff": 0,
+      "resizeMaxDiff": 1,
+      "convolveMaxDiff": 0,
+      "hough_lines": {
+        "medianMs": 32.69,
+        "lines": 40
+      },
+      "hough_circles": {
+        "medianMs": 26.43,
+        "circles": 15
+      },
+      "keypoints_homography": {
+        "medianMs": 55.89,
+        "inliers": 353,
+        "cornerErrorPx": 0.62,
+        "dltVsOpenCvPx": "5.3e-06"
+      },
+      "nn_classify": {
+        "medianMs": 17.02,
+        "top1": "window screen",
+        "probability": 0.19
+      },
+      "nn_detect": {
+        "medianMs": 15.01,
+        "detections": 0,
+        "nmsNumpyMatchesOpenCV": true,
+        "labels": []
+      },
+      "ransacWith200OutliersPx": 0.638,
+      "leastSquaresWith200OutliersPx": 464.598
+    },
+    {
+      "origin": "real",
+      "sample": "cat",
+      "size": "799x960",
+      "grayscaleMaxDiff": 0,
+      "resizeMaxDiff": 1,
+      "convolveMaxDiff": 0,
+      "hough_lines": {
+        "medianMs": 12.52,
+        "lines": 9
+      },
+      "hough_circles": {
+        "medianMs": 21.93,
+        "circles": 28
+      },
+      "keypoints_homography": {
+        "medianMs": 59.68,
+        "inliers": 398,
+        "cornerErrorPx": 2.206,
+        "dltVsOpenCvPx": "7.9e-06"
+      },
+      "nn_classify": {
+        "medianMs": 14.89,
+        "top1": "tiger cat",
+        "probability": 0.639
+      },
+      "nn_detect": {
+        "medianMs": 18.26,
+        "detections": 1,
+        "nmsNumpyMatchesOpenCV": true,
+        "labels": [
+          "cat"
+        ]
+      },
+      "ransacWith200OutliersPx": 2.144,
+      "leastSquaresWith200OutliersPx": 492.031
+    },
+    {
+      "origin": "real",
+      "sample": "motorway-day",
+      "size": "1280x720",
+      "grayscaleMaxDiff": 0,
+      "resizeMaxDiff": 1,
+      "convolveMaxDiff": 0,
+      "hough_lines": {
+        "medianMs": 28.31,
+        "lines": 79
+      },
+      "hough_circles": {
+        "medianMs": 75.0,
+        "circles": 169
+      },
+      "keypoints_homography": {
+        "medianMs": 47.9,
+        "inliers": 371,
+        "cornerErrorPx": 0.899,
+        "dltVsOpenCvPx": "7.3e-06"
+      },
+      "nn_classify": {
+        "medianMs": 16.08,
+        "top1": "breakwater",
+        "probability": 0.439
+      },
+      "nn_detect": {
+        "medianMs": 13.16,
+        "detections": 7,
+        "nmsNumpyMatchesOpenCV": true,
+        "labels": [
+          "car",
+          "train",
+          "truck"
+        ]
+      },
+      "ransacWith200OutliersPx": 0.588,
+      "leastSquaresWith200OutliersPx": 671.298
+    },
+    {
+      "origin": "real",
+      "sample": "motorway-dusk",
+      "size": "1280x720",
+      "grayscaleMaxDiff": 0,
+      "resizeMaxDiff": 1,
+      "convolveMaxDiff": 0,
+      "hough_lines": {
+        "medianMs": 21.92,
+        "lines": 47
+      },
+      "hough_circles": {
+        "medianMs": 60.25,
+        "circles": 87
+      },
+      "keypoints_homography": {
+        "medianMs": 47.03,
+        "inliers": 402,
+        "cornerErrorPx": 1.856,
+        "dltVsOpenCvPx": "7.3e-06"
+      },
+      "nn_classify": {
+        "medianMs": 13.06,
+        "top1": "suspension bridge",
+        "probability": 0.39
+      },
+      "nn_detect": {
+        "medianMs": 17.39,
+        "detections": 2,
+        "nmsNumpyMatchesOpenCV": true,
+        "labels": [
+          "car"
+        ]
+      },
+      "ransacWith200OutliersPx": 0.487,
+      "leastSquaresWith200OutliersPx": 482.799
+    }
+  ],
+  "videos": [
+    {
+      "sample": "moving-blob",
+      "lesson": "video_motion",
+      "frames": 40,
+      "sourceFps": 30.0,
+      "medianMsPerFrame": 0.35,
+      "processedFps": 2471.0
+    },
+    {
+      "sample": "moving-blob",
+      "lesson": "flow_lucas_kanade",
+      "frames": 40,
+      "sourceFps": 30.0,
+      "medianMsPerFrame": 0.5,
+      "processedFps": 1868.7
+    },
+    {
+      "sample": "moving-blob",
+      "lesson": "flow_farneback",
+      "frames": 40,
+      "sourceFps": 30.0,
+      "medianMsPerFrame": 2.77,
+      "processedFps": 361.6
+    },
+    {
+      "sample": "motorway-clip",
+      "lesson": "video_motion",
+      "frames": 67,
+      "sourceFps": 25.0,
+      "medianMsPerFrame": 2.98,
+      "processedFps": 328.8
+    },
+    {
+      "sample": "motorway-clip",
+      "lesson": "flow_lucas_kanade",
+      "frames": 67,
+      "sourceFps": 25.0,
+      "medianMsPerFrame": 1.52,
+      "processedFps": 641.3
+    },
+    {
+      "sample": "motorway-clip",
+      "lesson": "flow_farneback",
+      "frames": 67,
+      "sourceFps": 25.0,
+      "medianMsPerFrame": 21.92,
+      "processedFps": 45.9
+    }
+  ],
+  "exposureJump": {
+    "sample": "motorway-clip",
+    "jumpAtFrame": 60,
+    "medianErrorBefore": 2.45,
+    "medianErrorAtJump": 26.146,
+    "lostBefore": 2,
+    "lostAtJump": 91,
+    "trackedBeforeJump": 137
+  }
+}

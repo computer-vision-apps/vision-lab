@@ -1,7 +1,7 @@
 # Contributing to Vision Lab
 
-Read [AGENTS.md](AGENTS.md) (the binding rulebook) and [docs/architecture.md](docs/architecture.md) (decisions, source
-ownership, extension rules) before changing anything. This file is the short, practical version.
+Read [docs/architecture.md](docs/architecture.md) (components, decisions) and [docs/testing.md](docs/testing.md) (how
+to write a test) before changing anything. This file is the short, practical version.
 
 ## Set up
 
@@ -21,7 +21,7 @@ checkout, so run it from this checkout, not from a copy.
 ## Before you open a pull request
 
 ```powershell
-node tools/check.mjs --e2e          # every gate, including the 12 Edge browser tests
+node tools/check.mjs --e2e          # every gate, including the 17 Edge browser tests
 node tools/check.mjs --audit        # adds the dependency audit (needs network)
 node tools/check.mjs --package      # adds: build the wheel, install it in a clean venv, test it over HTTP
 ```
@@ -38,7 +38,10 @@ Rules that fail the build, so you do not find them in review:
   `/api/v1/limits`.
 - Source lines up to 120 characters, functions up to 50 lines, files up to 300 lines, complexity up to 10 (Ruff and
   ESLint enforce what they can).
-- No new network call, telemetry or remote font without an ADR and a row in the egress table (architecture section 11).
+- No new network call, telemetry or remote font without a design decision and a row in the egress table (architecture
+  section 8).
+- Never commit model weights or third-party media. Models are listed in `models/register.json` and downloaded by
+  `tools/download_models.py`; real photos are imported by `tools/import_real_samples.py`, which records their license.
 - Never log, print or commit secrets. `tools/scan_secrets.py` runs in every check.
 
 ## Changing dependencies
@@ -71,9 +74,15 @@ allowing anything, and an entry that matches nothing is itself reported. Never a
 
 ## Adding an operator
 
-Follow the five steps in architecture section 17. In short: one `OperatorSpec`, text in both languages, regenerate
-`tests/fixtures/catalog.json` with `python tools/dump_catalog.py`. `vision-lab operators` and the API show it
-automatically because both read the same registry.
+1. Write the algorithm in `backend/src/vision_lab/core/`: NumPy, OpenCV or onnxruntime only, no HTTP and no files.
+2. Register an `OperatorSpec` with its parameter schema in a `core/catalog_*.py` file (`models=` if it needs a model).
+   A new group also goes into `GROUP_ORDER` in `src/features/inspector/OperatorPanel.tsx`.
+3. Add its text to `public/vision-lab.model.json` in English and Spanish: name, summary, explanation, the note on real
+   photos, every setting's label and choice, and a label for every new measurement.
+4. Regenerate the fixture: `python tools/dump_catalog.py`.
+5. Add its scenarios to `docs/testing.md` and the tests that carry their IDs.
+
+`vision-lab operators`, the API and the web app show it automatically, because they read the same registry.
 
 ## Git
 

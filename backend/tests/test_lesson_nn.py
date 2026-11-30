@@ -28,7 +28,7 @@ BOXES = np.array(
 SCORES = np.array([0.9, 0.8, 0.75, 0.7, 0.6, 0.5, 0.4], dtype=np.float32)
 
 
-# Scenario [NN-01] (docs/test-scenarios.md)
+# Scenario [NN-01] (docs/testing.md)
 def test_softmax_is_a_stable_probability_distribution() -> None:
     probabilities = nn.softmax(np.array([2.0, 1.0, 0.1], np.float32))
     assert np.isclose(probabilities.sum(), 1.0)
@@ -44,7 +44,7 @@ def test_top_k_orders_by_logit_and_names_classes() -> None:
     assert nn.top_k(np.array([0.0, 5.0], np.float32), [], k=1)[0]["label"] == "1"  # type: ignore[index]
 
 
-# Scenario [NN-02] (docs/test-scenarios.md)
+# Scenario [NN-02] (docs/testing.md)
 def test_iou_of_known_boxes() -> None:
     box = np.array([0, 0, 10, 10], np.float32)
     others = np.array([[0, 0, 10, 10], [5, 0, 15, 10], [20, 20, 30, 30], [0, 0, 0, 0]], np.float32)
@@ -52,7 +52,7 @@ def test_iou_of_known_boxes() -> None:
     assert np.isclose(nn.iou(np.array([0, 0, 4, 4], np.float32), np.array([[2, 2, 6, 6]], np.float32))[0], 4 / 28)
 
 
-# Scenario [NN-02] (docs/test-scenarios.md)
+# Scenario [NN-02] (docs/testing.md)
 @pytest.mark.parametrize("threshold", [0.1, 0.3, 0.45, 0.5, 0.7, 0.9])
 def test_numpy_nms_keeps_exactly_what_opencv_keeps(threshold: float) -> None:
     mine = nn.nms(BOXES, SCORES, threshold)
@@ -71,7 +71,7 @@ def test_nms_per_class_never_lets_one_class_suppress_another() -> None:
     assert sorted(nn.nms_per_class(BOXES, SCORES, classes, 0.45)) == [0, 1, 2, 5, 6]
 
 
-# Scenario [NN-03] (docs/test-scenarios.md)
+# Scenario [NN-03] (docs/testing.md)
 def test_classifier_preprocessing_matches_the_formula() -> None:
     picture = np.zeros((300, 400, 3), np.uint8)
     picture[:] = (30, 60, 90)  # BGR
@@ -86,7 +86,7 @@ def test_classifier_preprocessing_matches_the_formula() -> None:
     assert prepared.view.shape == (224, 224, 3) and prepared.view[0, 0].tolist() == [30, 60, 90]
 
 
-# Scenario [NN-03] (docs/test-scenarios.md)
+# Scenario [NN-03] (docs/testing.md)
 def test_letterbox_keeps_the_aspect_ratio_and_pads_with_gray() -> None:
     picture = np.full((200, 400, 3), 255, np.uint8)
     square, scale = nn.letterbox(picture, 416)
@@ -119,7 +119,7 @@ def model_dir(tmp_path: Path) -> Iterator[Path]:
     models.configure(None)
 
 
-# Scenario [NN-04] (docs/test-scenarios.md)
+# Scenario [NN-04] (docs/testing.md)
 def test_a_missing_model_is_a_stable_code_before_anything_is_queued(model_dir: Path, client: TestClient) -> None:
     response = submit(client, "nn_classify", {}, sample="shapes")
     assert response.status_code == 503
@@ -129,7 +129,7 @@ def test_a_missing_model_is_a_stable_code_before_anything_is_queued(model_dir: P
     assert submit(client, "nn_detect", {}, sample="shapes").json()["error"]["params"]["model"] == "yolox-nano"
 
 
-# Scenario [NN-04] (docs/test-scenarios.md)
+# Scenario [NN-04] (docs/testing.md)
 def test_a_changed_model_file_is_refused(model_dir: Path) -> None:
     entry = models.store().register["yolox-nano"]
     (model_dir / entry.file).write_bytes(b"x" * entry.bytes)  # right size, wrong bytes
@@ -192,7 +192,7 @@ def fake_models(monkeypatch: pytest.MonkeyPatch) -> FakeStore:
     return fake
 
 
-# Scenario [NN-05] (docs/test-scenarios.md)
+# Scenario [NN-05] (docs/testing.md)
 def test_classify_reports_preprocessing_logits_probabilities_and_timing(fake_models: FakeStore) -> None:
     spec = get_operator("nn_classify")
     result = spec.run(np.full((120, 160, 3), 100, np.uint8), spec.validate({}))  # type: ignore[misc]
@@ -204,7 +204,7 @@ def test_classify_reports_preprocessing_logits_probabilities_and_timing(fake_mod
     assert result.output.shape == (448, 896, 3)
 
 
-# Scenario [NN-05] (docs/test-scenarios.md)
+# Scenario [NN-05] (docs/testing.md)
 def test_detect_shows_boxes_before_and_after_nms(fake_models: FakeStore) -> None:
     spec = get_operator("nn_detect")
     picture = np.full((208, 416, 3), 80, np.uint8)

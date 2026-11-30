@@ -60,7 +60,7 @@ def versions(file_name: str) -> dict[str, str]:
     return {name: version for name, (version, _) in read_lock(file_name).items()}
 
 
-# Scenario [PKG-04] (docs/test-scenarios.md)
+# Scenario [PKG-04] (docs/testing.md)
 @pytest.mark.parametrize("file_name", LOCKS)
 def test_every_pin_is_hash_locked_and_the_file_is_portable(file_name: str) -> None:
     pins = read_lock(file_name)
@@ -71,7 +71,7 @@ def test_every_pin_is_hash_locked_and_the_file_is_portable(file_name: str) -> No
     assert not re.search(r"[A-Za-z]:[\\/]|/Users/|/home/", text), "no machine paths in shared files"
 
 
-# Scenario [PKG-04] (docs/test-scenarios.md)
+# Scenario [PKG-04] (docs/testing.md)
 def test_runtime_lock_covers_the_declared_dependencies_and_nothing_from_the_dev_set() -> None:
     data = project()["project"]
     assert isinstance(data, dict)
@@ -82,7 +82,7 @@ def test_runtime_lock_covers_the_declared_dependencies_and_nothing_from_the_dev_
     assert sorted(set(dev_only) & set(runtime)) == [], "a production install must not ship test or lint tools"
 
 
-# Scenario [PKG-04] (docs/test-scenarios.md)
+# Scenario [PKG-04] (docs/testing.md)
 def test_dev_lock_is_the_runtime_lock_plus_the_dev_tools() -> None:
     data = project()["project"]
     assert isinstance(data, dict)
@@ -92,14 +92,14 @@ def test_dev_lock_is_the_runtime_lock_plus_the_dev_tools() -> None:
         assert dev.get(name) == version, name
 
 
-# Scenario [PKG-04] (docs/test-scenarios.md)
+# Scenario [PKG-04] (docs/testing.md)
 def test_build_lock_pins_exactly_the_build_backend() -> None:
     build_system = project()["build-system"]
     assert isinstance(build_system, dict)
     assert versions("requirements-build.lock.txt") == declared(build_system["requires"])
 
 
-# Scenario [PKG-04] (docs/test-scenarios.md)
+# Scenario [PKG-04] (docs/testing.md)
 def test_no_stale_single_lock_instructions_remain() -> None:
     """The install commands in the README, the contributor guide and CI must use the hashed locks."""
     for relative in ("README.md", "CONTRIBUTING.md", ".github/workflows/ci.yml"):

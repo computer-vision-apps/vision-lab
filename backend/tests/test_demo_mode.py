@@ -37,7 +37,7 @@ def demo(**changes: object) -> Settings:
 DEMO_ENV = {"VISION_LAB_MODE": "demo", "VISION_LAB_ALLOWED_HOSTS": "demo.example.org"}
 
 
-# Scenario [DEMO-01] (docs/test-scenarios.md)
+# Scenario [DEMO-01] (docs/testing.md)
 def test_demo_settings_are_required_and_bounded(tmp_path: Path) -> None:
     settings = load_settings(DEMO_ENV, tmp_path)
     assert settings.demo is not None and settings.demo.allowed_hosts == ("demo.example.org",)
@@ -58,7 +58,7 @@ def test_demo_settings_are_required_and_bounded(tmp_path: Path) -> None:
     assert load_settings({}, tmp_path).demo is None
 
 
-# Scenario [DEMO-03] (docs/test-scenarios.md)
+# Scenario [DEMO-03] (docs/testing.md)
 def test_forwarded_addresses_are_believed_only_from_trusted_proxies() -> None:
     assert client_address("203.0.113.9", ["1.2.3.4"], ()) == "203.0.113.9"  # no proxy configured
     assert client_address("203.0.113.9", ["1.2.3.4"], (PROXY,)) == "203.0.113.9"  # peer is not a proxy
@@ -70,7 +70,7 @@ def test_forwarded_addresses_are_believed_only_from_trusted_proxies() -> None:
     assert client_address("10.0.0.2", [], (PROXY,)) == "10.0.0.2"
 
 
-# Scenario [DEMO-04] (docs/test-scenarios.md)
+# Scenario [DEMO-04] (docs/testing.md)
 def test_the_token_bucket_refills_and_never_evicts_a_live_budget() -> None:
     now = [0.0]
     settings = DemoSettings((HOST,), (), rate_per_minute=6, burst=2, max_active_jobs=4, max_clients=10)
@@ -98,7 +98,7 @@ def demo_client(make_client: Callable[..., TestClient]) -> Callable[..., TestCli
     return lambda **changes: make_client(demo(**changes))
 
 
-# Scenario [DEMO-02] (docs/test-scenarios.md)
+# Scenario [DEMO-02] (docs/testing.md)
 def test_only_the_configured_host_names_are_answered(demo_client: Callable[..., TestClient]) -> None:
     client = demo_client(allowed_hosts=("demo.example.org", HOST))
     assert client.get("/api/v1/limits").status_code == 200
@@ -111,7 +111,7 @@ def test_only_the_configured_host_names_are_answered(demo_client: Callable[..., 
     assert client.get("/health/live", headers={"Host": "evil.example"}).status_code == 403
 
 
-# Scenario [DEMO-04] (docs/test-scenarios.md)
+# Scenario [DEMO-04] (docs/testing.md)
 def test_a_client_over_its_rate_gets_429_with_retry_after_before_the_body_is_read(
     demo_client: Callable[..., TestClient],
 ) -> None:
@@ -141,7 +141,7 @@ def held_jobs(monkeypatch: pytest.MonkeyPatch) -> Iterator[threading.Event]:
     release.set()
 
 
-# Scenario [DEMO-05] (docs/test-scenarios.md)
+# Scenario [DEMO-05] (docs/testing.md)
 def test_the_server_refuses_new_work_while_its_global_job_limit_is_reached(
     demo_client: Callable[..., TestClient], held_jobs: threading.Event
 ) -> None:
@@ -170,7 +170,7 @@ def test_the_store_rechecks_capacity_atomically_when_a_job_is_created(tmp_path: 
     store.close()
 
 
-# Scenario [DEMO-06] (docs/test-scenarios.md)
+# Scenario [DEMO-06] (docs/testing.md)
 def test_reading_never_creates_a_session_in_demo_mode(demo_client: Callable[..., TestClient]) -> None:
     client = demo_client()
     listed = client.get("/api/v1/experiments")
@@ -182,7 +182,7 @@ def test_reading_never_creates_a_session_in_demo_mode(demo_client: Callable[...,
     assert created.status_code == 202 and "set-cookie" in created.headers  # starting a run creates one
 
 
-# Scenario [DEMO-07] (docs/test-scenarios.md)
+# Scenario [DEMO-07] (docs/testing.md)
 def test_a_job_over_its_cpu_time_fails_with_a_stable_code(make_client: Callable[..., TestClient]) -> None:
     settings = demo()
     tight = Settings(workers=1, demo=settings.demo, limits=Limits(max_job_cpu_seconds=0.000_001))
@@ -195,7 +195,7 @@ def test_a_job_over_its_cpu_time_fails_with_a_stable_code(make_client: Callable[
     budget.check()  # 0 means no limit
 
 
-# Scenario [DEMO-08] (docs/test-scenarios.md)
+# Scenario [DEMO-08] (docs/testing.md)
 def test_expired_results_are_deleted_on_a_timer_without_any_request(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -222,7 +222,7 @@ def test_expired_results_are_deleted_on_a_timer_without_any_request(
     store.close()
 
 
-# Scenario [DEMO-09] (docs/test-scenarios.md)
+# Scenario [DEMO-09] (docs/testing.md)
 def test_the_limits_tell_the_page_it_is_a_public_demo(demo_client: Callable[..., TestClient], client: TestClient) -> None:
     body = demo_client().get("/api/v1/limits").json()
     assert body["mode"] == "demo" and body["retentionMinutes"] == 30

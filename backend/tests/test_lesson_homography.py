@@ -29,7 +29,7 @@ def textured(seed: int = 4, size: tuple[int, int] = (360, 480)) -> np.ndarray:
     return picture
 
 
-# Scenario [KPT-01] (docs/test-scenarios.md)
+# Scenario [KPT-01] (docs/testing.md)
 def test_the_four_point_dlt_recovers_a_known_homography() -> None:
     source = np.array([[0.0, 0.0], [479.0, 0.0], [479.0, 359.0], [0.0, 359.0]])
     target = hg.project(TRUE_H, source)
@@ -38,7 +38,7 @@ def test_the_four_point_dlt_recovers_a_known_homography() -> None:
     assert np.max(np.abs(hg.project(found, source) - target)) < 1e-9
 
 
-# Scenario [KPT-01] (docs/test-scenarios.md)
+# Scenario [KPT-01] (docs/testing.md)
 @pytest.mark.parametrize(
     "change", [hg.ViewChange(12, 0.85, 0.2, 0, 0), hg.ViewChange(-45, 1.5, 0.6, 0, 0), hg.ViewChange(0, 1, 0, 0, 0)]
 )
@@ -56,7 +56,7 @@ def test_the_dlt_needs_exactly_four_pairs() -> None:
         hg.dlt_homography(np.zeros((3, 2)), np.zeros((3, 2)))
 
 
-# Scenario [KPT-02] (docs/test-scenarios.md)
+# Scenario [KPT-02] (docs/testing.md)
 def test_the_virtual_view_moves_the_corners_exactly_where_the_true_homography_says() -> None:
     picture = textured()
     change = hg.ViewChange(rotate_deg=10, scale=0.9, tilt=0.3, brightness=20, noise=0)
@@ -72,7 +72,7 @@ def test_the_virtual_view_moves_the_corners_exactly_where_the_true_homography_sa
     assert np.array_equal(noisy, hg.virtual_view(picture, hg.ViewChange(0, 1, 0, 0, 10.0))[0])  # seeded
 
 
-# Scenario [KPT-03] (docs/test-scenarios.md)
+# Scenario [KPT-03] (docs/testing.md)
 def test_ransac_survives_outliers_that_ruin_plain_least_squares() -> None:
     a = textured()
     height, width = a.shape[:2]
@@ -111,7 +111,7 @@ def test_large_pictures_are_scaled_to_the_work_size() -> None:
     assert hg.work_copy(small).shape == (10, 20, 3)
 
 
-# Scenario [KPT-02] (docs/test-scenarios.md)
+# Scenario [KPT-02] (docs/testing.md)
 def test_the_operator_reports_every_stage_and_draws_four_panels() -> None:
     spec = get_operator("keypoints_homography")
     picture = textured()
@@ -128,7 +128,7 @@ def test_the_operator_reports_every_stage_and_draws_four_panels() -> None:
     assert flat.measurements["homographyEstimated"] is None and flat.measurements["cornerErrorPx"] is None
 
 
-# Scenario [KPT-02] (docs/test-scenarios.md)
+# Scenario [KPT-02] (docs/testing.md)
 def test_keypoints_run_through_the_api(client: TestClient) -> None:
     created = submit(client, "keypoints_homography", {"outliers": 20}, sample="card-perspective", repeats=1)
     body = wait_for(client, created.json()["experimentId"])

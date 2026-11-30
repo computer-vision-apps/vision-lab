@@ -1,7 +1,7 @@
 # Container and public demo: local checks
 
 Date: 2026-11-29. Machine: Windows 11 Home, AMD Ryzen 7 7840HS, 31 GB RAM, Docker Engine 29.1.3 and Docker Compose
-2.40.3 inside WSL2 (Ubuntu 24.04). Code: branch `v2/real-product` during milestone M4. Nothing was pushed or published.
+2.40.3 inside WSL2 (Ubuntu 24.04). Code: branch `v2/real-product`, while the demo mode was built. Nothing was pushed or published.
 
 ## 1. Hardened container (local workbench mode)
 
@@ -32,7 +32,7 @@ The first attempt failed, and the failure was fixed before the run above: the ru
 The image grew from 141 MiB (2026-11-23) to 202 MiB: onnxruntime and the two models (about 18 MB) for the
 neural-network lesson.
 
-## 2. Demo profile, without Caddy
+## 2. The demo, without Caddy
 
 Commands: `docker compose --profile demo up --build -d demo`, wait for `healthy`, then
 `python3 tools/smoke_demo.py --base-url http://127.0.0.1:8000`.
@@ -60,7 +60,7 @@ Content-Security-Policy, `X-Content-Type-Options: nosniff` and `Referrer-Policy:
 The classifier gave 0.6388 for "tiger cat" here and 0.6349 on Windows with the same model: the Linux and Windows
 builds of onnxruntime differ slightly in floating-point results.
 
-## 3. Demo profile behind Caddy
+## 3. The demo behind Caddy
 
 Commands: `VISION_LAB_DOMAIN=localhost docker compose --profile demo up -d demo caddy` (Caddy issues a certificate
 from its own local authority for `localhost`), then requests with `curl -k`.

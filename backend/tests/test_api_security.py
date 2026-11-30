@@ -1,4 +1,4 @@
-"""M2: the HTTP boundary refuses rebinding, cross-site calls, oversized streams and duplicate cookies."""
+"""The HTTP boundary refuses rebinding, cross-site calls, oversized streams and duplicate cookies."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ def code(response) -> str:
     return response.json()["error"]["code"]
 
 
-# Scenario [SEC-01] (docs/test-scenarios.md)
+# Scenario [SEC-01] (docs/testing.md)
 @pytest.mark.parametrize("host", ["evil.example", "127.0.0.1.evil.example", "192.168.1.5:8000", "0.0.0.0:8000", ""])
 def test_non_loopback_host_headers_are_refused(client: TestClient, host: str) -> None:
     response = client.get("/health/live", headers={"Host": host})
@@ -31,13 +31,13 @@ def test_non_loopback_host_headers_are_refused(client: TestClient, host: str) ->
     assert code(response) == "forbidden_origin"
 
 
-# Scenario [SEC-01] (docs/test-scenarios.md)
+# Scenario [SEC-01] (docs/testing.md)
 @pytest.mark.parametrize("host", ["127.0.0.1:8000", "localhost:5173", "[::1]:8000", "127.0.0.2"])
 def test_loopback_host_headers_are_accepted(client: TestClient, host: str) -> None:
     assert client.get("/health/live", headers={"Host": host}).status_code == 200
 
 
-# Scenario [SEC-02] (docs/test-scenarios.md)
+# Scenario [SEC-02] (docs/testing.md)
 def test_cross_site_requests_are_refused_for_reads_too(client: TestClient) -> None:
     assert client.get("/api/v1/samples", headers={"Sec-Fetch-Site": "cross-site"}).status_code == 403
     for allowed in ("same-origin", "same-site", "none"):
@@ -49,7 +49,7 @@ def test_cross_site_requests_are_refused_for_reads_too(client: TestClient) -> No
     assert client.get("/api/v1/experiments", headers={"Origin": BASE}).status_code == 200
 
 
-# Scenario [SEC-02] (docs/test-scenarios.md)
+# Scenario [SEC-02] (docs/testing.md)
 def test_unsafe_methods_need_the_client_header_and_a_same_origin_origin(client: TestClient) -> None:
     anonymous = bare(client)
     missing = anonymous.delete("/api/v1/experiments/" + "0" * 32)
@@ -66,7 +66,7 @@ def test_unsafe_methods_need_the_client_header_and_a_same_origin_origin(client: 
     assert other_header_value.status_code == 403
 
 
-# Scenario [SEC-03] (docs/test-scenarios.md)
+# Scenario [SEC-03] (docs/testing.md)
 def test_every_response_carries_hardening_headers_even_errors(client: TestClient) -> None:
     for response in (
         client.get("/health/live"),
@@ -86,7 +86,7 @@ def test_every_response_carries_hardening_headers_even_errors(client: TestClient
     assert client.get("/api/v1/operators").headers["cache-control"] == "no-store"
 
 
-# Scenario [SEC-03] (docs/test-scenarios.md)
+# Scenario [SEC-03] (docs/testing.md)
 def test_correlation_ids_are_accepted_when_well_formed_and_replaced_otherwise(client: TestClient) -> None:
     assert client.get("/health/live", headers={"X-Request-ID": "abcd-1234-efgh"}).headers["x-request-id"] == "abcd-1234-efgh"
     forged = client.get("/health/live", headers={"X-Request-ID": "x\r\ninjected: 1"})
@@ -95,7 +95,7 @@ def test_correlation_ids_are_accepted_when_well_formed_and_replaced_otherwise(cl
     assert missing.json()["error"]["correlationId"] == missing.headers["x-request-id"]
 
 
-# Scenario [SEC-04] (docs/test-scenarios.md)
+# Scenario [SEC-04] (docs/testing.md)
 def test_session_cookie_is_httponly_samesite_strict_and_secure_only_over_https(make_client) -> None:
     response = make_client().get("/api/v1/experiments")
     cookie = response.headers["set-cookie"].lower()
@@ -108,7 +108,7 @@ def test_session_cookie_is_httponly_samesite_strict_and_secure_only_over_https(m
     assert "secure" in secure_client.get("/api/v1/experiments").headers["set-cookie"].lower()
 
 
-# Scenario [SEC-04] (docs/test-scenarios.md)
+# Scenario [SEC-04] (docs/testing.md)
 def test_duplicate_session_cookies_are_rejected_and_unknown_tokens_get_a_fresh_session(client: TestClient) -> None:
     anonymous = bare(client)
     duplicated = anonymous.get("/api/v1/experiments", headers=[("Cookie", "vl_session=a"), ("Cookie", "vl_session=b")])
@@ -123,7 +123,7 @@ def test_duplicate_session_cookies_are_rejected_and_unknown_tokens_get_a_fresh_s
     assert "guess" not in forged.headers["set-cookie"]
 
 
-# Scenario [SEC-06] (docs/test-scenarios.md)
+# Scenario [SEC-06] (docs/testing.md)
 def test_declared_oversize_bodies_are_refused_early(make_client) -> None:
     client = make_client(Settings(limits=Limits(max_image_bytes=2048, max_video_bytes=2048)))
     big = submit(client, "identity", file=("a.png", b"\x89PNG" + b"0" * 200_000, "image/png"))
@@ -133,7 +133,7 @@ def test_declared_oversize_bodies_are_refused_early(make_client) -> None:
     assert client.get("/api/v1/experiments").json() == []
 
 
-# Scenario [SEC-06] (docs/test-scenarios.md)
+# Scenario [SEC-06] (docs/testing.md)
 def test_undeclared_streams_are_cut_off_at_the_limit_not_after(make_client) -> None:
     """No Content-Length (chunked): the byte count on the stream itself must stop the upload."""
     # TestClient would read the whole generator before calling the app, so drive the ASGI app directly
@@ -170,7 +170,7 @@ def test_undeclared_streams_are_cut_off_at_the_limit_not_after(make_client) -> N
     assert pulled < 200  # the ~67 KB limit was reached after ~66 chunks; the remaining ~9,900 were never read
 
 
-# Scenario [SEC-08] (docs/test-scenarios.md)
+# Scenario [SEC-08] (docs/testing.md)
 def test_unexpected_exceptions_become_sanitised_500s(client: TestClient) -> None:
     def boom() -> None:
         raise RuntimeError(r"leak: C:\Users\someone\secret")
@@ -184,7 +184,7 @@ def test_unexpected_exceptions_become_sanitised_500s(client: TestClient) -> None
     assert "default-src 'self'" in response.headers["content-security-policy"]
 
 
-# Scenario [SEC-08] (docs/test-scenarios.md)
+# Scenario [SEC-08] (docs/testing.md)
 def test_access_log_has_no_query_cookie_or_body(client: TestClient, caplog) -> None:
     caplog.set_level("INFO", logger="vision_lab.http")
     client.get("/api/v1/samples?token=hunter2", headers={"Cookie": "vl_session=topsecret"})
@@ -194,7 +194,7 @@ def test_access_log_has_no_query_cookie_or_body(client: TestClient, caplog) -> N
     assert "topsecret" not in text
 
 
-# Scenario [SEC-03] (docs/test-scenarios.md)
+# Scenario [SEC-03] (docs/testing.md)
 def test_static_web_app_is_served_with_deliberate_caching(make_client, tmp_path: Path) -> None:
     dist = tmp_path / "dist"
     dist.mkdir()
@@ -212,7 +212,7 @@ def test_static_web_app_is_served_with_deliberate_caching(make_client, tmp_path:
     assert code(client.get("/nope.js")) == "not_found"
 
 
-# Scenario [STO-03] (docs/test-scenarios.md)
+# Scenario [STO-03] (docs/testing.md)
 def test_experiments_expire_on_the_injected_clock_and_free_their_files(make_client) -> None:
     now = [1000.0]
     client = make_client(Settings(workers=1, experiment_ttl_seconds=10), clock=lambda: now[0])

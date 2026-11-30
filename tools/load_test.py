@@ -10,7 +10,7 @@ against the server's `/metrics`. Percentiles use the nearest-rank method; with f
 and the output says how many runs each figure rests on. Numbers are for the machine named in the output only.
 """
 
-# Scenario [OPS-05] (docs/test-scenarios.md): this tool is the proof.
+# Scenario [OPS-05] (docs/testing.md): this tool is the proof.
 
 from __future__ import annotations
 

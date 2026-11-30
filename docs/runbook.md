@@ -1,9 +1,10 @@
 # Vision Lab runbook
 
-For whoever runs Vision Lab: on a desktop, or in a container on one machine. Last updated 2026-11-27.
+For whoever runs Vision Lab: on a desktop, in a container, or as the public demo. Last updated 2026-11-29.
+Putting the demo online is in [deploy.md](deploy.md).
 
-**Scope.** Sections 1–9 cover the default workbench and its container form. Section 10 covers the
-experimental multi-user service, which is frozen. Both are for operation on a single machine.
+**Scope.** Sections 1–9 cover the workbench, its container and the public demo. Section 10 covers the experimental
+multi-user service, which is frozen.
 
 **Cost.** Everything this runbook uses is free and open source (Python, Docker Engine, Prometheus text format). Nothing
 here needs an account, a paid service or a payment method.
@@ -36,7 +37,8 @@ throughput. Peak server memory was about 190 MB for 1080p work and about 700 MB 
 |---|---|---|
 | From source | `npm run build` then `npm run serve` | needs the dev environment (README) |
 | From the wheel | `vision-lab` after `pip install` (README, "Install the wheel") | no Node needed; hash-locked runtime install |
-| Container | `docker compose up --build` | publishes `127.0.0.1:8000` only; read-only root; see section 8 for verifying it |
+| Container | `docker compose up --build vision-lab` | publishes `127.0.0.1:8000` only; read-only root; see section 8 for verifying it |
+| Public demo | `docker compose --profile demo up --build -d demo caddy` | see [deploy.md](deploy.md) |
 
 Configuration is real environment variables only (never a `.env` file); `.env.example` lists every name and default and a
 test keeps it in step with the code. A bad value stops start-up with a one-line message and exit status 2.
@@ -104,8 +106,8 @@ groups:
 
 ## 6. Deploy, upgrade, roll back
 
-Nothing is persisted (by design in this profile), so there is no data migration and no restore: **an upgrade or a rollback
-is "install the other version and restart"**, and a restart starts empty. Experiments in flight are lost on restart and
+Nothing is persisted (by design, in the workbench and the demo), so there is no data migration and no restore: **an
+upgrade or a rollback is "install the other version and restart"**, and a restart starts empty. Experiments in flight are lost on restart and
 the page shows that they no longer exist.
 
 - **Wheel.** Keep the previous `vision_lab-X.Y.Z-py3-none-any.whl` and its `.sha256`. Upgrade: verify the checksum, then
@@ -115,7 +117,8 @@ the page shows that they no longer exist.
   digest in the `Dockerfile`; move them deliberately and re-run `tools/verify_container.sh`.
 - **Backup and restore.** The workbench uses temporary files. See section 10 for the service data directory.
   What *is* tested: starting from an empty store, and cleaning up after a killed server (section 7).
-- **Secrets.** None exist in this profile, so there is nothing to rotate. Do not add any to the image or the wheel.
+- **Secrets.** None exist in the workbench or the demo, so there is nothing to rotate. Do not add any to the image or the
+  wheel.
 
 ## 7. Incidents
 
@@ -125,12 +128,15 @@ the page shows that they no longer exist.
 | `disk_space` fails | free space where the temp folder is (container: the `/tmp` tmpfs size) | free disk, or raise `tmpfs` size; lower `VISION_LAB_MIN_FREE_BYTES` only knowingly |
 | `storage_writable` fails | permissions on the temp folder; read-only mount | restore a writable temp folder (the container needs its `/tmp` tmpfs) |
 | `workers` fails | the server is shutting down or its pool was stopped | restart it; this check should only fail during shutdown |
-| Users see "too many people are using this server" (429 `resource_limit`) | `vision_lab_sessions` against `VISION_LAB_MAX_SESSIONS` (20) | wait for the 30-minute idle expiry or restart. Local profile only: a process on the machine can hold all sessions. Large uploads refused at this stage can reach the browser as a connection reset |
+| Users see "too many people are using this server" (429 `resource_limit`) | `vision_lab_sessions` against `VISION_LAB_MAX_SESSIONS` (20; 500 in the demo) | wait for the 30-minute idle expiry or restart. On a desktop, any process on the machine can hold all sessions. Large uploads refused at this stage can reach the browser as a connection reset |
+| Demo visitors see "too many runs from your address" (429 `rate`) | the visitor's rate: a burst of 6, then 12 runs a minute by default | expected under heavy use; raise `VISION_LAB_DEMO_RATE_PER_MINUTE` only if the server has room. If everyone sees it, check that `VISION_LAB_TRUSTED_PROXIES` names your proxy: otherwise all visitors share the proxy's address |
+| Demo visitors see "the demo server is busy" (429 `busy`) | queued and running jobs against `VISION_LAB_DEMO_MAX_ACTIVE_JOBS` (4) | wait; or raise it together with `VISION_LAB_WORKERS` and the container's CPU limit |
+| A demo run fails with "more processing time than the server allows" | `VISION_LAB_JOB_CPU_SECONDS` (30) | expected for very large inputs; raise it only knowingly |
 | Memory high or container restarted (OOM) | `vision_lab_process_resident_memory_bytes`; about 350 MB per worker at 12 MP | lower `VISION_LAB_WORKERS` or `VISION_LAB_MAX_IMAGE_PIXELS`, or raise the container memory limit |
 | Jobs slow | `vision_lab_job_duration_seconds`, `vision_lab_jobs_in_flight{state="queued"}` | queue depth above the worker count means waiting, not slowness; see section 1 |
 | A job never ends | the experiment's status | cancel it in the UI, or delete it; a single operator call cannot be interrupted, so very large inputs take their full time |
-| `vision-lab-xxxxxxxx` folders in the temp directory | each holds an `.owner.json` | a killed server leaves one; the next start removes folders whose owner process is gone. Folders without the marker (from older versions) are never removed automatically |
-| Someone wants to reach it from another machine | n/a | **Do not.** There is no sign-in and no TLS. Keep the port on `127.0.0.1`. Hosting needs the service profile (not built) |
+| `vision-lab-xxxxxxxx` folders in the temp directory | each holds an `.owner.json` | a killed server leaves one; the next start removes folders whose process is gone. Folders without the marker (from older versions) are never removed automatically |
+| Someone wants to reach the workbench from another machine | n/a | **Do not** expose the workbench: it has no limits for strangers. Run the public demo instead ([deploy.md](deploy.md)) |
 
 ## 8. Verifying the container (free, on Windows)
 
@@ -153,7 +159,7 @@ Then, from the repository inside WSL (the Windows drives appear under `/mnt/`):
 ```bash
 sudo service docker start
 bash tools/verify_container.sh      # about a minute once the base images are cached
-docker compose up --build            # the README's command; stop with Ctrl+C, then `docker compose down`
+docker compose up --build vision-lab   # stop with Ctrl+C, then `docker compose down`
 ```
 
 The script builds the image, runs it read-only with no capabilities, waits for the health check, runs the same HTTP smoke
@@ -163,12 +169,12 @@ down cleanly); the script accepts 0 or 143.
 
 ## 9. Routine
 
-- Weekly: the `dependency-audit` workflow (or `node tools/check.mjs --audit`). Triage every finding with evidence; a
-  genuine exception goes in `tools/audit-allowlist.json` with a reason and an **expiry date**.
+- Weekly: the `dependency-audit` workflow (or `node tools/check.mjs --audit`). Triage every finding (is it reachable, shipped, fixed in a
+  newer version?); a genuine exception goes in `tools/audit-allowlist.json` with a reason and an **expiry date**.
 - On each OpenCV update: re-run the whole suite. The audit does not cover OpenCV's bundled codec libraries, so read the
   OpenCV release notes for codec fixes by hand.
-- Before a release: `node tools/check.mjs --e2e --audit --package`, then the container script. Record dated results in
-  architecture section 16.
+- Before a release: `node tools/check.mjs --e2e --audit --package`, then the container script and, for the demo,
+  `tools/smoke_demo.py`. Record dated results in the architecture guide's appendix B.
 
 ## 10. Advanced: multi-user service (experimental)
 
@@ -200,8 +206,8 @@ accepts the workbench multipart schema, for example a `request` part with
 `{"operator":"identity","sampleId":"tiny-pattern","repeats":1}`. Set an optional `Idempotency-Key`
 header. Poll the returned `Location`, then fetch `/output` (PNG, optionally `?frame=N` for video)
 or `/manifest` (JSON attachment). `DELETE` to the job location revokes it. `DELETE /api/v1/experiments`
-clears the authenticated owner's experiment history. Status 401 indicates an invalid or missing token.
-Status 404 covers missing or inaccessible jobs. When running both profiles, use a separate process and port for each.
+clears the signed-in user's experiment history. Status 401 indicates an invalid or missing token.
+Status 404 covers missing or inaccessible jobs. To run the workbench and this service at once, use a separate process and port for each.
 
 Run the two-identity, forced-stop and offline restore drill without a provider account. Tests generate and
 verify real signatures from an ephemeral key. The test database and outputs are disposable.
@@ -212,8 +218,8 @@ node tools/run-python.mjs -m pytest -q backend/tests/test_service_profile.py bac
 
 **Backup and restore.** Stop the service before copying the entire `DATA_DIR` (SQLite and artifacts)
 to a private location. Restart the live instance after the copy completes. For verification, copy the
-backup into a fresh directory and start a separate loopback instance with that directory and an unused
-port. Use the same issuer and audience, and retain the public key configuration. Confirm an owner can
+backup into a fresh directory and start a separate instance, reachable only from this computer, with that directory and an unused
+port. Use the same issuer and audience, and retain the public key configuration. Confirm a user can
 read and delete a known result on the restored instance and a second verified user gets 404. Keep
 backup retention aligned with the privacy policy. A copy captured before deletion can contain the
 deleted output. The live restore drill takes place on a disposable copy.
