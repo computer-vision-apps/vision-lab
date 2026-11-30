@@ -40,3 +40,7 @@ data/
 .idea/
 Thumbs.db
 .DS_Store
+
+# pretrained models: downloaded and hash-checked by tools/download_models.py, never committed
+models/*
+!models/register.json

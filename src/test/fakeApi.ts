@@ -78,16 +78,48 @@ const inputOf = (request: RunRequest): ExperimentView['input'] => ({
   height: 240,
   channels: 3,
   dtype: 'uint8',
-  fps: request.operator.startsWith('video') ? 30 : null,
-  frames: request.operator.startsWith('video') ? 120 : null,
-  durationSeconds: request.operator.startsWith('video') ? 4 : null,
+  fps: isVideo(request.operator) ? 30 : null,
+  frames: isVideo(request.operator) ? 120 : null,
+  durationSeconds: isVideo(request.operator) ? 4 : null,
 });
 
+const isVideo = (operator: string): boolean => operator.startsWith('video') || operator.startsWith('flow');
+
+/** What the lesson operators report, shaped like the backend's measurements. */
+const LESSON_MEASUREMENTS: Record<string, Record<string, unknown>> = {
+  nn_classify: {
+    model: 'mobilenetv2',
+    preprocessSteps: [
+      { step: 'decoded', shape: [240, 320, 3], dtype: 'uint8', layout: 'HWC BGR', centerPixel: [30, 60, 90] },
+      { step: 'normalized', shape: [224, 224, 3], dtype: 'float32', layout: 'HWC RGB', centerPixel: [-0.5, 0.25, 1.5] },
+    ],
+    logitRange: [-9.5, 16.25],
+    probabilitySum: 1,
+    top5: [
+      { rank: 1, classId: 282, label: 'tiger cat', logit: 16.25, probability: 0.634929 },
+      { rank: 2, classId: 281, label: 'tabby', logit: 15.04, probability: 0.183142 },
+    ],
+    preprocessMs: 1.5, inferenceMs: 40.25, postprocessMs: 0.5,
+  },
+  nn_detect: {
+    model: 'yolox-nano',
+    boxesAboveConfidence: 33,
+    boxesAfterNms: 2,
+    nmsNumpyMatchesOpenCV: true,
+    detections: [
+      { label: 'car', score: 0.8049, box: [360.5, 540.75, 89, 82.5] },
+      { label: 'stop sign', score: 0.309, box: [1042.25, 245, 42.5, 46] },
+    ],
+  },
+  keypoints_homography: { inliers: 289, cornerErrorPx: null, homographyEstimated: null, dltWithinTolerance: false },
+};
+
 function completedView(id: string, request: RunRequest): ExperimentView {
-  const video = request.operator.startsWith('video');
+  const video = isVideo(request.operator);
+  const lesson = LESSON_MEASUREMENTS[request.operator];
   const measurements: Record<string, unknown> = video
     ? { processedFrames: 20, framesWithDetection: 15, sampledFrames: 20 }
-    : {
+    : lesson ?? {
         shapeCount: 2,
         reported: 2,
         shapes: [
@@ -182,11 +214,13 @@ export function makeFakeApi(options: FakeOptions = {}): FakeApi {
             channels: Object.fromEntries(['blue', 'green', 'red', 'gray'].map((c) => [c, Array.from({ length: 256 }, (_, i) => (i % 7) * 10)])),
           }),
     ),
-    frames: vi.fn(() =>
+    frames: vi.fn((id: string) =>
       Promise.resolve<FrameView[]>(
         Array.from({ length: 20 }, (_, i) => ({
           position: i, index: i * 2, timeSeconds: (i * 2) / 30,
-          measurements: i % 5 === 4 ? { centroid: null } : { centroid: [80 + i, 60 - i], blobCount: 1 },
+          measurements: requests.get(id)?.operator.startsWith('flow')
+            ? { index: i * 2, tracked: 150 - i, lost: i === 3 ? 104 : 1, medianStepPx: i === 0 ? null : 2.5 }
+            : i % 5 === 4 ? { centroid: null, blobCount: 0 } : { centroid: [80 + i, 60 - i], blobCount: 1 },
         })),
       ),
     ),

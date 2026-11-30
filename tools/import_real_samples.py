@@ -100,14 +100,16 @@ SPECS: tuple[Spec, ...] = (
         title="One point perspective.jpg",
         sha1="1e16e0be47ec352e44ba3f8eb49e5deb7e29a8f5",
         license="Public domain",
-        suggested={"operator": "canny", "parameters": {"low": 80, "high": 200, "pre_blur": 5}},
+        suggested={"operator": "hough_lines", "parameters": {}},
     ),
     Spec(
         id="coins",
         title="Coins left on table.jpg",
         sha1="10baca62510cbee5ef187e3eed6cff9399bdde0b",
         license="Public domain",
-        suggested={"operator": "canny", "parameters": {"low": 60, "high": 160, "pre_blur": 3}},
+        suggested={"operator": "hough_circles", "parameters": {  # tuned by hand for coins about 27 px across
+            "dp": 1.2, "min_dist": 30, "edge_threshold": 150, "votes": 25, "min_radius": 15, "max_radius": 40,
+        }},
         long_side=None,
     ),
     Spec(
@@ -125,14 +127,14 @@ SPECS: tuple[Spec, ...] = (
         title="Surfaces vertical brick wall closeup view.JPG",
         sha1="80a8ee5652ac28901f94779ac640c5687dce10e1",
         license="CC0",
-        suggested={"operator": "canny", "parameters": {"low": 50, "high": 150}},
+        suggested={"operator": "keypoints_homography", "parameters": {"outliers": 100}},
     ),
     Spec(
         id="cat",
         title="Tabby cat with blue eyes-3336579.jpg",
         sha1="181ba96777ca30bd43b6d49e1a794ebabc649d3a",
         license="CC0",
-        suggested={"operator": "channel", "parameters": {"channel": "s"}},
+        suggested={"operator": "nn_classify", "parameters": {}},
         long_side=960,
     ),
     Spec(
@@ -140,7 +142,7 @@ SPECS: tuple[Spec, ...] = (
         title="Berlin Bundesautobahn 100 2026-03-25 mov02.webm",
         sha1="41c586782876ed753e4c7d9d1878036648eb1ebb",
         license="CC0",
-        suggested={"operator": "canny", "parameters": {"low": 80, "high": 200, "pre_blur": 3}},
+        suggested={"operator": "nn_detect", "parameters": {}},
         frame_seconds=3.0,
     ),
     Spec(
@@ -156,7 +158,7 @@ SPECS: tuple[Spec, ...] = (
         title="Berlin Bundesautobahn 100 2026-03-25 mov01.webm",
         sha1="6ba97831e62f411bcd270c1b7f187074533cac83",
         license="CC0",
-        suggested={"operator": "video_motion", "parameters": {"every_nth": 3, "history": 60}},
+        suggested={"operator": "flow_lucas_kanade", "parameters": {"every_nth": 3}},
         long_side=None,
         clip=(1.0, 8.0),
     ),

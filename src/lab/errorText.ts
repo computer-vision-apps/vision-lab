@@ -5,7 +5,7 @@ const KNOWN = new Set([
   'invalid_request', 'invalid_parameter', 'unknown_operator', 'unknown_sample', 'unsupported_media_type',
   'corrupt_media', 'unsupported_codec', 'payload_too_large', 'dimensions_too_large', 'duration_too_long',
   'resource_limit', 'not_found', 'authentication_required', 'idempotency_conflict', 'cancelled', 'processing_failed', 'forbidden_origin', 'missing_client_header',
-  'internal_error', 'network', 'bad_response',
+  'model_missing', 'model_corrupt', 'internal_error', 'network', 'bad_response',
 ]);
 
 type Has = (key: string) => boolean;
@@ -26,7 +26,10 @@ function numericValues(params: Record<string, unknown>): Values {
 
 function wordValues(params: Record<string, unknown>, t: Translate, has: Has, operatorId?: string): Values {
   const whatKey = `errors.what.${text(params['what'])}`;
-  const values: Values = { what: has(whatKey) ? t(whatKey) : '', field: text(params['field']), expected: text(params['expected']) };
+  const values: Values = {
+    what: has(whatKey) ? t(whatKey) : '', field: text(params['field']), expected: text(params['expected']),
+    model: text(params['model']),
+  };
   const name = text(params['name']);
   const labelKey = `operators.${operatorId ?? ''}.params.${name}.label`;
   const reasonKey = `errors.reason.${text(params['reason'])}`;

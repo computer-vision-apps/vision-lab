@@ -333,3 +333,32 @@ def test_a_missing_translation_falls_back_to_the_default_language(tmp_path: Path
     assert spanish("cli.a") == "Á ", "an unfilled placeholder is dropped, not shown"
     assert load_texts(path, None).language == "en"
     assert load_texts(path, "broken")("cli.b") == "B"
+
+
+# Scenario [LES-02] (docs/test-scenarios.md)
+def test_the_new_lessons_run_from_the_command_line(run: Cli, tmp_path: Path) -> None:
+    status, result, _ = run(
+        "run", "--op", "keypoints_homography", "--in", str(SAMPLES_DIR / "chess-boards.jpg"),
+        "--out", str(tmp_path / "pairs.png"), "--param", "outliers=50", "--param", "method=ransac", "--repeats", "1",
+    )  # fmt: skip
+    assert status == 0, result
+    measurements = result["manifest"]["result"]["measurements"]
+    assert measurements["addedOutliers"] == 50 and measurements["dltWithinTolerance"] is True
+    status, result, _ = run(
+        "run", "--op", "hough_circles", "--in", str(SAMPLES_DIR / "coins.jpg"), "--out", str(tmp_path / "c.png"),
+        "--repeats", "1",
+    )  # fmt: skip
+    assert status == 0 and result["manifest"]["result"]["measurements"]["circleCount"] > 0
+
+
+# Scenario [NN-04] (docs/test-scenarios.md)
+def test_a_lesson_without_its_model_fails_with_the_model_code(run: Cli, tmp_path: Path) -> None:
+    from vision_lab import models
+
+    models.configure(tmp_path)
+    try:
+        status, error = run.error("run", "--op", "nn_detect", "--in", LINES, "--out", str(tmp_path / "d.png"))
+    finally:
+        models.configure(None)
+    assert status == 1
+    assert error == {"code": "model_missing", "params": {"model": "yolox-nano"}}

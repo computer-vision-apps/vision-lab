@@ -133,7 +133,7 @@ def test_a_manifest_cannot_point_outside_its_folder(name: str, tmp_path: Path) -
 def test_suggested_runs_name_real_operators_with_valid_parameters() -> None:
     for entry in manifest()["samples"]:
         spec = get_operator(entry["suggested"]["operator"])
-        assert spec.validate(entry["suggested"]["parameters"])
+        assert spec.validate(entry["suggested"]["parameters"]) is not None  # raises LabError when invalid
 
 
 # Scenario [GAL-04] (docs/test-scenarios.md)

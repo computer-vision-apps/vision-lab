@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "checked": "2026-11-29",
+  "models": [
+    {
+      "id": "mobilenetv2",
+      "task": "image classification (ImageNet-1k, 1000 classes)",
+      "file": "mobilenetv2-2022apr.onnx",
+      "url": "https://huggingface.co/opencv/image_classification_mobilenet/resolve/5fc61f53c3aa055314c5def85b9c3bc24fe61108/image_classification_mobilenetv2_2022apr.onnx",
+      "sha256": "c0c3f76d93fa3fd6580652a45618618a220fced18babf65774ed169de0432ad5",
+      "sha256Source": "published by Hugging Face for this file (Git LFS object id) and matched on download",
+      "bytes": 13964571,
+      "inputSize": 224,
+      "preprocessing": "BGR to RGB, resize to 256 x 256, centre crop 224 x 224, divide by 255, subtract mean (0.485, 0.456, 0.406), divide by std (0.229, 0.224, 0.225), HWC to NCHW float32",
+      "output": "1 x 1000 raw scores (logits); softmax gives probabilities",
+      "labels": "imagenet-labels",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/opencv/image_classification_mobilenet/blob/5fc61f53c3aa055314c5def85b9c3bc24fe61108/LICENSE",
+      "source": "OpenCV Zoo, image_classification_mobilenet (MobileNetV2, Sandler et al. 2018); all files in that directory are licensed under Apache 2.0",
+      "notes": "Trained on ImageNet-1k. The weights are under Apache-2.0; the ImageNet images themselves have their own terms and are not used or shipped here."
+    },
+    {
+      "id": "imagenet-labels",
+      "task": "class names for mobilenetv2, one per line, in output order",
+      "file": "imagenet-labels.txt",
+      "url": "https://huggingface.co/opencv/image_classification_mobilenet/resolve/5fc61f53c3aa055314c5def85b9c3bc24fe61108/mobilenet.py",
+      "urlSha256": "8baaadee63e6deabb5b1063c8338092f1cdf79f6a8377d614dbb47751ce7b55c",
+      "extract": "LABELS_IMAGENET_1K",
+      "sha256": "0df974a6fdfba8f5bbb7510f1794a7865206e887f0730a498f548fe48b28f933",
+      "sha256Source": "of the extracted list (1000 lines, LF), computed on 2026-11-29",
+      "bytes": 10469,
+      "license": "Apache-2.0",
+      "licenseUrl": "https://huggingface.co/opencv/image_classification_mobilenet/blob/5fc61f53c3aa055314c5def85b9c3bc24fe61108/LICENSE",
+      "source": "OpenCV Zoo, image_classification_mobilenet/mobilenet.py, the LABELS_IMAGENET_1K string; the text is read, never executed"
+    },
+    {
+      "id": "yolox-nano",
+      "task": "object detection (COCO, 80 classes)",
+      "file": "yolox_nano.onnx",
+      "url": "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_nano.onnx",
+      "sha256": "c789161ed43c8269fcd4e67c67eeeb4e80c622da2eb296a20bc6007bd18a0b7d",
+      "sha256Source": "computed on first download, 2026-11-29; GitHub publishes the size (3659407 bytes, matched) but no digest for this release asset",
+      "bytes": 3659407,
+      "inputSize": 416,
+      "preprocessing": "letterbox to 416 x 416 (picture in the top-left corner, gray 114 padding), keep BGR and 0..255 (no mean or std), HWC to NCHW float32",
+      "output": "1 x 3549 x 85: per grid cell (dx, dy, log w, log h, objectness, 80 class probabilities) at strides 8, 16 and 32",
+      "defaults": {"confidence": 0.3, "iou": 0.45},
+      "labels": "coco80 (built in: backend/src/vision_lab/core/coco.py)",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://github.com/Megvii-BaseDetection/YOLOX/blob/main/LICENSE",
+      "source": "YOLOX official release 0.1.1rc0 (Megvii-BaseDetection/YOLOX), YOLOX-Nano",
+      "notes": "Trained on COCO 2017. Not an Ultralytics model."
+    }
+  ]
+}

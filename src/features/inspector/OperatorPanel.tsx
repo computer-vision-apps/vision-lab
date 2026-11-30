@@ -12,7 +12,7 @@ interface Props {
   readonly maxRepeats: number;
 }
 
-const GROUP_ORDER = ['pixels', 'filters', 'regions', 'geometry', 'video'];
+const GROUP_ORDER = ['pixels', 'filters', 'regions', 'geometry', 'hough', 'features', 'neural', 'video', 'flow'];
 type Form = ReturnType<typeof useOperatorForm>;
 
 function OperatorPicker({ operators, form }: { operators: readonly OperatorInfo[]; form: Form }): ReactNode {

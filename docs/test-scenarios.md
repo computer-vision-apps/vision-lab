@@ -375,3 +375,26 @@ leaves its temporary folder until the next start sweeps it (by design; STO-05).
 **Environment finding (not a defect in the project).** The first image build failed a second way before the one above: every download from the npm registry inside the build failed with `ECONNRESET` and `npm ci` died after 17 minutes ("Exit handler never called"). WSL2's network has an MTU of 1380 and Docker's default bridge uses 1500. Setting the engine's bridge MTU to 1380 (`/etc/docker/daemon.json`, `{"mtu": 1380}`) fixed it: the same 728 KB download went from a timeout to 0.47 s, and `npm ci` takes 11 s. The guide's troubleshooting table records it.
 
 **Not done in this pass.** Everything in section 17; Firefox and Safari; real devices; the container's behaviour under load or for a long time; hosted CI (nothing is pushed), so the `container` job in `ci.yml` has still never run.
+
+## 19. Lessons: Hough, keypoints, optical flow, neural networks
+
+| ID | Scenario (given / when / then) | Priority | Tested by |
+|---|---|---|---|
+| LES-01 | Given a picture is open, when the operation list is opened, then the new lessons appear in their own groups, each with settings, an explanation and a note on real photos | P2 | UI |
+| LES-02 | Given the command line, when a lesson operation is run on a sample file, then it writes the picture and a manifest with the lesson's numbers | P2 | API |
+| HGH-01 | Given lines drawn at known places, when Hough lines runs, then it finds them and sorts them by angle; the edge view shows what voted, and its settings are validated | P1 | domain, API |
+| HGH-02 | Given random texture, when Hough lines runs with loose settings, then it reports many false lines, and the default settings report far fewer | P2 | domain |
+| HGH-03 | Given filled circles of known centre and radius, when Hough circles runs, then each is found within 2 px of its centre and 3 px of its radius | P1 | domain |
+| KPT-01 | Given four exact point pairs, when the hand-written DLT runs, then it recovers the homography and agrees with OpenCV within 0.001 px | P1 | domain |
+| KPT-02 | Given a picture, when the keypoint lesson runs, then the second view matches its true homography and every stage is reported and drawn | P1 | domain, API |
+| KPT-03 | Given 200 deliberately wrong pairs, when the homography is fitted, then RANSAC stays within 3 px at the corners while least squares is off by more than 20 px | P1 | domain |
+| KPT-04 | Given no homography could be estimated, when the result is shown, then the corner error reads "not available" and the tolerance check reads "No" | P3 | UI |
+| FLW-01 | Given a texture that moves a known distance per frame, when either flow method runs, then it measures that distance | P1 | domain, API |
+| FLW-02 | Given a sudden exposure change, when flow runs, then Lucas-Kanade's matching error jumps and it loses points, while Farneback barely reacts | P2 | domain |
+| FLW-03 | Given a finished flow run, when frames are stepped through, then each frame's tracked, lost and moved numbers are shown and listed in the table | P2 | UI |
+| NN-01 | Given logits, when softmax runs, then the probabilities sum to 1, match the worked example and stay finite for very large logits | P1 | domain |
+| NN-02 | Given fixed boxes, when IoU and NMS run, then IoU has the known values and the hand-written NMS keeps exactly the boxes OpenCV keeps at every threshold | P1 | domain |
+| NN-03 | Given a picture, when it is prepared for a network, then the classifier input follows the mean and std formula in RGB order and the detector input is letterboxed with gray padding | P1 | domain |
+| NN-04 | Given a model file is missing or changed, when a lesson needs it, then the request fails before anything is queued, with a code that names the model and a message that says how to download it | P1 | API, UI |
+| NN-05 | Given a model, when classification or detection runs, then the steps, probabilities, boxes before and after NMS, and timings are reported | P1 | API |
+| NN-06 | Given a finished network run, when the result is shown, then the top five classes, the preprocessing steps and the detections are tables, and the NumPy-against-OpenCV check reads Yes or No | P2 | UI |
