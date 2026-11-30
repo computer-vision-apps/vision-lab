@@ -10,18 +10,11 @@ and download a manifest that records exactly what ran. The same operations run f
 installed as a **wheel** without the source or Node.js. It is **project CV-00** of a twelve-project computer-vision and
 backend portfolio program.
 
-**Profiles.** Start the local workbench for the gallery, inspector and exports. An optional loopback
-service API verifies provider-issued access tokens and stores results by owner. See the threat model
-and operating instructions. [ADR-10](docs/architecture.md#adr-10-production-direction-a-second-profile-and-what-it-supersedes)
-[Service runbook](docs/runbook.md#10-opt-in-loopback-service)
-
 ![Gallery of the eight generated samples](docs/screenshots/gallery.png)
 
 ![Inspector showing the contours operation, the pixel inspector and the measurements](docs/screenshots/inspector-1280.png)
 
 All screenshots in `docs/screenshots/` were captured by the browser tests (Microsoft Edge) from the running app.
-
-Planned work is described in the [next engineering milestone](docs/architecture.md#next-engineering-milestone).
 
 ## Platforms and version
 
@@ -128,10 +121,8 @@ The backend reads **real environment variables only, never a `.env` file**; `.en
 | `VISION_LAB_LOG_FORMAT` / `_LOG_LEVEL` | `text` / `INFO` | `json` gives one JSON object per line with a correlation id (the container uses it) |
 | `VISION_LAB_MIN_FREE_BYTES` | 268435456 (256 MiB) | `/health/ready` answers 503 when less than this is free |
 
-The opt-in API uses `VISION_LAB_MODE=service` and requires `VISION_LAB_PUBLIC_ORIGIN`,
-`VISION_LAB_ALLOWED_HOST`, `VISION_LAB_TRUSTED_PROXY`, `VISION_LAB_OIDC_ISSUER`,
-`VISION_LAB_OIDC_AUDIENCE`, `VISION_LAB_OIDC_PUBLIC_KEY` and `VISION_LAB_DATA_DIR`.
-`VISION_LAB_OWNER_BYTES` defaults to 256 MiB. [Complete setup and test commands](docs/runbook.md#10-opt-in-loopback-service)
+An experimental multi-user service exists but is frozen: see
+[Advanced: multi-user service](docs/runbook.md#10-advanced-multi-user-service-experimental).
 
 ## Regenerating things
 

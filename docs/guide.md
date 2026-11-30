@@ -36,7 +36,7 @@ Three properties shape everything else:
 
 This tour uses the default workbench. Its results live in temporary storage and expire when the
 server stops. The opt-in service API has its own setup and retention policy.
-[Service runbook](runbook.md#10-opt-in-loopback-service)
+[Service runbook](runbook.md#10-advanced-multi-user-service-experimental)
 
 ## 2. What a user does with it
 

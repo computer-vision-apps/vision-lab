@@ -3,7 +3,7 @@
 For whoever runs Vision Lab: on a desktop, or in a container on one machine. Last updated 2026-11-27.
 
 **Scope.** Sections 1–9 cover the default workbench and its container form. Section 10 covers the
-opt-in authenticated API. Both are for operation on a single machine.
+experimental multi-user service, which is frozen. Both are for operation on a single machine.
 
 **Cost.** Everything this runbook uses is free and open source (Python, Docker Engine, Prometheus text format). Nothing
 here needs an account, a paid service or a payment method.
@@ -170,7 +170,11 @@ down cleanly); the script accepts 0 or 143.
 - Before a release: `node tools/check.mjs --e2e --audit --package`, then the container script. Record dated results in
   architecture section 16.
 
-## 10. Opt-in loopback service
+## 10. Advanced: multi-user service (experimental)
+
+**Frozen.** This mode is kept working and tested, but it gets no new features: no browser sign-in, no TLS ingress and
+no process isolation. It stores results per user in SQLite and needs an external identity provider, and it only
+accepts connections from your own computer. To share the lab publicly, use the demo mode instead (docs/deploy.md).
 
 From the repository root, in a fresh PowerShell session, set these values for a provider that issues
 RS256 JWT API access tokens with the `at+jwt` header type. Set the issuer and audience to the exact

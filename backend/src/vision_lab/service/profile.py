@@ -1,4 +1,7 @@
-"""Operator-controlled trust and storage configuration for the loopback resource server."""
+"""Operator-controlled trust and storage configuration for the loopback resource server.
+
+Frozen: the multi-user service is kept working and tested but gets no new features (docs/runbook.md, section 10).
+"""
 
 from __future__ import annotations
 

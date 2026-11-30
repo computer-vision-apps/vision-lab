@@ -3,12 +3,12 @@
 Handoff updated 2026-11-27. Project: **CV-00 Vision Fundamentals Laboratory** (program order 01 of 12).
 Status of this document: describes the code as it exists in this working tree (not committed).
 
-## Next engineering milestone
+## Status of the multi-user service (frozen)
 
-The default workbench implements M0–M5. The opt-in service API implements the local ownership,
-storage and recovery slice in ADR-10. The next service milestone is isolated media processing with
-OS resource limits, followed by browser sign-in and the TLS ingress and abuse controls needed for
-shared access. License choice, publication, hosting and learning sign-off remain with the owner.
+The multi-user service (ADR-10) is frozen as of 2026-11-29: it stays working and tested, but no new security work is
+planned for it (no browser sign-in, TLS ingress or process isolation). The project's direction is computer vision:
+real images, four new lessons, and a public demo mode without accounts. The earlier plan for this section is
+superseded.
 
 **Code to read.** Trace a request through [service ingress](../backend/src/vision_lab/api/service_app.py),
 [token verification](../backend/src/vision_lab/service/identity.py), the [experiment handlers](../backend/src/vision_lab/api/service_routes.py),
