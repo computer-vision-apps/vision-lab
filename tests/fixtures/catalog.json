@@ -703,7 +703,19 @@
     "tiny-pattern",
     "gradient-ramp",
     "moving-blob",
-    "moving-blob-webm"
+    "moving-blob-webm",
+    "letter-uneven-light",
+    "gravel",
+    "strawberries-iso12800",
+    "strawberries-iso125",
+    "arcade-lines",
+    "coins",
+    "chess-boards",
+    "brick-wall",
+    "cat",
+    "motorway-day",
+    "motorway-dusk",
+    "motorway-clip"
   ],
   "errorCodes": [
     "invalid_request",

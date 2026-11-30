@@ -59,7 +59,7 @@ test('[A11Y-01] every section passes automated WCAG 2.2 AA checks, including col
   for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Samples' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Synthetic (known answer)' })).toBeVisible();
     expect(await axe(page), `gallery (${scheme})`).toEqual([]);
     await openSample(page, 'Shapes on a gradient');
     await page.getByRole('button', { name: 'Find the shapes' }).click();
@@ -76,13 +76,13 @@ test('[A11Y-01] every section passes automated WCAG 2.2 AA checks, including col
 
 test('[A11Y-02] [PIX-01] keyboard only: reach a sample, run it and move the pixel cursor', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Samples' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Synthetic (known answer)' })).toBeVisible();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
   const open = page.getByRole('button', { name: /^Open .16 × 16 pattern/ });
-  for (let i = 0; i < 60 && !(await open.evaluate((el) => el === document.activeElement)); i += 1) await page.keyboard.press('Tab');
+  for (let i = 0; i < 200 && !(await open.evaluate((el) => el === document.activeElement)); i += 1) await page.keyboard.press('Tab');
   await expect(open).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Inspector', level: 2 })).toBeFocused();

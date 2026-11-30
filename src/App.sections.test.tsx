@@ -179,7 +179,7 @@ describe('privacy and help', () => {
   it('states the real limits from the server and the privacy model', async () => {
     const user = userEvent.setup();
     const { container } = renderApp();
-    await screen.findByRole('heading', { name: 'Samples' });
+    await screen.findByRole('heading', { name: 'Synthetic (known answer)' });
     await goTo(user, 'Privacy and help');
     expect(screen.getByText(/Images up to 10 MB and 4096 pixels on the longest side\. Videos up to 25 MB and 10 seconds, sampled down to at most 90 stored frames\. Up to 12 results/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Everything stays on this computer' })).toBeInTheDocument();

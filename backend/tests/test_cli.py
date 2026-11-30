@@ -218,7 +218,8 @@ def test_operators_prints_the_catalog_the_web_app_is_tested_against(run: Cli) ->
 def test_check_samples_verifies_checksums_and_fails_closed(run: Cli, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     status, result, _ = run("check-samples")
     assert status == 0
-    assert result["status"] == "ok" and len(result["samples"]) == 8
+    assert result["status"] == "ok"
+    assert result["samples"] == [e["id"] for e in json.loads((SAMPLES_DIR / "manifest.json").read_text(encoding="utf-8"))["samples"]]
     assert Path(result["directory"]) == SAMPLES_DIR
 
     tampered = tmp_path / "samples"

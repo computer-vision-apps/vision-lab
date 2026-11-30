@@ -36,6 +36,10 @@ export const sampleSchema = z.object({
   license: z.string(),
   source: z.string(),
   suggested: z.object({ operator: z.string(), parameters: z.record(z.string(), scalar) }),
+  origin: z.enum(['synthetic', 'real']),
+  author: z.string().nullable(),
+  attribution: z.string().nullable(),
+  licenseUrl: z.string().nullable(),
 });
 export type SampleInfo = z.infer<typeof sampleSchema>;
 

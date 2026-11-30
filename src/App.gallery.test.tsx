@@ -10,7 +10,7 @@ describe('gallery', () => {
   it('[GAL-01] lists every sample with provenance and a labelled open button', async () => {
     const { container } = renderApp();
     expect(await screen.findByRole('heading', { name: 'Choose something to look at' })).toBeInTheDocument();
-    await screen.findByRole('heading', { name: 'Samples' });
+    await screen.findByRole('heading', { name: 'Synthetic (known answer)' });
     expect(screen.getAllByRole('button', { name: /^Open “/ })).toHaveLength(SAMPLES.length);
     const cards = screen.getAllByRole('listitem').filter((item) => item.classList.contains('sample-card'));
     expect(cards).toHaveLength(SAMPLES.length);
@@ -22,7 +22,24 @@ describe('gallery', () => {
     expect(card.getByText('project-generated')).toBeVisible();
     expect(card.getByText('4,321 bytes')).toBeInTheDocument();
     expect(card.getByText('320 × 240 px')).toBeInTheDocument();
-    expect(screen.getAllByText('320 × 240 px, 120 frames at 30 fps')).toHaveLength(2); // the MP4 and the WebM clip
+    expect(screen.getAllByText('320 × 240 px, 120 frames at 30 fps')).toHaveLength(SAMPLES.filter((s) => s.kind === 'video').length);
+    await expectNoAxeViolations(container);
+  });
+
+  it('[GAL-07] groups real photos apart from synthetic pictures and credits each photo', async () => {
+    const user = userEvent.setup();
+    const { container } = renderApp();
+    const real = await screen.findByRole('region', { name: 'Real photos (no single right answer)' });
+    const synthetic = screen.getByRole('region', { name: 'Synthetic (known answer)' });
+    const realCards = within(real).getAllByRole('listitem');
+    expect(realCards).toHaveLength(SAMPLES.filter((s) => s.origin === 'real').length);
+    expect(within(synthetic).getAllByRole('listitem')).toHaveLength(SAMPLES.filter((s) => s.origin === 'synthetic').length);
+    const cat = within(realCards.find((card) => within(card).queryByRole('heading', { name: 'Tabby cat' })) as HTMLElement);
+    await user.click(cat.getByText('Where this sample comes from'));
+    expect(cat.getByText('A. Photographer')).toBeVisible();
+    expect(cat.getByRole('link', { name: 'CC0' })).toHaveAttribute('href', 'https://creativecommons.org/publicdomain/zero/1.0/');
+    expect(cat.getByRole('link', { name: 'File page on Wikimedia Commons' })).toHaveAttribute('href', 'https://commons.wikimedia.org/wiki/File:cat.jpg');
+    expect(cat.getByText('“cat.jpg” by A. Photographer, CC0, via Wikimedia Commons.')).toBeVisible();
     await expectNoAxeViolations(container);
   });
 
@@ -32,7 +49,7 @@ describe('gallery', () => {
     renderApp({ api });
     expect(await screen.findByRole('alert')).toHaveTextContent('The samples could not be loaded. Could not reach the Vision Lab server');
     await userEvent.setup().click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByRole('heading', { name: 'Samples' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Synthetic (known answer)' })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
@@ -105,7 +122,7 @@ describe('shell', () => {
   it('[A11Y-03] moves focus to the new section heading and supports the skip link', async () => {
     const user = userEvent.setup();
     renderApp();
-    await screen.findByRole('heading', { name: 'Samples' });
+    await screen.findByRole('heading', { name: 'Synthetic (known answer)' });
     expect(document.body).toHaveFocus(); // nothing steals focus on first load
     await goTo(user, 'Results');
     expect(screen.getByRole('heading', { name: 'Results', level: 2 })).toHaveFocus();
@@ -120,7 +137,7 @@ describe('shell', () => {
   it('[LANG-01] switches language, remembers it, and sets lang and dir on the document', async () => {
     const user = userEvent.setup();
     const first = renderApp();
-    await screen.findByRole('heading', { name: 'Samples' });
+    await screen.findByRole('heading', { name: 'Synthetic (known answer)' });
     expect(document.documentElement).toHaveAttribute('lang', 'en');
     expect(document.title).toBe('Vision Lab');
     await user.selectOptions(screen.getByLabelText('Language'), 'es');
@@ -169,7 +186,7 @@ describe('shell', () => {
 
   it('[A11Y-01] has no accessibility violations in the empty shell', async () => {
     const { container } = renderApp();
-    await screen.findByRole('heading', { name: 'Samples' });
+    await screen.findByRole('heading', { name: 'Synthetic (known answer)' });
     await expectNoAxeViolations(container);
   });
 });

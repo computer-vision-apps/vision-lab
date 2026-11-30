@@ -25,7 +25,8 @@ export const LIMITS: Limits = {
   experimentsPerSession: 12,
 };
 
-const VIDEO_SAMPLES = new Set(['moving-blob', 'moving-blob-webm']);
+const VIDEO_SAMPLES = new Set(['moving-blob', 'moving-blob-webm', 'motorway-clip']);
+const SYNTHETIC_SAMPLES = new Set(['shapes', 'lines-noise', 'uneven-light', 'card-perspective', 'tiny-pattern', 'gradient-ramp', 'moving-blob', 'moving-blob-webm']);
 
 function suggestionFor(id: string): SampleInfo['suggested'] {
   if (id === 'shapes') return { operator: 'contours', parameters: { threshold: 0, invert: true, min_area: 50 } };
@@ -42,8 +43,16 @@ export const SAMPLES: SampleInfo[] = catalog.samples.map((id) => ({
   fps: VIDEO_SAMPLES.has(id) ? 30 : null,
   bytes: 4321,
   sha256: 'ab'.repeat(32),
-  license: 'project-generated',
-  source: 'synthetic.test()',
+  ...(SYNTHETIC_SAMPLES.has(id)
+    ? { origin: 'synthetic' as const, license: 'project-generated', source: 'synthetic.test()', author: null, attribution: null, licenseUrl: null }
+    : {
+        origin: 'real' as const,
+        license: 'CC0',
+        source: `https://commons.wikimedia.org/wiki/File:${id}.jpg`,
+        author: 'A. Photographer',
+        attribution: `“${id}.jpg” by A. Photographer, CC0, via Wikimedia Commons.`,
+        licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+      }),
   suggested: suggestionFor(id),
 }));
 

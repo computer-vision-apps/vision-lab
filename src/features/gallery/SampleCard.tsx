@@ -29,15 +29,30 @@ export function SampleCard({ sample, onChosen }: Props): ReactNode {
       <details>
         <summary>{t('gallery.sample.provenance')}</summary>
         <dl className="kv">
+          {sample.author ? (
+            <>
+              <dt>{t('gallery.sample.authorLabel')}</dt>
+              <dd>{sample.author}</dd>
+            </>
+          ) : null}
           <dt>{t('gallery.sample.licenseLabel')}</dt>
-          <dd>{sample.license}</dd>
+          <dd>{sample.licenseUrl ? <a href={sample.licenseUrl} rel="noreferrer noopener" target="_blank">{sample.license}</a> : sample.license}</dd>
           <dt>{t('gallery.sample.sourceLabel')}</dt>
-          <dd className="mono">{sample.source}</dd>
+          <dd className="mono">
+            {sample.origin === 'real' ? (
+              <a href={sample.source} rel="noreferrer noopener" target="_blank">
+                {t('gallery.sample.sourceLink')}
+              </a>
+            ) : (
+              sample.source
+            )}
+          </dd>
           <dt>{t('gallery.sample.checksumLabel')}</dt>
           <dd className="mono">{sample.sha256}</dd>
           <dt>{t('gallery.sample.bytesLabel')}</dt>
           <dd className="num">{t('gallery.sample.bytes', { bytes: sample.bytes })}</dd>
         </dl>
+        {sample.attribution ? <p className="muted">{sample.attribution}</p> : null}
       </details>
       <div className="actions">
         <button

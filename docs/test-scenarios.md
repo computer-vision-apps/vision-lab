@@ -71,6 +71,8 @@ journey
 | GAL-04 | Given a sample file was changed, removed or pointed outside its folder, when the server starts, then it refuses to start and names the problem | P1 | API, domain |
 | GAL-05 | Given any sample, when its one-click suggestion is pressed, then it runs a real operation with valid settings | P2 | API |
 | GAL-06 | Given the server offers no samples, when the gallery loads, then it says so plainly | P3 | UI |
+| GAL-07 | Given the gallery has loaded, when a visitor looks at the samples, then real photos and synthetic pictures appear in two labelled groups, and each real photo names its author, links its license and its Commons file page, and shows the attribution text | P2 | UI |
+| GAL-08 | Given a real photo in the samples folder, when it is checked, then its license is CC0, public domain or CC BY, it carries an author, an attribution and a license link, and the JPEG holds no EXIF, GPS or XMP metadata | P1 | API, static |
 
 ## 2. Opening your own file
 

@@ -49,6 +49,10 @@ class SampleInfo(ApiModel):
     license: str
     source: str
     suggested: Suggestion
+    origin: str = "synthetic"
+    author: str | None = None
+    attribution: str | None = None
+    license_url: str | None = None
 
 
 class LimitsView(ApiModel):

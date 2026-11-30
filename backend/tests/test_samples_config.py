@@ -32,14 +32,50 @@ def test_every_fixture_matches_its_recorded_checksum_and_has_provenance() -> Non
     data = manifest()
     ids = [entry["id"] for entry in data["samples"]]
     assert len(ids) == len(set(ids))
-    assert data["schemaVersion"] == 1
+    assert data["schemaVersion"] == 2
     for entry in data["samples"]:
         raw = (SAMPLES_DIR / entry["file"]).read_bytes()
         assert re.fullmatch(r"[a-z0-9][a-z0-9.-]*", entry["file"]), "file names must be plain and safe"
         assert len(raw) == entry["bytes"]
         assert hashlib.sha256(raw).hexdigest() == entry["sha256"]
-        assert entry["license"].startswith("project-generated")
-        assert entry["source"].startswith(("synthetic.", "tools/"))
+        assert entry["origin"] in {"synthetic", "real"}
+        if entry["origin"] == "synthetic":
+            assert entry["license"].startswith("project-generated")
+            assert entry["source"].startswith(("synthetic.", "tools/"))
+
+
+REAL_LICENSES = re.compile(r"(CC0|Public domain|CC BY \d\.\d)")
+METADATA_MARKERS = (b"Exif\x00\x00", b"http://ns.adobe.com/xap", b"ICC_PROFILE", b"GPS")
+
+
+# Scenario [GAL-08] (docs/test-scenarios.md)
+def test_real_photos_are_freely_licensed_credited_small_and_free_of_metadata() -> None:
+    real = [entry for entry in manifest()["samples"] if entry["origin"] == "real"]
+    assert 8 <= sum(entry["kind"] == "image" for entry in real) <= 12
+    assert any(entry["kind"] == "video" for entry in real)
+    for entry in real:
+        assert REAL_LICENSES.fullmatch(entry["license"]), entry["id"]
+        assert entry["author"] and entry["licenseUrl"].startswith("https://"), entry["id"]
+        assert entry["license"] in entry["attribution"] and entry["author"] in entry["attribution"]
+        assert entry["source"].startswith("https://commons.wikimedia.org/wiki/File:"), entry["id"]
+        assert re.fullmatch(r"[0-9a-f]{40}", entry["originalSha1"]), entry["id"]
+        assert entry["bytes"] <= 2_000_000, entry["id"]
+        if entry["file"].endswith(".jpg"):
+            raw = (SAMPLES_DIR / entry["file"]).read_bytes()
+            assert raw.startswith(b"\xff\xd8"), entry["id"]
+            assert not any(marker in raw for marker in METADATA_MARKERS), f"{entry['id']} still carries metadata"
+
+
+# Scenario [GAL-08] (docs/test-scenarios.md)
+def test_a_real_photo_without_credit_or_with_an_unknown_origin_is_refused(tmp_path: Path) -> None:
+    directory = copy_of_samples(tmp_path)
+    position = next(i for i, e in enumerate(manifest()["samples"]) if e["origin"] == "real")
+    rewrite_manifest(directory, lambda data: data["samples"][position].pop("author"))
+    with pytest.raises(ConfigError, match="needs an author, an attribution and a license URL"):
+        SampleCatalog.load(directory)
+    rewrite_manifest(directory, lambda data: data["samples"][0].update(origin="borrowed"))
+    with pytest.raises(ConfigError, match="unknown origin"):
+        SampleCatalog.load(directory)
 
 
 def copy_of_samples(tmp_path: Path) -> Path:
@@ -58,7 +94,7 @@ def rewrite_manifest(directory: Path, change: object) -> None:
 def test_a_changed_fixture_is_refused_by_name_and_the_server_does_not_start(tmp_path: Path) -> None:
     """Startup fails closed, and the message says which sample is wrong (it used to say only 'unusable')."""
     directory = copy_of_samples(tmp_path)
-    assert len(SampleCatalog.load(directory).all()) == 8
+    assert len(SampleCatalog.load(directory).all()) == len(manifest()["samples"])
     original = (directory / "lines-noise.png").read_bytes()
     (directory / "lines-noise.png").write_bytes(original[:-1] + bytes([original[-1] ^ 1]))  # same size, one bit
     with pytest.raises(ConfigError, match="sample lines-noise does not match its recorded checksum"):
