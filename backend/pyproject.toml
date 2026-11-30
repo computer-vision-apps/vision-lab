@@ -11,7 +11,7 @@ dependencies = [
   "cryptography==50.0.2",
   "pyjwt==2.15.1",
   "fastapi==0.162.4",
-  "numpy==2.5.4",
+  "numpy==2.5.5",
   "onnxruntime==1.32.0",
   "opencv-python-headless==4.14.0.94",
   "pillow==13.0.0",
