@@ -3,7 +3,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-// Scenario [PKG-09] (docs/test-scenarios.md): the container's web stage builds the app from exactly the files the
+// Scenario [PKG-09] (docs/testing.md): the container's web stage builds the app from exactly the files the
 // Dockerfile copies. The first real `docker build` (2026-11-23) failed because that stage type-checked a test which
 // imports a file from tools/, a folder the stage does not copy. This test rebuilds the stage's file tree, without Docker,
 // and type-checks it the way the Dockerfile does, so the same mistake fails here, on every run, and not on a first build.

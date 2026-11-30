@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Iterable, Mapping
 
+from vision_lab import models
 from vision_lab.config import Limits
 from vision_lab.core.operators import OperatorSpec, get_operator
 from vision_lab.core.types import Params
@@ -23,6 +24,8 @@ def validated_request(
     parameters = spec.validate(raw_parameters)
     if not 1 <= repeats <= limits.max_timing_repeats:
         raise LabError(ErrorCode.INVALID_PARAMETER, name="repeats", reason="range")
+    for model_id in spec.models:  # refuse before queuing: say "download the model" now, not after a wait
+        models.store().path(model_id)
     return spec, parameters
 
 

@@ -614,6 +614,319 @@
       ]
     },
     {
+      "id": "hough_lines",
+      "kind": "image",
+      "group": "hough",
+      "params": [
+        {
+          "name": "low",
+          "kind": "int",
+          "default": 80,
+          "minimum": 0.0,
+          "maximum": 500.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "high",
+          "kind": "int",
+          "default": 200,
+          "minimum": 0.0,
+          "maximum": 1000.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "pre_blur",
+          "kind": "int",
+          "default": 5,
+          "minimum": 1.0,
+          "maximum": 15.0,
+          "step": 2.0,
+          "choices": [],
+          "odd": true
+        },
+        {
+          "name": "votes",
+          "kind": "int",
+          "default": 100,
+          "minimum": 5.0,
+          "maximum": 500.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "min_length",
+          "kind": "int",
+          "default": 60,
+          "minimum": 1.0,
+          "maximum": 2000.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "max_gap",
+          "kind": "int",
+          "default": 5,
+          "minimum": 0.0,
+          "maximum": 200.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "show",
+          "kind": "enum",
+          "default": "overlay",
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "choices": [
+            "overlay",
+            "edges"
+          ],
+          "odd": false
+        }
+      ]
+    },
+    {
+      "id": "hough_circles",
+      "kind": "image",
+      "group": "hough",
+      "params": [
+        {
+          "name": "dp",
+          "kind": "float",
+          "default": 1.2,
+          "minimum": 1.0,
+          "maximum": 3.0,
+          "step": 0.1,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "min_dist",
+          "kind": "int",
+          "default": 30,
+          "minimum": 1.0,
+          "maximum": 1000.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "edge_threshold",
+          "kind": "int",
+          "default": 120,
+          "minimum": 10.0,
+          "maximum": 400.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "votes",
+          "kind": "int",
+          "default": 40,
+          "minimum": 5.0,
+          "maximum": 300.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "min_radius",
+          "kind": "int",
+          "default": 10,
+          "minimum": 0.0,
+          "maximum": 1000.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "max_radius",
+          "kind": "int",
+          "default": 80,
+          "minimum": 0.0,
+          "maximum": 2000.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "pre_blur",
+          "kind": "int",
+          "default": 5,
+          "minimum": 1.0,
+          "maximum": 15.0,
+          "step": 2.0,
+          "choices": [],
+          "odd": true
+        }
+      ]
+    },
+    {
+      "id": "keypoints_homography",
+      "kind": "image",
+      "group": "features",
+      "params": [
+        {
+          "name": "rotate",
+          "kind": "float",
+          "default": 12.0,
+          "minimum": -45.0,
+          "maximum": 45.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "scale",
+          "kind": "float",
+          "default": 0.85,
+          "minimum": 0.5,
+          "maximum": 1.5,
+          "step": 0.05,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "tilt",
+          "kind": "float",
+          "default": 0.2,
+          "minimum": 0.0,
+          "maximum": 0.6,
+          "step": 0.05,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "brightness",
+          "kind": "int",
+          "default": 0,
+          "minimum": -80.0,
+          "maximum": 80.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "noise",
+          "kind": "float",
+          "default": 0.0,
+          "minimum": 0.0,
+          "maximum": 40.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "features",
+          "kind": "int",
+          "default": 1000,
+          "minimum": 100.0,
+          "maximum": 5000.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "ratio",
+          "kind": "float",
+          "default": 0.75,
+          "minimum": 0.5,
+          "maximum": 1.0,
+          "step": 0.01,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "outliers",
+          "kind": "int",
+          "default": 0,
+          "minimum": 0.0,
+          "maximum": 500.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "method",
+          "kind": "enum",
+          "default": "ransac",
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "choices": [
+            "ransac",
+            "least_squares"
+          ],
+          "odd": false
+        },
+        {
+          "name": "ransac_px",
+          "kind": "float",
+          "default": 3.0,
+          "minimum": 0.5,
+          "maximum": 20.0,
+          "step": 0.5,
+          "choices": [],
+          "odd": false
+        }
+      ]
+    },
+    {
+      "id": "nn_classify",
+      "kind": "image",
+      "group": "neural",
+      "params": []
+    },
+    {
+      "id": "nn_detect",
+      "kind": "image",
+      "group": "neural",
+      "params": [
+        {
+          "name": "confidence",
+          "kind": "float",
+          "default": 0.3,
+          "minimum": 0.01,
+          "maximum": 0.99,
+          "step": 0.01,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "iou",
+          "kind": "float",
+          "default": 0.45,
+          "minimum": 0.05,
+          "maximum": 0.95,
+          "step": 0.05,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "show",
+          "kind": "enum",
+          "default": "before_after",
+          "minimum": null,
+          "maximum": null,
+          "step": null,
+          "choices": [
+            "before_after",
+            "network_input"
+          ],
+          "odd": false
+        }
+      ]
+    },
+    {
       "id": "video_sample",
       "kind": "video",
       "group": "video",
@@ -686,11 +999,169 @@
           "odd": false
         }
       ]
+    },
+    {
+      "id": "flow_lucas_kanade",
+      "kind": "video",
+      "group": "flow",
+      "params": [
+        {
+          "name": "every_nth",
+          "kind": "int",
+          "default": 2,
+          "minimum": 1.0,
+          "maximum": 30.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "max_corners",
+          "kind": "int",
+          "default": 150,
+          "minimum": 10.0,
+          "maximum": 1000.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "quality",
+          "kind": "float",
+          "default": 0.01,
+          "minimum": 0.001,
+          "maximum": 0.5,
+          "step": 0.001,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "min_distance",
+          "kind": "int",
+          "default": 10,
+          "minimum": 1.0,
+          "maximum": 100.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "window",
+          "kind": "int",
+          "default": 21,
+          "minimum": 5.0,
+          "maximum": 61.0,
+          "step": 2.0,
+          "choices": [],
+          "odd": true
+        },
+        {
+          "name": "levels",
+          "kind": "int",
+          "default": 3,
+          "minimum": 0.0,
+          "maximum": 6.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "exposure",
+          "kind": "int",
+          "default": 0,
+          "minimum": -60.0,
+          "maximum": 60.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "light_at",
+          "kind": "int",
+          "default": 60,
+          "minimum": 0.0,
+          "maximum": 3000.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        }
+      ]
+    },
+    {
+      "id": "flow_farneback",
+      "kind": "video",
+      "group": "flow",
+      "params": [
+        {
+          "name": "every_nth",
+          "kind": "int",
+          "default": 2,
+          "minimum": 1.0,
+          "maximum": 30.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "window",
+          "kind": "int",
+          "default": 15,
+          "minimum": 5.0,
+          "maximum": 61.0,
+          "step": 2.0,
+          "choices": [],
+          "odd": true
+        },
+        {
+          "name": "levels",
+          "kind": "int",
+          "default": 3,
+          "minimum": 1.0,
+          "maximum": 6.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "max_px",
+          "kind": "float",
+          "default": 8.0,
+          "minimum": 1.0,
+          "maximum": 50.0,
+          "step": 0.5,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "exposure",
+          "kind": "int",
+          "default": 0,
+          "minimum": -60.0,
+          "maximum": 60.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        },
+        {
+          "name": "light_at",
+          "kind": "int",
+          "default": 60,
+          "minimum": 0.0,
+          "maximum": 3000.0,
+          "step": 1.0,
+          "choices": [],
+          "odd": false
+        }
+      ]
     }
   ],
   "groups": [
+    "features",
     "filters",
+    "flow",
     "geometry",
+    "hough",
+    "neural",
     "pixels",
     "regions",
     "video"
@@ -703,7 +1174,19 @@
     "tiny-pattern",
     "gradient-ramp",
     "moving-blob",
-    "moving-blob-webm"
+    "moving-blob-webm",
+    "letter-uneven-light",
+    "gravel",
+    "strawberries-iso12800",
+    "strawberries-iso125",
+    "arcade-lines",
+    "coins",
+    "chess-boards",
+    "brick-wall",
+    "cat",
+    "motorway-day",
+    "motorway-dusk",
+    "motorway-clip"
   ],
   "errorCodes": [
     "invalid_request",
@@ -724,6 +1207,8 @@
     "missing_client_header",
     "authentication_required",
     "idempotency_conflict",
+    "model_missing",
+    "model_corrupt",
     "internal_error"
   ],
   "reasons": [
@@ -742,7 +1227,11 @@
     "experiment_bytes",
     "pending_uploads",
     "stored_frames",
-    "analysis_busy"
+    "analysis_busy",
+    "rate",
+    "clients",
+    "busy",
+    "cpu_time"
   ],
   "suites": [
     "edges",

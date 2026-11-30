@@ -15,7 +15,7 @@ What it does, in a fresh temporary folder that is removed afterwards:
 Exit 0 when everything passed, 1 otherwise. Nothing here is mocked.
 """
 
-# Scenario [PKG-01] (docs/test-scenarios.md): this tool is the proof.
+# Scenario [PKG-01] (docs/testing.md): this tool is the proof.
 
 from __future__ import annotations
 

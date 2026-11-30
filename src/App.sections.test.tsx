@@ -18,7 +18,7 @@ describe('results', () => {
     await user.click(screen.getByRole('button', { name: 'Find the shapes' }));
     await screen.findByText('Finished: Contours.');
     await goTo(user, 'Results');
-    const table = await screen.findByRole('table', { name: '2 results in this session' });
+    const table = await screen.findByRole('table', { name: '2 results in this browser' });
     const rows = within(table).getAllByRole('row').slice(1);
     expect(rows.map((row) => within(row).getByRole('rowheader').textContent)).toEqual(['Contours', 'No change (copy)']);
     expect(within(rows[0] as HTMLElement).getByText('3 ms (median of 5)')).toBeInTheDocument();
@@ -37,7 +37,7 @@ describe('results', () => {
     await user.click(within(first).getByRole('button', { name: /^Delete/ }));
     await user.click(within(first).getByRole('button', { name: 'Confirm delete' }));
     await waitFor(() => expect(api.remove).toHaveBeenCalledWith('exp002'));
-    expect(await screen.findByRole('table', { name: '1 result in this session' })).toBeInTheDocument();
+    expect(await screen.findByRole('table', { name: '1 result in this browser' })).toBeInTheDocument();
   });
 
   it('[RES-02] says so when there is nothing yet', async () => {
@@ -179,7 +179,7 @@ describe('privacy and help', () => {
   it('states the real limits from the server and the privacy model', async () => {
     const user = userEvent.setup();
     const { container } = renderApp();
-    await screen.findByRole('heading', { name: 'Samples' });
+    await screen.findByRole('heading', { name: 'Synthetic (known answer)' });
     await goTo(user, 'Privacy and help');
     expect(screen.getByText(/Images up to 10 MB and 4096 pixels on the longest side\. Videos up to 25 MB and 10 seconds, sampled down to at most 90 stored frames\. Up to 12 results/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Everything stays on this computer' })).toBeInTheDocument();

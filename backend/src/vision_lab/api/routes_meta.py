@@ -12,7 +12,7 @@ from vision_lab.service.samples import Sample
 
 router = APIRouter()
 
-_MEDIA_TYPES = {".png": "image/png", ".mp4": "video/mp4", ".webm": "video/webm"}
+_MEDIA_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4", ".webm": "video/webm"}
 
 
 @router.get("/health/live")
@@ -40,6 +40,7 @@ def limits(state: StateDep) -> LimitsView:
         image_pixels=lim.max_image_pixels, video_side=lim.max_video_side, video_seconds=lim.max_video_seconds,
         video_frames=lim.max_video_frames, stored_frames=lim.max_stored_frames,
         timing_repeats=lim.max_timing_repeats, experiments_per_session=cfg.max_experiments_per_session,
+        mode="demo" if cfg.demo is not None else "local", retention_minutes=cfg.experiment_ttl_seconds // 60,
     )  # fmt: skip
 
 
@@ -52,7 +53,8 @@ def _sample_info(sample: Sample) -> SampleInfo:
     return SampleInfo(
         id=sample.id, kind=sample.kind, width=sample.width, height=sample.height, frames=sample.frames,
         fps=sample.fps, bytes=sample.size, sha256=sample.sha256, license=sample.license, source=sample.source,
-        suggested=Suggestion.model_validate(sample.suggested),
+        suggested=Suggestion.model_validate(sample.suggested), origin=sample.origin, author=sample.author,
+        attribution=sample.attribution, license_url=sample.license_url,
     )  # fmt: skip
 
 
@@ -69,4 +71,5 @@ def sample_file(sample_id: str, state: StateDep) -> FileResponse:
 
 @router.get("/api/v1/samples/{sample_id}/preview")
 def sample_preview(sample_id: str, state: StateDep) -> Response:
-    return Response(state.samples.preview_png(sample_id), media_type="image/png")
+    data, media_type = state.samples.preview(sample_id)
+    return Response(data, media_type=media_type)

@@ -1,4 +1,4 @@
-"""M4: the comparison harness reports measured, reproducible numbers and its failure examples are real."""
+"""The comparison harness reports measured, reproducible numbers and its failure examples are real."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def results() -> dict[str, dict[str, Any]]:
     return {suite_id: run_suite(suite_id) for suite_id in SUITES}
 
 
-# Scenario [CMP-05] (docs/test-scenarios.md)
+# Scenario [CMP-05] (docs/testing.md)
 def test_every_suite_is_deterministic_apart_from_elapsed_time(results: dict[str, dict[str, Any]]) -> None:
     for suite_id, first in results.items():
         again = run_suite(suite_id)
@@ -35,7 +35,7 @@ def test_every_suite_is_deterministic_apart_from_elapsed_time(results: dict[str,
         json.dumps({k: v for k, v in first.items() if k != "gallery"})  # JSON-serialisable
 
 
-# Scenario [CMP-04] (docs/test-scenarios.md)
+# Scenario [CMP-04] (docs/testing.md)
 def test_blurring_before_canny_rescues_precision_on_noisy_input(results: dict[str, dict[str, Any]]) -> None:
     rows = {(r["noise"], r["detector"]): r for r in table(results["edges"], "edges_by_noise")}
     assert rows[0.0, "canny_raw"]["f1"] == 1.0
@@ -47,7 +47,7 @@ def test_blurring_before_canny_rescues_precision_on_noisy_input(results: dict[st
     assert all(g["dataUri"].startswith("data:image/png;base64,") for g in results["edges"]["gallery"])
 
 
-# Scenario [CMP-04] (docs/test-scenarios.md)
+# Scenario [CMP-04] (docs/testing.md)
 def test_global_thresholds_fail_under_uneven_light_and_adaptive_does_not(results: dict[str, dict[str, Any]]) -> None:
     rows = {(r["scene"], r["method"]): r["iou"] for r in table(results["thresholds"], "threshold_by_scene")}
     for method in ("global_fixed_127", "global_otsu", "adaptive_mean", "adaptive_gaussian"):
@@ -58,7 +58,7 @@ def test_global_thresholds_fail_under_uneven_light_and_adaptive_does_not(results
     assert rows["uneven", "adaptive_gaussian"] > 0.99
 
 
-# Scenario [CMP-04] (docs/test-scenarios.md)
+# Scenario [CMP-04] (docs/testing.md)
 def test_numpy_and_opencv_agree_and_a_wrong_border_does_not(results: dict[str, dict[str, Any]]) -> None:
     assert all(r["max_diff"] == 0 for r in table(results["convolution"], "convolution_by_border"))
     mismatch = {r["numpy_border"]: r for r in table(results["convolution"], "convolution_border_mismatch")}
@@ -70,7 +70,7 @@ def test_numpy_and_opencv_agree_and_a_wrong_border_does_not(results: dict[str, d
     assert all(r["max_diff"] <= 1 for r in resize if r["method"] == "bilinear")
 
 
-# Scenario [CMP-04] (docs/test-scenarios.md)
+# Scenario [CMP-04] (docs/testing.md)
 def test_perspective_needs_an_aspect_hint(results: dict[str, dict[str, Any]]) -> None:
     rows = {r["mode"]: r for r in table(results["perspective"], "perspective_shape")}
     assert abs(rows["auto"]["ratio"] - rows["auto"]["true_ratio"]) > 0.3
@@ -78,7 +78,7 @@ def test_perspective_needs_an_aspect_hint(results: dict[str, dict[str, Any]]) ->
     assert all(r["content_error"] < 8 for r in rows.values())
 
 
-# Scenario [CMP-04] (docs/test-scenarios.md)
+# Scenario [CMP-04] (docs/testing.md)
 def test_the_motion_model_forgets_an_object_that_stops(results: dict[str, dict[str, Any]]) -> None:
     rows = {r["history"]: r for r in table(results["motion"], "motion_by_history")}
     assert rows[15]["moving_found"] < rows[30]["moving_found"]
@@ -132,14 +132,14 @@ def test_scenes_have_the_properties_the_experiments_rely_on() -> None:
     assert 0 < np.count_nonzero(mask) < mask.size / 2
 
 
-# Scenario [CMP-06] (docs/test-scenarios.md)
+# Scenario [CMP-06] (docs/testing.md)
 def test_unknown_suite_is_not_found() -> None:
     with pytest.raises(LabError) as caught:
         run_suite("nope")
     assert caught.value.code is ErrorCode.NOT_FOUND
 
 
-# Scenario [CMP-02] (docs/test-scenarios.md)
+# Scenario [CMP-02] (docs/testing.md)
 def test_analysis_api_lists_runs_and_exports(client: TestClient) -> None:
     listed = client.get("/api/v1/analysis/suites").json()
     assert [s["id"] for s in listed] == list(SUITES)
@@ -160,7 +160,7 @@ def test_analysis_api_lists_runs_and_exports(client: TestClient) -> None:
     assert client.post("/api/v1/analysis/suites/nope/run").status_code == 404
 
 
-# Scenario [CMP-03] (docs/test-scenarios.md)
+# Scenario [CMP-03] (docs/testing.md)
 def test_only_one_suite_runs_at_a_time(client: TestClient) -> None:
     service = client.app.state.lab.analysis
     assert service._running.acquire(blocking=False)

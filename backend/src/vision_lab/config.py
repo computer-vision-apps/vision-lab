@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ipaddress
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -18,6 +19,9 @@ LOOPBACK_NAMES = frozenset({"localhost", "127.0.0.1", "::1"})
 MIB = 1024 * 1024
 
 BindScope = Literal["loopback", "container"]
+IpNetwork = ipaddress.IPv4Network | ipaddress.IPv6Network
+DEMO_MAX_TTL_SECONDS = 1800  # demo uploads and results are deleted within 30 minutes at the latest
+_HOST_ENTRY = re.compile(r"[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:\d{1,5})?")
 
 
 @dataclass(frozen=True)
@@ -35,6 +39,7 @@ class Limits:
     max_timing_repeats: int = 20
     max_experiment_bytes: int = 128 * MIB
     max_store_bytes: int = 1024 * MIB
+    max_job_cpu_seconds: float = 0.0  # CPU time one job may use on its worker thread; 0 means no limit
 
     @property
     def max_body_bytes(self) -> int:
@@ -43,11 +48,25 @@ class Limits:
 
 
 @dataclass(frozen=True)
+class DemoSettings:
+    """The public demo: no accounts, short-lived files, and admission limits checked before any decode."""
+
+    allowed_hosts: tuple[str, ...]  # Host header values the server answers (the public name, optionally :port)
+    trusted_proxies: tuple[IpNetwork, ...]  # peers whose X-Forwarded-For and X-Forwarded-Proto are believed
+    rate_per_minute: int  # sustained new runs per client address
+    burst: int  # runs a client may start at once before the sustained rate applies
+    max_active_jobs: int  # queued plus running jobs across everyone
+    max_clients: int  # client addresses tracked at once; more are refused rather than evicting live budgets
+
+
+@dataclass(frozen=True)
 class Settings:
     host: str = "127.0.0.1"
     port: int = 8000
     bind_scope: BindScope = "loopback"
     service: ServiceProfile | None = None
+    demo: DemoSettings | None = None
+    models_dir: Path | None = None  # None: the checkout's models/ folder (see vision_lab/models.py)
     max_sessions: int = 20
     max_experiments_per_session: int = 12
     experiment_ttl_seconds: int = 1800
@@ -125,13 +144,15 @@ def _directory(env: Mapping[str, str], name: str, base: Path, *, marker: str, de
     candidate = Path(raw)
     if not candidate.is_absolute():
         candidate = base / candidate
-    if not (candidate / marker).is_file():
-        raise ConfigError(f"{PREFIX}{name} must be a directory that contains {marker}")
+    missing = not (candidate / marker).is_file() if marker else not candidate.is_dir()
+    if missing:
+        raise ConfigError(f"{PREFIX}{name} must be a directory" + (f" that contains {marker}" if marker else ""))
     return candidate.resolve()
 
 
-def _limits(env: Mapping[str, str]) -> Limits:
+def _limits(env: Mapping[str, str], *, demo: bool = False) -> Limits:
     base = Limits()
+    cpu_default = 30 if demo else 0
     return Limits(
         max_image_bytes=_int(env, "MAX_IMAGE_BYTES", base.max_image_bytes, low=1024, high=256 * MIB),
         max_video_bytes=_int(env, "MAX_VIDEO_BYTES", base.max_video_bytes, low=1024, high=512 * MIB),
@@ -144,7 +165,47 @@ def _limits(env: Mapping[str, str]) -> Limits:
         max_timing_repeats=base.max_timing_repeats,
         max_experiment_bytes=base.max_experiment_bytes,
         max_store_bytes=base.max_store_bytes,
+        max_job_cpu_seconds=float(_int(env, "JOB_CPU_SECONDS", cpu_default, low=0, high=3600)),
     )
+
+
+def _host_entries(raw: str) -> tuple[str, ...]:
+    entries = tuple(part.strip().lower() for part in raw.split(",") if part.strip())
+    if not entries or not all(_HOST_ENTRY.fullmatch(entry) for entry in entries):
+        raise ConfigError(f"{PREFIX}ALLOWED_HOSTS must list the public host names, for example demo.example.org")
+    return entries
+
+
+def _networks(raw: str) -> tuple[IpNetwork, ...]:
+    if raw.strip().lower() in {"", "none"}:
+        return ()
+    try:
+        return tuple(ipaddress.ip_network(part.strip(), strict=False) for part in raw.split(",") if part.strip())
+    except ValueError as exc:
+        raise ConfigError(f"{PREFIX}TRUSTED_PROXIES must be none or a comma-separated list of CIDR ranges") from exc
+
+
+def _demo(env: Mapping[str, str], *, enabled: bool) -> DemoSettings | None:
+    """The demo settings, read (and range-checked) in every mode so a typo is caught early; used only in demo mode."""
+    hosts, proxies = env.get(PREFIX + "ALLOWED_HOSTS", ""), env.get(PREFIX + "TRUSTED_PROXIES", "none")
+    rate = _int(env, "DEMO_RATE_PER_MINUTE", 12, low=1, high=600)
+    burst = _int(env, "DEMO_BURST", 6, low=1, high=100)
+    active = _int(env, "DEMO_MAX_ACTIVE_JOBS", 4, low=1, high=64)
+    clients = _int(env, "DEMO_MAX_CLIENTS", 10_000, low=10, high=1_000_000)
+    if not enabled:
+        return None
+    return DemoSettings(_host_entries(hosts), _networks(proxies), rate, burst, active, clients)
+
+
+def _check_demo(settings: Settings) -> Settings:
+    """Demo-only rules: files never outlive 30 minutes, nothing operational is published, CPU per job is capped."""
+    if settings.experiment_ttl_seconds > DEMO_MAX_TTL_SECONDS:
+        raise ConfigError(f"{PREFIX}EXPERIMENT_TTL_SECONDS must be at most {DEMO_MAX_TTL_SECONDS} in demo mode")
+    if settings.metrics:
+        raise ConfigError(f"{PREFIX}METRICS must stay off in demo mode: the metrics route would be public")
+    if settings.limits.max_job_cpu_seconds <= 0:
+        raise ConfigError(f"{PREFIX}JOB_CPU_SECONDS must be set in demo mode")
+    return settings
 
 
 def load_settings(env: Mapping[str, str], base: Path, found: AssetLocations | None = None) -> Settings:
@@ -156,8 +217,11 @@ def load_settings(env: Mapping[str, str], base: Path, found: AssetLocations | No
     defaults = found if found is not None else discover()
     host, scope = _bind(env)
     port = _int(env, "PORT", 8000, low=1, high=65535)
-    return Settings(
+    demo = _demo(env, enabled=env.get(PREFIX + "MODE", "local").strip() == "demo")
+    settings = Settings(
         service=service_profile(env, host=host, port=port, scope=scope),
+        demo=demo,
+        models_dir=_directory(env, "MODELS_DIR", base, marker="", default=None),
         host=host,
         port=port,
         bind_scope=scope,
@@ -171,5 +235,6 @@ def load_settings(env: Mapping[str, str], base: Path, found: AssetLocations | No
         metrics=_choice(env, "METRICS", "off", ("on", "off")) == "on",
         static_dir=_directory(env, "STATIC_DIR", base, marker="index.html", default=defaults.web),
         samples_dir=_directory(env, "SAMPLES_DIR", base, marker="manifest.json", default=defaults.samples),
-        limits=_limits(env),
+        limits=_limits(env, demo=demo is not None),
     )
+    return settings if demo is None else _check_demo(settings)

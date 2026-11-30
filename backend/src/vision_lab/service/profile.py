@@ -1,4 +1,7 @@
-"""Operator-controlled trust and storage configuration for the loopback resource server."""
+"""Operator-controlled trust and storage configuration for the loopback resource server.
+
+Frozen: the multi-user service is kept working and tested but gets no new features (docs/runbook.md, section 10).
+"""
 
 from __future__ import annotations
 
@@ -27,10 +30,10 @@ def service_profile(env: Mapping[str, str], *, host: str, port: int, scope: str)
     origin, allowed, proxy, issuer, audience, key, directory, budget = (
         env.get("VISION_LAB_" + name, "").strip() for name in names
     )
-    if mode == "local":
+    if mode in {"local", "demo"}:
         return None
     if mode != "service" or scope != "loopback":
-        raise ConfigError("service requires loopback bind scope and mode must be local or service")
+        raise ConfigError("service requires loopback bind scope and mode must be local, demo or service")
     authority = f"[{host}]:{port}" if ":" in host else f"{host}:{port}"
     if origin != "http://" + authority or allowed != authority or proxy != "none":
         raise ConfigError("service needs an exact loopback PUBLIC_ORIGIN, ALLOWED_HOST and TRUSTED_PROXY=none")

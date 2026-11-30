@@ -53,10 +53,11 @@ export function UploadPanel({ limits, onChosen }: Props): ReactNode {
     <section className="card stack" aria-labelledby={`${inputId}-h`}>
       <h3 id={`${inputId}-h`}>{t('gallery.upload.heading')}</h3>
       <p id={helpId} className="muted">
-        {t('gallery.upload.help', {
+        {t(limits.mode === 'demo' ? 'gallery.upload.helpDemo' : 'gallery.upload.help', {
           imageMb: Math.round(limits.imageBytes / MIB),
           videoMb: Math.round(limits.videoBytes / MIB),
           seconds: limits.videoSeconds,
+          minutes: limits.retentionMinutes,
         })}
       </p>
       <div>

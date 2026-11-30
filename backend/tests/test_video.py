@@ -1,4 +1,4 @@
-"""M3: video decoding is bounded, cancellable, cleans up after itself and reports honest timing."""
+"""Video decoding is bounded, cancellable, cleans up after itself and reports honest timing."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ def run_video(client: TestClient, parameters: dict | None = None, sample: str = 
     return wait_for(client, created.json()["experimentId"])
 
 
-# Scenario [VID-04] (docs/test-scenarios.md)
+# Scenario [VID-04] (docs/testing.md)
 def test_sample_processor_copies_frames() -> None:
     frame = np.arange(12, dtype=np.uint8).reshape(2, 2, 3)
     result = SampleProcessor().process(frame, 5)
@@ -43,7 +43,7 @@ def test_sample_processor_copies_frames() -> None:
     assert SampleProcessor().summary() == {}
 
 
-# Scenario [VID-04] (docs/test-scenarios.md)
+# Scenario [VID-04] (docs/testing.md)
 def test_motion_processor_tracks_the_disc_and_ignores_an_empty_scene() -> None:
     clip = synthetic.blob_clip()
     processor = MotionProcessor(60, 16.0, 3, 30)
@@ -63,7 +63,7 @@ def test_motion_processor_tracks_the_disc_and_ignores_an_empty_scene() -> None:
         assert index < 3 or found is None  # after the model has seen a few frames, noise alone is not motion
 
 
-# Scenario [VID-05] (docs/test-scenarios.md)
+# Scenario [VID-05] (docs/testing.md)
 def test_probe_reads_the_container_and_enforces_limits(limits: Limits) -> None:
     info = probe_video(MP4, limits)
     assert (info.width, info.height, info.frames) == (160, 120, 120)
@@ -74,7 +74,7 @@ def test_probe_reads_the_container_and_enforces_limits(limits: Limits) -> None:
     assert code_of(probe_video, MP4, Limits(max_video_side=100)) is ErrorCode.DIMENSIONS_TOO_LARGE
 
 
-# Scenario [UPL-09] (docs/test-scenarios.md)
+# Scenario [UPL-09] (docs/testing.md)
 def test_garbage_and_truncated_files_are_unsupported_codec(tmp_path: Path, limits: Limits) -> None:
     fake = tmp_path / "fake.mp4"
     fake.write_bytes(b"\x00\x00\x00\x18ftypisom" + b"\x00" * 64)
@@ -86,7 +86,7 @@ def test_garbage_and_truncated_files_are_unsupported_codec(tmp_path: Path, limit
     assert code_of(probe_video, missing, limits) is ErrorCode.UNSUPPORTED_CODEC
 
 
-# Scenario [VID-04] (docs/test-scenarios.md)
+# Scenario [VID-04] (docs/testing.md)
 def test_sampling_yields_every_nth_frame_in_order(limits: Limits) -> None:
     info = probe_video(MP4, limits)
     indexes = [i for i, _ in read_sampled_frames(MP4, info, 30, limits, should_stop=lambda: False)]
@@ -95,7 +95,7 @@ def test_sampling_yields_every_nth_frame_in_order(limits: Limits) -> None:
     assert frame.shape == (120, 160, 3)
 
 
-# Scenario [VID-05] (docs/test-scenarios.md)
+# Scenario [VID-05] (docs/testing.md)
 def test_reading_stops_on_cancel_and_on_lying_metadata(limits: Limits) -> None:
     info = probe_video(MP4, limits)
     stop_after, seen = 5, []
@@ -117,7 +117,7 @@ def test_reading_stops_on_cancel_and_on_lying_metadata(limits: Limits) -> None:
     assert code_of(lambda: list(read_sampled_frames(MP4, promised, 1, limits, should_stop=lambda: False))) is ErrorCode.CORRUPT_MEDIA
 
 
-# Scenario [UPL-10] (docs/test-scenarios.md)
+# Scenario [UPL-10] (docs/testing.md)
 def test_scratch_media_is_removed_even_when_decoding_fails(tmp_path: Path) -> None:
     folder = tmp_path / "scratch"
     with pytest.raises(RuntimeError), scratch_media(folder, b"data", "mp4") as path:
@@ -126,7 +126,7 @@ def test_scratch_media_is_removed_even_when_decoding_fails(tmp_path: Path) -> No
     assert not folder.exists()
 
 
-# Scenario [VID-04] (docs/test-scenarios.md)
+# Scenario [VID-04] (docs/testing.md)
 def test_a_video_experiment_end_to_end(client: TestClient) -> None:
     done = run_video(client)
     assert done["status"] == "completed"
@@ -164,7 +164,7 @@ def test_a_video_experiment_end_to_end(client: TestClient) -> None:
     assert "timing.not_camera_fps" in manifest["notes"]
 
 
-# Scenario [VID-07] (docs/test-scenarios.md)
+# Scenario [VID-07] (docs/testing.md)
 def test_video_runs_are_deterministic_and_webm_decodes(client: TestClient) -> None:
     first, second = run_video(client), run_video(client)
     assert first["result"]["outputDigest"] == second["result"]["outputDigest"]
@@ -173,7 +173,7 @@ def test_video_runs_are_deterministic_and_webm_decodes(client: TestClient) -> No
     assert webm["input"]["frames"] == 120
 
 
-# Scenario [UPL-10] (docs/test-scenarios.md)
+# Scenario [UPL-10] (docs/testing.md)
 def test_uploaded_video_leaves_no_temp_media_behind(client: TestClient) -> None:
     created = submit(client, "video_sample", {"every_nth": 6}, file=("clip.bin", MP4.read_bytes(), "video/mp4"))
     done = wait_for(client, created.json()["experimentId"])
@@ -186,7 +186,7 @@ def test_uploaded_video_leaves_no_temp_media_behind(client: TestClient) -> None:
     assert client.app.state.lab.store._pending_bytes == 0
 
 
-# Scenario [VID-06] (docs/test-scenarios.md)
+# Scenario [VID-06] (docs/testing.md)
 def test_video_limits_become_error_codes_not_crashes(make_client) -> None:
     client = make_client()
     too_many = run_video(client, {"every_nth": 1})
@@ -220,7 +220,7 @@ def wait_until(predicate, timeout: float = 10.0) -> None:
     raise AssertionError("condition not reached in time")
 
 
-# Scenario [RUN-04] (docs/test-scenarios.md)
+# Scenario [RUN-04] (docs/testing.md)
 def test_cancelling_a_running_video_frees_everything(client: TestClient, slow_frames: None) -> None:
     created = submit(client, "video_motion", {"every_nth": 2}, sample="moving-blob").json()["experimentId"]
     base = f"/api/v1/experiments/{created}"
@@ -237,7 +237,7 @@ def test_cancelling_a_running_video_frees_everything(client: TestClient, slow_fr
     assert client.app.state.lab.store._pending_bytes == 0
 
 
-# Scenario [RES-16] (docs/test-scenarios.md)
+# Scenario [RES-16] (docs/testing.md)
 def test_deleting_a_running_video_stops_the_worker_and_removes_the_folder(client: TestClient, slow_frames: None) -> None:
     created = submit(client, "video_motion", {"every_nth": 2}, sample="moving-blob").json()["experimentId"]
     base = f"/api/v1/experiments/{created}"
@@ -249,7 +249,7 @@ def test_deleting_a_running_video_stops_the_worker_and_removes_the_folder(client
     assert client.app.state.lab.store._pending_bytes == 0
 
 
-# Scenario [STO-04] (docs/test-scenarios.md)
+# Scenario [STO-04] (docs/testing.md)
 def test_shutdown_cancels_a_running_job_instead_of_waiting_for_it_and_leaves_no_files(
     make_client, slow_frames: None
 ) -> None:
@@ -272,7 +272,7 @@ def test_shutdown_cancels_a_running_job_instead_of_waiting_for_it_and_leaves_no_
     client.__enter__()
 
 
-# Scenario [RUN-09] (docs/test-scenarios.md)
+# Scenario [RUN-09] (docs/testing.md)
 def test_a_queued_experiment_cancelled_before_it_starts_is_never_run(make_client, slow_frames: None) -> None:
     client = make_client(Settings(workers=1))
     first = submit(client, "video_motion", {"every_nth": 2}, sample="moving-blob").json()["experimentId"]

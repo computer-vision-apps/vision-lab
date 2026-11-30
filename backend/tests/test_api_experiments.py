@@ -1,4 +1,4 @@
-"""M2: the experiment API end to end, against the real runner, store and sample files."""
+"""The experiment API end to end, against the real runner, store and sample files."""
 
 from __future__ import annotations
 
@@ -48,7 +48,7 @@ def test_health_catalog_and_samples(client: TestClient) -> None:
     assert client.get("/api/v1/samples/nope/file").status_code == 404
 
 
-# Scenario [RUN-10] (docs/test-scenarios.md)
+# Scenario [RUN-10] (docs/testing.md)
 def test_run_a_sample_and_read_every_derived_artifact(client: TestClient) -> None:
     done = run_sample(client, "gaussian_blur", {"ksize": 7})
     assert done["status"] == "completed"
@@ -85,7 +85,7 @@ def test_run_a_sample_and_read_every_derived_artifact(client: TestClient) -> Non
     assert "timing.not_camera_fps" in body["notes"]
 
 
-# Scenario [RES-14] (docs/test-scenarios.md)
+# Scenario [RES-14] (docs/testing.md)
 def test_a_manifest_names_its_input_by_the_same_bytes_its_hash_covers(client: TestClient) -> None:
     """Scenario: someone holding only a manifest checks that a file on their disk is the input that was used.
 
@@ -102,14 +102,14 @@ def test_a_manifest_names_its_input_by_the_same_bytes_its_hash_covers(client: Te
     assert (manifest["input"]["width"], manifest["input"]["height"]) == (400, 300)
 
 
-# Scenario [RUN-08] (docs/test-scenarios.md)
+# Scenario [RUN-08] (docs/testing.md)
 def test_identical_runs_produce_identical_digests(client: TestClient) -> None:
     first, second = (run_sample(client, "canny", sample="lines-noise") for _ in range(2))
     assert first["result"]["outputDigest"] == second["result"]["outputDigest"]
     assert first["experimentId"] != second["experimentId"]
 
 
-# Scenario [UPL-06] (docs/test-scenarios.md)
+# Scenario [UPL-06] (docs/testing.md)
 def test_uploads_ignore_the_filename_and_content_type(client: TestClient) -> None:
     data = (SAMPLES_DIR / "tiny-pattern.png").read_bytes()
     created = submit(client, "identity", file=("../../etc/passwd.exe", data, "application/x-msdownload"))
@@ -120,7 +120,7 @@ def test_uploads_ignore_the_filename_and_content_type(client: TestClient) -> Non
     assert done["input"]["width"] == 16
 
 
-# Scenario [SEC-05] (docs/test-scenarios.md)
+# Scenario [SEC-05] (docs/testing.md)
 def test_listing_is_newest_first_and_scoped_to_the_session(make_client) -> None:
     mine, other = make_client(), make_client()
     ids = [run_sample(mine, "identity", sample="tiny-pattern")["experimentId"] for _ in range(3)]
@@ -131,7 +131,7 @@ def test_listing_is_newest_first_and_scoped_to_the_session(make_client) -> None:
     assert mine.get(f"/api/v1/experiments/{ids[0]}").status_code == 200  # the other session could not delete it
 
 
-# Scenario [RUN-07] (docs/test-scenarios.md)
+# Scenario [RUN-07] (docs/testing.md)
 def test_failed_operator_run_reports_a_code_and_frees_files(client: TestClient) -> None:
     done = run_sample(client, "canny", {"low": 200, "high": 100})
     assert done["status"] == "failed"
@@ -142,7 +142,7 @@ def test_failed_operator_run_reports_a_code_and_frees_files(client: TestClient) 
     assert not any(state.store._root.rglob("*.png"))  # nothing derived is left behind
 
 
-# Scenario [SET-04] (docs/test-scenarios.md)
+# Scenario [SET-04] (docs/testing.md)
 def test_validation_errors_are_codes_not_prose(client: TestClient) -> None:
     def code_of(response) -> tuple[int, str]:
         return response.status_code, response.json()["error"]["code"]
@@ -167,7 +167,7 @@ def test_validation_errors_are_codes_not_prose(client: TestClient) -> None:
     assert client.get("/api/v1/experiments/" + "0" * 32 + "/pixel").json()["error"]["code"] == "invalid_request"
 
 
-# Scenario [SEC-07] (docs/test-scenarios.md)
+# Scenario [SEC-07] (docs/testing.md)
 def test_hostile_inputs_are_refused_before_any_decode(client: TestClient, png_with_header) -> None:
     huge = submit(client, "identity", file=("a.png", png_with_header(100_000, 100_000), "image/png"))
     assert huge.status_code == 413
@@ -180,7 +180,7 @@ def test_hostile_inputs_are_refused_before_any_decode(client: TestClient, png_wi
     assert client.get("/api/v1/experiments").json() == []  # none of them created an experiment
 
 
-# Scenario [UPL-07] (docs/test-scenarios.md)
+# Scenario [UPL-07] (docs/testing.md)
 def test_corrupt_pixels_after_a_valid_header_fail_asynchronously(client: TestClient, png_with_header) -> None:
     created = submit(client, "identity", file=("a.png", png_with_header(4, 4), "image/png"))
     assert created.status_code == 202
@@ -189,7 +189,7 @@ def test_corrupt_pixels_after_a_valid_header_fail_asynchronously(client: TestCli
     assert done["error"]["code"] == "corrupt_media"
 
 
-# Scenario [RES-15] (docs/test-scenarios.md)
+# Scenario [RES-15] (docs/testing.md)
 def test_delete_is_idempotent_and_removes_the_files(client: TestClient) -> None:
     done = run_sample(client, "sobel")
     experiment_id = done["experimentId"]
@@ -201,7 +201,7 @@ def test_delete_is_idempotent_and_removes_the_files(client: TestClient) -> None:
     assert not any(directory.rglob(f"{experiment_id}*"))
 
 
-# Scenario [RES-15] (docs/test-scenarios.md)
+# Scenario [RES-15] (docs/testing.md)
 def test_files_can_be_deleted_after_pixels_were_read_from_the_mapped_array(client: TestClient) -> None:
     """Windows cannot delete a memory-mapped file: the store must release its mapping promptly."""
     done = run_sample(client, "sobel", sample="card-perspective")
@@ -212,7 +212,7 @@ def test_files_can_be_deleted_after_pixels_were_read_from_the_mapped_array(clien
     assert not any(client.app.state.lab.store._root.rglob(f"{done['experimentId']}*"))
 
 
-# Scenario [PIX-05] (docs/test-scenarios.md)
+# Scenario [PIX-05] (docs/testing.md)
 def test_pixel_reads_are_bounds_checked(client: TestClient) -> None:
     done = run_sample(client, "identity", sample="tiny-pattern")
     base = f"/api/v1/experiments/{done['experimentId']}"
@@ -225,7 +225,7 @@ def test_pixel_reads_are_bounds_checked(client: TestClient) -> None:
     assert client.get(f"{base}/source", params={"frame": 3}).status_code == 200  # frame is ignored for stills
 
 
-# Scenario [STO-01] (docs/test-scenarios.md)
+# Scenario [STO-01] (docs/testing.md)
 def test_quotas_are_enforced_and_refuse_rather_than_evict(make_client) -> None:
     small = make_client(Settings(workers=1, max_experiments_per_session=2, max_sessions=1))
     run_sample(small, "identity", sample="tiny-pattern")
@@ -239,7 +239,7 @@ def test_quotas_are_enforced_and_refuse_rather_than_evict(make_client) -> None:
     assert stranger.get("/api/v1/experiments").status_code == 429  # second session refused at capacity
 
 
-# Scenario [STO-02] (docs/test-scenarios.md)
+# Scenario [STO-02] (docs/testing.md)
 def test_pending_upload_bytes_are_bounded(client: TestClient, monkeypatch) -> None:
     from vision_lab.service import store as store_module
 
@@ -250,7 +250,7 @@ def test_pending_upload_bytes_are_bounded(client: TestClient, monkeypatch) -> No
     assert client.app.state.lab.store._pending_bytes == 0  # the failed reservation was not leaked
 
 
-# Scenario [RUN-07] (docs/test-scenarios.md)
+# Scenario [RUN-07] (docs/testing.md)
 def test_a_crash_inside_an_operator_becomes_a_sanitised_failure(client: TestClient, monkeypatch, caplog) -> None:
     from vision_lab.core import operators
 
@@ -267,7 +267,7 @@ def test_a_crash_inside_an_operator_becomes_a_sanitised_failure(client: TestClie
     assert "experiment crashed" in caplog.text
 
 
-# Scenario [STO-04] (docs/test-scenarios.md)
+# Scenario [STO-04] (docs/testing.md)
 def test_temp_store_is_removed_at_shutdown(make_client, tmp_path: Path) -> None:
     client = make_client()
     run_sample(client, "identity", sample="tiny-pattern")

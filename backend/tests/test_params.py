@@ -30,18 +30,18 @@ def fail_reason(raw: dict[str, object]) -> tuple[str, str]:
     return str(caught.value.params["name"]), str(caught.value.params["reason"])
 
 
-# Scenario [SET-05] (docs/test-scenarios.md)
+# Scenario [SET-05] (docs/testing.md)
 def test_defaults_fill_missing_values() -> None:
     assert validate_parameters(SPECS, {}) == {"ksize": 5, "sigma": 1.0, "mode": "a", "flag": False}
 
 
-# Scenario [SET-05] (docs/test-scenarios.md)
+# Scenario [SET-05] (docs/testing.md)
 def test_valid_values_round_trip() -> None:
     raw = {"ksize": 7, "sigma": 2, "mode": "b", "flag": True}
     assert validate_parameters(SPECS, raw) == {"ksize": 7, "sigma": 2.0, "mode": "b", "flag": True}
 
 
-# Scenario [SET-04] (docs/test-scenarios.md)
+# Scenario [SET-04] (docs/testing.md)
 @pytest.mark.parametrize(
     ("raw", "expected"),
     [
@@ -67,18 +67,18 @@ def test_rejections(raw: dict[str, object], expected: tuple[str, str]) -> None:
     assert fail_reason(raw) == expected
 
 
-# Scenario [SET-05] (docs/test-scenarios.md)
+# Scenario [SET-05] (docs/testing.md)
 def test_integral_float_is_accepted_for_int_parameter() -> None:
     assert validate_parameters(SPECS, {"ksize": 7.0})["ksize"] == 7
 
 
-# Scenario [SET-04] (docs/test-scenarios.md)
+# Scenario [SET-04] (docs/testing.md)
 def test_unknown_name_is_truncated_in_error() -> None:
     name, _ = fail_reason({"x" * 500: 1})
     assert len(name) == 40
 
 
-# Scenario [SET-04] (docs/test-scenarios.md)
+# Scenario [SET-04] (docs/testing.md)
 def test_typed_accessors_reject_wrong_types() -> None:
     params = {"i": 3, "f": 1.5, "s": "x", "b": True}
     assert (p_int(params, "i"), p_float(params, "f"), p_float(params, "i"), p_str(params, "s")) == (3, 1.5, 3.0, "x")

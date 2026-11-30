@@ -9,7 +9,7 @@
 # unprivileged user, the read-only file system, the absence of test tools, JSON logs and the metrics default; stop it
 # with SIGTERM and require a clean exit (status 0 or 143) inside the grace period. Nothing is pushed anywhere; the container and the
 # test image tag are removed at the end. Exit status 0 only if every check passed.
-# Scenario [PKG-10] (docs/test-scenarios.md): this tool is the proof (it needs a Docker engine; see docs/runbook.md section 8).
+# Scenario [PKG-10] (docs/testing.md): this tool is the proof (it needs a Docker engine; see docs/runbook.md section 8).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

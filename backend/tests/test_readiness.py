@@ -25,7 +25,7 @@ def ready(client: TestClient) -> tuple[int, dict[str, Any]]:
     return response.status_code, response.json()
 
 
-# Scenario [OPS-01] (docs/test-scenarios.md)
+# Scenario [OPS-01] (docs/testing.md)
 def test_a_healthy_server_is_ready_and_lists_every_check(client: TestClient) -> None:
     status, body = ready(client)
     assert status == 200
@@ -35,7 +35,7 @@ def test_a_healthy_server_is_ready_and_lists_every_check(client: TestClient) -> 
     assert client.get("/health/live").json() == {"status": "ok"}
 
 
-# Scenario [OPS-01] (docs/test-scenarios.md)
+# Scenario [OPS-01] (docs/testing.md)
 def test_a_full_disk_makes_the_server_unready_but_not_dead(make_client: Callable[..., TestClient]) -> None:
     client = make_client(Settings(min_free_bytes=10**15))
     status, body = ready(client)
@@ -46,7 +46,7 @@ def test_a_full_disk_makes_the_server_unready_but_not_dead(make_client: Callable
     assert client.get("/health/live").status_code == 200, "liveness must not depend on readiness"
 
 
-# Scenario [OPS-01] (docs/test-scenarios.md)
+# Scenario [OPS-01] (docs/testing.md)
 def test_free_space_is_measured_where_the_files_are_written(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -63,7 +63,7 @@ def test_free_space_is_measured_where_the_files_are_written(
     assert asked == [root]
 
 
-# Scenario [OPS-01] (docs/test-scenarios.md)
+# Scenario [OPS-01] (docs/testing.md)
 def test_an_unwritable_store_makes_the_server_unready(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     def refuse(self: Any) -> None:
         raise PermissionError("read-only file system")
@@ -73,7 +73,7 @@ def test_an_unwritable_store_makes_the_server_unready(client: TestClient, monkey
     assert (status, body["checks"]["storage_writable"]) == (503, "fail")
 
 
-# Scenario [OPS-01] (docs/test-scenarios.md)
+# Scenario [OPS-01] (docs/testing.md)
 def test_the_write_probe_leaves_nothing_behind_and_really_writes(client: TestClient) -> None:
     store = client.app.state.lab.store
     before = sorted(path.name for path in store._root.iterdir())
@@ -81,14 +81,14 @@ def test_the_write_probe_leaves_nothing_behind_and_really_writes(client: TestCli
     assert sorted(path.name for path in store._root.iterdir()) == before
 
 
-# Scenario [OPS-01] (docs/test-scenarios.md)
+# Scenario [OPS-01] (docs/testing.md)
 def test_a_stopped_worker_pool_makes_the_server_unready(client: TestClient) -> None:
     client.app.state.lab.runner.shutdown()
     status, body = ready(client)
     assert (status, body["checks"]["workers"]) == (503, "fail")
 
 
-# Scenario [OPS-01] (docs/test-scenarios.md)
+# Scenario [OPS-01] (docs/testing.md)
 def test_a_check_that_raises_is_a_failed_check_not_a_server_error(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -98,7 +98,7 @@ def test_a_check_that_raises_is_a_failed_check_not_a_server_error(
     assert "ZeroDivision" not in client.get("/health/ready").text, "internal details are never sent"
 
 
-# Scenario [OPS-02] (docs/test-scenarios.md)
+# Scenario [OPS-02] (docs/testing.md)
 def test_failures_are_logged_once_per_change_not_on_every_poll(
     client: TestClient, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
@@ -110,7 +110,7 @@ def test_failures_are_logged_once_per_change_not_on_every_poll(
     assert "storage_writable" in caplog.text
 
 
-# Scenario [OPS-01] (docs/test-scenarios.md)
+# Scenario [OPS-01] (docs/testing.md)
 def test_the_free_space_threshold_is_configurable_and_bounded(tmp_path: Any) -> None:
     from vision_lab.config import load_settings
     from vision_lab.errors import ConfigError
@@ -122,7 +122,7 @@ def test_the_free_space_threshold_is_configurable_and_bounded(tmp_path: Any) -> 
             load_settings({"VISION_LAB_MIN_FREE_BYTES": bad}, tmp_path)
 
 
-# Scenario [OPS-02] (docs/test-scenarios.md)
+# Scenario [OPS-02] (docs/testing.md)
 def test_recovery_is_logged_once_when_the_failing_check_passes_again(
     client: TestClient, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:

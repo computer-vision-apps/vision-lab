@@ -52,7 +52,7 @@ def test_a_fresh_build_and_samples_are_accepted(tree: Path) -> None:
     build_package.check_inputs(tree / "dist", tree / "samples")
 
 
-# Scenario [PKG-02] (docs/test-scenarios.md)
+# Scenario [PKG-02] (docs/testing.md)
 def test_a_missing_or_stale_web_build_is_refused(tree: Path) -> None:
     (tree / "dist" / build_package.CONTENT_FILE).write_text('{"v": 0}', encoding="utf-8")
     with pytest.raises(BuildError, match="stale"):
@@ -65,7 +65,7 @@ def test_a_missing_or_stale_web_build_is_refused(tree: Path) -> None:
         build_package.check_inputs(tree / "dist", tree / "samples")
 
 
-# Scenario [PKG-02] (docs/test-scenarios.md)
+# Scenario [PKG-02] (docs/testing.md)
 def test_missing_samples_are_refused(tree: Path) -> None:
     (tree / "samples" / "manifest.json").unlink()
     with pytest.raises(BuildError, match=r"samples/manifest\.json"):
@@ -93,13 +93,13 @@ def samples(tmp_path: Path) -> Path:
     return folder
 
 
-# Scenario [PKG-01] (docs/test-scenarios.md)
+# Scenario [PKG-01] (docs/testing.md)
 def test_a_complete_wheel_passes_inspection(tmp_path: Path, samples: Path) -> None:
     counts = build_package.inspect(make_wheel(tmp_path / "w.whl"), samples)
     assert counts["samples"] == 2 and counts["web"] == 2
 
 
-# Scenario [PKG-02] (docs/test-scenarios.md)
+# Scenario [PKG-02] (docs/testing.md)
 @pytest.mark.parametrize("missing", list(build_package.REQUIRED))
 def test_a_wheel_missing_any_required_file_is_refused(missing: str, tmp_path: Path, samples: Path) -> None:
     wheel = make_wheel(tmp_path / "w.whl", drop=missing)
@@ -107,7 +107,7 @@ def test_a_wheel_missing_any_required_file_is_refused(missing: str, tmp_path: Pa
         build_package.inspect(wheel, samples)
 
 
-# Scenario [PKG-02] (docs/test-scenarios.md)
+# Scenario [PKG-02] (docs/testing.md)
 @pytest.mark.parametrize(
     "unwanted", ["vision_lab/__pycache__/x.pyc", "tests/test_x.py", "vision_lab/.env", "a/app.js.map"]
 )
@@ -118,7 +118,7 @@ def test_a_wheel_carrying_caches_tests_env_files_or_source_maps_is_refused(
         build_package.inspect(make_wheel(tmp_path / "w.whl", {unwanted: b"x"}), samples)
 
 
-# Scenario [PKG-02] (docs/test-scenarios.md)
+# Scenario [PKG-02] (docs/testing.md)
 def test_a_fixture_that_changed_inside_the_wheel_or_a_missing_command_is_refused(tmp_path: Path, samples: Path) -> None:
     changed = make_wheel(tmp_path / "a.whl", {"vision_lab/_assets/samples/shapes.png": b"different"})
     with pytest.raises(BuildError, match=r"shapes\.png changed"):
@@ -128,7 +128,7 @@ def test_a_fixture_that_changed_inside_the_wheel_or_a_missing_command_is_refused
         build_package.inspect(no_command, samples)
 
 
-# Scenario [PKG-08] (docs/test-scenarios.md)
+# Scenario [PKG-08] (docs/testing.md)
 def test_the_wheel_version_comes_from_the_one_authoritative_place() -> None:
     import json
 
@@ -149,16 +149,16 @@ def dockerfile() -> str:
     return (REPO_ROOT / "Dockerfile").read_text(encoding="utf-8")
 
 
-# Scenario [PKG-09] (docs/test-scenarios.md)
+# Scenario [PKG-09] (docs/testing.md)
 def test_every_base_image_is_pinned_by_digest(dockerfile: str) -> None:
     bases = re.findall(r"^FROM\s+(\S+)", dockerfile, flags=re.MULTILINE)
-    assert len(bases) == 3
+    assert len(bases) == 4  # web app, models, wheel, runtime
     for base in bases:
         assert re.fullmatch(r"[\w./:-]+@sha256:[0-9a-f]{64}", base), f"{base} is not pinned by digest"
         assert ":latest" not in base
 
 
-# Scenario [PKG-09] (docs/test-scenarios.md)
+# Scenario [PKG-09] (docs/testing.md)
 def test_the_runtime_stage_is_unprivileged_checked_and_minimal(dockerfile: str) -> None:
     runtime = dockerfile.split("AS runtime", 1)[1]
     assert "USER 10001:10001" in runtime
@@ -171,16 +171,44 @@ def test_the_runtime_stage_is_unprivileged_checked_and_minimal(dockerfile: str) 
     assert not re.search(r"^\s*(ADD|sudo)\b", dockerfile, flags=re.MULTILINE)
 
 
-# Scenario [PKG-09] (docs/test-scenarios.md)
-def test_compose_publishes_on_loopback_only_and_locks_the_container_down() -> None:
+# Scenario [PKG-09] (docs/testing.md)
+def compose_services() -> dict[str, str]:
+    """The text of each service block in compose.yaml."""
     text = (REPO_ROOT / "compose.yaml").read_text(encoding="utf-8")
-    ports = re.findall(r'^\s*-\s*"?([\d.:]+:\d+:\d+)"?\s*$', text, flags=re.MULTILINE)
-    assert ports == ["127.0.0.1:8000:8000"], "this app has no sign-in: never publish it beyond the host"
-    for required in ("read_only: true", "cap_drop: [ALL]", "no-new-privileges:true", "pids_limit", "mem_limit"):
-        assert required in text
+    body = text.split("\nservices:\n", 1)[1].split("\nnetworks:\n", 1)[0]
+    blocks: dict[str, str] = {}
+    name = ""
+    for line in body.splitlines():
+        match = re.match(r"^  ([a-z-]+):\s*$", line)
+        if match:
+            name = match[1]
+            blocks[name] = ""
+        elif name:
+            blocks[name] += line + "\n"
+    return blocks
 
 
-# Scenario [PKG-09] (docs/test-scenarios.md)
+def published(block: str) -> list[str]:
+    return re.findall(r'^\s+-\s*"([\d.:]+(?:/udp)?)"\s*$', block, flags=re.MULTILINE)
+
+
+# Scenario [PKG-09] (docs/testing.md)
+def test_compose_publishes_on_loopback_only_and_locks_the_container_down() -> None:
+    services = compose_services()
+    assert set(services) == {"vision-lab", "demo", "caddy"}
+    for name in ("vision-lab", "demo"):  # the app itself is published on the host's loopback address only
+        assert published(services[name]) == ["127.0.0.1:8000:8000"], f"{name}: never publish the app beyond the host"
+        for required in ("read_only: true", "cap_drop: [ALL]", "no-new-privileges:true", "pids_limit", "mem_limit"):
+            assert required in services[name], f"{name}: {required}"
+    # Only the HTTPS proxy faces the internet, and only when the demo profile is started on purpose.
+    assert "profiles: [demo]" in services["demo"] and "profiles: [demo]" in services["caddy"]
+    assert "profiles" not in services["vision-lab"]
+    assert published(services["caddy"]) == ["80:80", "443:443", "443:443/udp"]
+    assert re.search(r"caddy:[\w.-]+@sha256:[0-9a-f]{64}", services["caddy"]), "pin the proxy image by digest"
+    assert "VISION_LAB_MODE: demo" in services["demo"] and "VISION_LAB_TRUSTED_PROXIES" in services["demo"]
+
+
+# Scenario [PKG-09] (docs/testing.md)
 def test_dockerignore_keeps_secrets_and_local_state_out_of_the_build_context() -> None:
     lines = (REPO_ROOT / ".dockerignore").read_text(encoding="utf-8").splitlines()
     for required in (".git", ".venv", "node_modules", ".env", ".env.*", "*.pem", "*.key"):
@@ -188,13 +216,13 @@ def test_dockerignore_keeps_secrets_and_local_state_out_of_the_build_context() -
     assert "!.env.example" in lines
 
 
-# Scenario [PKG-09] (docs/test-scenarios.md)
+# Scenario [PKG-09] (docs/testing.md)
 def test_the_container_workflow_publishes_nothing() -> None:
     text = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     assert not re.search(r"docker\s+(push|login)|packages:\s*write|id-token:\s*write", text)
 
 
-# Scenario [PKG-09] (docs/test-scenarios.md)
+# Scenario [PKG-09] (docs/testing.md)
 def test_the_container_script_is_the_single_definition_and_ci_runs_exactly_it() -> None:
     script = (REPO_ROOT / "tools" / "verify_container.sh").read_text(encoding="utf-8")
     assert script.startswith("#!/usr/bin/env bash") and "set -euo pipefail" in script

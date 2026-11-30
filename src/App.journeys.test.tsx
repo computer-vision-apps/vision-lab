@@ -144,7 +144,7 @@ describe('deleting results', () => {
     await goTo(user, 'Results');
     await user.click(screen.getByRole('button', { name: 'Delete Contours on Shapes on a gradient' }));
     await user.click(screen.getByRole('button', { name: 'Confirm delete' }));
-    await screen.findByRole('table', { name: '1 result in this session' });
+    await screen.findByRole('table', { name: '1 result in this browser' });
     vi.mocked(api.pixel).mockClear();
     vi.mocked(api.histogram).mockClear();
     await goTo(user, 'Inspector');
@@ -173,7 +173,7 @@ describe('deleting results', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'The result was not deleted. Could not reach the Vision Lab server. Is it still running?',
     );
-    expect(screen.getByRole('table', { name: '1 result in this session' })).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: '1 result in this browser' })).toBeInTheDocument();
     expect(within(screen.getByRole('table')).getByRole('button', { name: /^Delete/ })).toBeInTheDocument();
   });
 });
@@ -191,7 +191,7 @@ describe('results while work is going on', () => {
     await goTo(user, 'Results');
 
     // Then: the run is there, marked as working, with no open or manifest actions yet
-    const table = await screen.findByRole('table', { name: '2 results in this session' });
+    const table = await screen.findByRole('table', { name: '2 results in this browser' });
     const row = within(table).getAllByRole('row')[1] as HTMLElement;
     expect(within(row).getByRole('rowheader')).toHaveTextContent('Canny edges');
     expect(within(row).getByText('Working')).toBeInTheDocument();
@@ -204,7 +204,7 @@ describe('results while work is going on', () => {
     const { api } = renderApp();
     await openImage(user);
     await goTo(user, 'Results');
-    await screen.findByRole('table', { name: '1 result in this session' });
+    await screen.findByRole('table', { name: '1 result in this browser' });
     vi.mocked(api.experiments).mockRejectedValue(new ApiError('network'));
 
     // When: the user comes back to Results

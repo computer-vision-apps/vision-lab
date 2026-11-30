@@ -1,4 +1,7 @@
-"""The opt-in app exposes a resource API on one exact loopback origin."""
+"""The opt-in app exposes a resource API on one exact loopback origin.
+
+Frozen: the multi-user service is kept working and tested but gets no new features (docs/runbook.md, section 10).
+"""
 
 from __future__ import annotations
 

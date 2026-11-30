@@ -36,6 +36,7 @@ class OperatorSpec:
     params: tuple[ParamSpec, ...]
     run: ImageRunner | None = None
     make_video: VideoFactory | None = None
+    models: tuple[str, ...] = ()  # register ids of pretrained files this operator needs (see vision_lab/models.py)
 
     def validate(self, raw: Mapping[str, object]) -> Params:
         return validate_parameters(self.params, raw)
@@ -43,10 +44,17 @@ class OperatorSpec:
 
 def all_operators() -> dict[str, OperatorSpec]:
     """Build the registry. Imports are local so the catalogs can import this module's types."""
-    from vision_lab.core import catalog_filters, catalog_pixels, catalog_shapes, catalog_video
+    from vision_lab.core import (
+        catalog_features,
+        catalog_filters,
+        catalog_neural,
+        catalog_pixels,
+        catalog_shapes,
+        catalog_video,
+    )
 
     registry: dict[str, OperatorSpec] = {}
-    for catalog in (catalog_pixels, catalog_filters, catalog_shapes, catalog_video):
+    for catalog in (catalog_pixels, catalog_filters, catalog_shapes, catalog_features, catalog_neural, catalog_video):
         for spec in catalog.OPERATORS:
             if spec.id in registry:
                 raise RuntimeError(f"duplicate operator id {spec.id}")

@@ -47,7 +47,7 @@ class RecordingEnv(Mapping[str, str]):
         return 0
 
 
-# Scenario [PKG-06] (docs/test-scenarios.md)
+# Scenario [PKG-06] (docs/testing.md)
 def test_the_file_documents_exactly_the_variables_the_loader_reads(tmp_path: Path) -> None:
     env = RecordingEnv()
     load_settings(env, tmp_path)
@@ -55,14 +55,14 @@ def test_the_file_documents_exactly_the_variables_the_loader_reads(tmp_path: Pat
     assert names == env.asked, "update .env.example and the README table together with config.py"
 
 
-# Scenario [PKG-06] (docs/test-scenarios.md)
+# Scenario [PKG-06] (docs/testing.md)
 def test_every_documented_value_is_the_real_default(tmp_path: Path) -> None:
     active, _ = documented()
     assert active, "the example file must set the defaults it documents"
     assert load_settings(active, tmp_path) == load_settings({}, tmp_path)
 
 
-# Scenario [PKG-06] (docs/test-scenarios.md)
+# Scenario [PKG-06] (docs/testing.md)
 def test_the_file_says_it_is_not_read() -> None:
     # Rulebook section 5: say whether `.env` is read. A reader who copies this file must learn it has no effect.
     assert "does NOT read a .env file" in ENV_EXAMPLE.read_text(encoding="utf-8")

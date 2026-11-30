@@ -28,6 +28,8 @@ class ErrorCode(StrEnum):
     MISSING_CLIENT_HEADER = "missing_client_header"
     AUTHENTICATION_REQUIRED = "authentication_required"
     IDEMPOTENCY_CONFLICT = "idempotency_conflict"
+    MODEL_MISSING = "model_missing"
+    MODEL_CORRUPT = "model_corrupt"
     INTERNAL = "internal_error"
 
 
@@ -50,6 +52,8 @@ HTTP_STATUS: dict[ErrorCode, int] = {
     ErrorCode.MISSING_CLIENT_HEADER: 403,
     ErrorCode.AUTHENTICATION_REQUIRED: 401,
     ErrorCode.IDEMPOTENCY_CONFLICT: 409,
+    ErrorCode.MODEL_MISSING: 503,
+    ErrorCode.MODEL_CORRUPT: 503,
     ErrorCode.INTERNAL: 500,
 }
 
@@ -60,6 +64,7 @@ ParamScalar = str | int | float | bool
 PARAM_REASONS = ("type", "range", "odd", "choice", "unknown", "order", "degenerate")
 RESOURCE_WHATS = (
     "experiments", "sessions", "storage", "experiment_bytes", "pending_uploads", "stored_frames", "analysis_busy",
+    "rate", "clients", "busy", "cpu_time",
 )  # fmt: skip
 
 

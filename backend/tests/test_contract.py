@@ -13,7 +13,7 @@ from .conftest import REPO_ROOT
 SRC = REPO_ROOT / "backend" / "src" / "vision_lab"
 
 
-# Scenario [PKG-07] (docs/test-scenarios.md)
+# Scenario [PKG-07] (docs/testing.md)
 def test_catalog_fixture_matches_the_running_backend() -> None:
     """tests/fixtures/catalog.json feeds the frontend content tests; regenerate it when this fails."""
     result = subprocess.run(
@@ -23,7 +23,7 @@ def test_catalog_fixture_matches_the_running_backend() -> None:
     assert result.returncode == 0, "stale fixture: run `python tools/dump_catalog.py` and commit the result"
 
 
-# Scenario [SEC-12] (docs/test-scenarios.md)
+# Scenario [SEC-12] (docs/testing.md)
 def test_error_param_values_used_in_code_are_all_declared() -> None:
     text = "\n".join(path.read_text(encoding="utf-8") for path in SRC.rglob("*.py"))
     reasons = set(re.findall(r'reason="(\w+)"', text)) | set(re.findall(r'_bad\([^,]+,\s*"(\w+)"\)', text))
@@ -33,7 +33,7 @@ def test_error_param_values_used_in_code_are_all_declared() -> None:
     assert set(PARAM_REASONS) - reasons <= set(), "a declared reason is never raised"
 
 
-# Scenario [SEC-12] (docs/test-scenarios.md)
+# Scenario [SEC-12] (docs/testing.md)
 def test_every_error_code_has_an_http_status_and_a_unique_value() -> None:
     from vision_lab.errors import HTTP_STATUS
 

@@ -12,7 +12,7 @@ interface Props {
   readonly maxRepeats: number;
 }
 
-const GROUP_ORDER = ['pixels', 'filters', 'regions', 'geometry', 'video'];
+const GROUP_ORDER = ['pixels', 'filters', 'regions', 'geometry', 'hough', 'features', 'neural', 'video', 'flow'];
 type Form = ReturnType<typeof useOperatorForm>;
 
 function OperatorPicker({ operators, form }: { operators: readonly OperatorInfo[]; form: Form }): ReactNode {
@@ -45,12 +45,19 @@ function OperatorHelp({ operatorId }: { operatorId: string }): ReactNode {
     const key = `operators.${operatorId}.${suffix}`;
     return has(key) ? t(key) : '';
   };
+  const realPhotos = word('realPhotos');
   return (
     <>
       <p>{word('summary')}</p>
       <details>
         <summary>{t('operatorPanel.explain')}</summary>
         <p>{word('explain')}</p>
+        {realPhotos ? (
+          <>
+            <h4>{t('operatorPanel.onRealPhotos')}</h4>
+            <p>{realPhotos}</p>
+          </>
+        ) : null}
       </details>
     </>
   );

@@ -2,9 +2,8 @@
 
 ## Reporting a vulnerability
 
-**Status: no private reporting channel has been set up yet.** The repository owner must add one (for example GitHub
-private vulnerability reporting, or a monitored address) *before* this repository is made public, and replace this
-paragraph. Until then, report privately to the repository owner directly and do not open a public issue.
+**No private reporting channel has been set up yet** (for example GitHub private vulnerability reporting). Until one
+exists, contact the maintainer privately through their GitHub profile and do not open a public issue.
 
 When reporting, include the version (`vision-lab version`), how you ran it (source, wheel, container), the request or
 file that triggers the problem, and what you expected. Please do not test against anyone else's installation.
@@ -16,24 +15,28 @@ nothing has been published.
 
 ## What the application is, and is not, designed to defend against
 
-Vision Lab is a **single-user tool that listens on the loopback address**. It has **no authentication**. Its
-protections (see [docs/architecture.md](docs/architecture.md), section 11) are aimed at the realistic threats to such a
-tool: other web pages in the same browser (DNS rebinding, cross-site requests), hostile or oversized media files, and
-resource exhaustion by its own user's browser.
+Vision Lab runs in two ways, neither with accounts:
+
+- **The workbench** (default) answers only your own computer. Its protections are aimed at other web pages in the same
+  browser (DNS rebinding, cross-site requests), hostile or oversized media files, and runaway work.
+- **The public demo** (`VISION_LAB_MODE=demo`) faces the internet behind an HTTPS proxy. On top of the workbench's
+  checks it answers only its configured host names, limits each client address and the whole server before reading
+  any upload, caps CPU time per job, and deletes everything within 30 minutes.
+
+Details: [docs/architecture.md](docs/architecture.md), section 8.
 
 In scope for a report:
 
 - A bypass of the Host, Origin, `Sec-Fetch-Site` or client-header checks.
+- A way around the demo's rate, busy or CPU limits, or a way to choose another client's rate-limit address.
 - A way to read or delete another session's experiments.
 - A file that makes the server read, write or execute outside its scratch folder, or to run unbounded work or memory
   despite the documented limits.
 - Information leakage in errors, logs or manifests (stack traces, paths, cookies, secrets).
 - A flaw in the shipped container or wheel configuration (privileges, writable paths, bundled secrets).
 
-**Out of scope, by design:** reaching the server from another machine after binding it to a non-loopback address, or
-publishing the container port on a network interface, is not supported and is not protected. Do not expose this version
-to a network. The opt-in service API requires a signed bearer token and uses owner-scoped local storage. See the trust boundaries
-and pending shared-access controls. [ADR-10](docs/architecture.md#adr-10-production-direction-a-second-profile-and-what-it-supersedes)
+**Out of scope, by design:** exposing the *workbench* to a network (it has no limits for strangers; use the demo mode
+instead), and the frozen multi-user service beyond what [docs/runbook.md](docs/runbook.md) section 10 describes.
 
 ## Dependencies and supply chain
 
@@ -49,5 +52,5 @@ and pending shared-access controls. [ADR-10](docs/architecture.md#adr-10-product
 
 ## Disclosure
 
-Reports are acknowledged by the owner, fixed on a private branch where practical, and released with a note in
+Reports are acknowledged by the maintainer, fixed on a private branch where practical, and released with a note in
 [CHANGELOG.md](CHANGELOG.md). Credit is given if you want it.

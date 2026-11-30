@@ -1,6 +1,6 @@
 {
-  "schemaVersion": 1,
-  "generator": "tools/generate_samples.py",
+  "schemaVersion": 2,
+  "generator": "tools/generate_samples.py (synthetic) and tools/import_real_samples.py (real)",
   "opencv": "4.14.0",
   "samples": [
     {
@@ -11,7 +11,8 @@
       "height": 240,
       "bytes": 3155,
       "sha256": "9040684d82283a85f8bb5702b162c6d6ef421d20fc09cd5ffe7799a21bd8aecf",
-      "license": "project-generated; no third-party content; reuse terms follow the repository (owner has not chosen a license yet)",
+      "origin": "synthetic",
+      "license": "project-generated; no third-party content; MIT, like the rest of the repository (see LICENSE)",
       "source": "synthetic.shapes_scene()",
       "suggested": {
         "operator": "contours",
@@ -30,7 +31,8 @@
       "height": 240,
       "bytes": 92382,
       "sha256": "c7ad7534ac751438247a40b731a36ad25f4dcaeecc7ac6bb6e84e91de2eee0a7",
-      "license": "project-generated; no third-party content; reuse terms follow the repository (owner has not chosen a license yet)",
+      "origin": "synthetic",
+      "license": "project-generated; no third-party content; MIT, like the rest of the repository (see LICENSE)",
       "source": "synthetic.lines_scene(noise_sigma=14, seed=11)",
       "suggested": {
         "operator": "canny",
@@ -48,7 +50,8 @@
       "height": 240,
       "bytes": 63575,
       "sha256": "36756ce59edb60acbf75291f00d6d5b9f82f842e2771ba0e5e6589c857f0854b",
-      "license": "project-generated; no third-party content; reuse terms follow the repository (owner has not chosen a license yet)",
+      "origin": "synthetic",
+      "license": "project-generated; no third-party content; MIT, like the rest of the repository (see LICENSE)",
       "source": "synthetic.uneven_light_scene(seed=3)",
       "suggested": {
         "operator": "threshold_adaptive",
@@ -66,7 +69,8 @@
       "height": 300,
       "bytes": 13221,
       "sha256": "a095b5c25f6b2787a32661288cf7bc37454fab0caf5d570dd9ce84a6d0e0c752",
-      "license": "project-generated; no third-party content; reuse terms follow the repository (owner has not chosen a license yet)",
+      "origin": "synthetic",
+      "license": "project-generated; no third-party content; MIT, like the rest of the repository (see LICENSE)",
       "source": "synthetic.card_scene()",
       "suggested": {
         "operator": "perspective",
@@ -91,7 +95,8 @@
       "height": 16,
       "bytes": 134,
       "sha256": "123a77806d83795f768f493eaeb2df4a5a4d7f9075b020d34777031c6e5c2134",
-      "license": "project-generated; no third-party content; reuse terms follow the repository (owner has not chosen a license yet)",
+      "origin": "synthetic",
+      "license": "project-generated; no third-party content; MIT, like the rest of the repository (see LICENSE)",
       "source": "synthetic.tiny_pattern()",
       "suggested": {
         "operator": "resize",
@@ -109,7 +114,8 @@
       "height": 64,
       "bytes": 395,
       "sha256": "032b639fe2ddfc7c6755461acee9b9785e9cc7659c728d062f4aa793bf635154",
-      "license": "project-generated; no third-party content; reuse terms follow the repository (owner has not chosen a license yet)",
+      "origin": "synthetic",
+      "license": "project-generated; no third-party content; MIT, like the rest of the repository (see LICENSE)",
       "source": "synthetic.gradient_ramp()",
       "suggested": {
         "operator": "threshold_global",
@@ -129,7 +135,8 @@
       "fps": 30.0,
       "bytes": 38271,
       "sha256": "ea539d3b2217cacada6ebe798edd081468bc3820f5fd63311c54469d278291fb",
-      "license": "project-generated; no third-party content; reuse terms follow the repository (owner has not chosen a license yet)",
+      "origin": "synthetic",
+      "license": "project-generated; no third-party content; MIT, like the rest of the repository (see LICENSE)",
       "source": "tools/generate_samples.py blob_clip(seed=5)",
       "suggested": {
         "operator": "video_motion",
@@ -149,13 +156,290 @@
       "fps": 30.0,
       "bytes": 416029,
       "sha256": "12bd5a3ffb4b6d25f27b847f556ead24dd9b1a726044f3bf8e4467c322c0c9f7",
-      "license": "project-generated; no third-party content; reuse terms follow the repository (owner has not chosen a license yet)",
+      "origin": "synthetic",
+      "license": "project-generated; no third-party content; MIT, like the rest of the repository (see LICENSE)",
       "source": "tools/generate_samples.py blob_clip(seed=5)",
       "suggested": {
         "operator": "video_motion",
         "parameters": {
           "every_nth": 2,
           "history": 60
+        }
+      }
+    },
+    {
+      "id": "letter-uneven-light",
+      "file": "letter-uneven-light.jpg",
+      "kind": "image",
+      "width": 853,
+      "height": 1280,
+      "bytes": 242847,
+      "sha256": "a57466f460ca4b1308f94e978366ee77bb80aaf604cfd7881636f3528ca3bfab",
+      "origin": "real",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "author": "Pink Sherbet Photography from USA",
+      "attribution": "“Free vintage handwritten letter texture for layers (2980933249).jpg” by Pink Sherbet Photography from USA, CC BY 2.0, via Wikimedia Commons. Changes: resized to 853 x 1280, re-encoded as JPEG without metadata.",
+      "source": "https://commons.wikimedia.org/wiki/File:Free_vintage_handwritten_letter_texture_for_layers_(2980933249).jpg",
+      "originalSha1": "e470fed8ea3590892731c148099280d2b33de860",
+      "suggested": {
+        "operator": "threshold_adaptive",
+        "parameters": {
+          "block_size": 51,
+          "offset": 12
+        }
+      }
+    },
+    {
+      "id": "gravel",
+      "file": "gravel.jpg",
+      "kind": "image",
+      "width": 1280,
+      "height": 960,
+      "bytes": 464616,
+      "sha256": "0e443a7a1087518573ea7e4fef15aaf635f1fe84f21dfe4e945759952fdd7d4b",
+      "origin": "real",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Gravel_texture.jpg",
+      "author": "Titus Tscharntke",
+      "attribution": "“Gravel texture.jpg” by Titus Tscharntke, Public domain, via Wikimedia Commons. Changes: resized to 1280 x 960, re-encoded as JPEG without metadata.",
+      "source": "https://commons.wikimedia.org/wiki/File:Gravel_texture.jpg",
+      "originalSha1": "b0ebcd3f06a51ca84981107e4f279477f04aadf3",
+      "suggested": {
+        "operator": "canny",
+        "parameters": {
+          "low": 50,
+          "high": 150
+        }
+      }
+    },
+    {
+      "id": "strawberries-iso12800",
+      "file": "strawberries-iso12800.jpg",
+      "kind": "image",
+      "width": 2736,
+      "height": 1824,
+      "bytes": 996114,
+      "sha256": "744c4f31b327ad2b75232fe7893c9533293f001df57eed4049c962d4642eedbd",
+      "origin": "real",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Alexis Jazz",
+      "attribution": "“Strawberries ISO denoise test, ISO 12800 photo untouched JPEG from camera.jpg” by Alexis Jazz, CC0, via Wikimedia Commons. Changes: cropped, resized to 2736 x 1824, re-encoded as JPEG without metadata.",
+      "source": "https://commons.wikimedia.org/wiki/File:Strawberries_ISO_denoise_test,_ISO_12800_photo_untouched_JPEG_from_camera.jpg",
+      "originalSha1": "ce06ad63c155ad95482ac6097d24107e33bb8b79",
+      "suggested": {
+        "operator": "median_blur",
+        "parameters": {
+          "ksize": 5
+        }
+      }
+    },
+    {
+      "id": "strawberries-iso125",
+      "file": "strawberries-iso125.jpg",
+      "kind": "image",
+      "width": 2736,
+      "height": 1824,
+      "bytes": 480986,
+      "sha256": "81fee292ca72de8a3b4c21349e82102f98bec04b63b9dcedcdb34e52b0969dcb",
+      "origin": "real",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Alexis Jazz",
+      "attribution": "“Strawberries ISO denoise test, ISO 125 photo untouched JPEG from camera.jpg” by Alexis Jazz, CC0, via Wikimedia Commons. Changes: cropped, resized to 2736 x 1824, re-encoded as JPEG without metadata.",
+      "source": "https://commons.wikimedia.org/wiki/File:Strawberries_ISO_denoise_test,_ISO_125_photo_untouched_JPEG_from_camera.jpg",
+      "originalSha1": "5bce34f7204e9365ce78ae3dc947032893a482ab",
+      "suggested": {
+        "operator": "canny",
+        "parameters": {
+          "low": 50,
+          "high": 150
+        }
+      }
+    },
+    {
+      "id": "arcade-lines",
+      "file": "arcade-lines.jpg",
+      "kind": "image",
+      "width": 1280,
+      "height": 919,
+      "bytes": 510828,
+      "sha256": "d775e870792e05344bc057c7480c022dd8e5aaf838aa5735d06ff86272632d2c",
+      "origin": "real",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:One_point_perspective.jpg",
+      "author": "Laitche",
+      "attribution": "“One point perspective.jpg” by Laitche, Public domain, via Wikimedia Commons. Changes: resized to 1280 x 919, re-encoded as JPEG without metadata.",
+      "source": "https://commons.wikimedia.org/wiki/File:One_point_perspective.jpg",
+      "originalSha1": "1e16e0be47ec352e44ba3f8eb49e5deb7e29a8f5",
+      "suggested": {
+        "operator": "hough_lines",
+        "parameters": {}
+      }
+    },
+    {
+      "id": "coins",
+      "file": "coins.jpg",
+      "kind": "image",
+      "width": 640,
+      "height": 488,
+      "bytes": 37822,
+      "sha256": "b63f3deab3ad26b71fd8edb8f518073ac39b2d347399a8e73d48f456503dfcfb",
+      "origin": "real",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Coins_left_on_table.jpg",
+      "author": "miguesmart",
+      "attribution": "“Coins left on table.jpg” by miguesmart, Public domain, via Wikimedia Commons. Changes: resized to 640 x 488, re-encoded as JPEG without metadata.",
+      "source": "https://commons.wikimedia.org/wiki/File:Coins_left_on_table.jpg",
+      "originalSha1": "10baca62510cbee5ef187e3eed6cff9399bdde0b",
+      "suggested": {
+        "operator": "hough_circles",
+        "parameters": {
+          "dp": 1.2,
+          "min_dist": 30,
+          "edge_threshold": 150,
+          "votes": 25,
+          "min_radius": 15,
+          "max_radius": 40
+        }
+      }
+    },
+    {
+      "id": "chess-boards",
+      "file": "chess-boards.jpg",
+      "kind": "image",
+      "width": 1280,
+      "height": 853,
+      "bytes": 175986,
+      "sha256": "2b1a7270f7ecc7a9b9a4bcbfb33806bd885c6b4651228e3fc9e49f245e3ab41b",
+      "origin": "real",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "author": "Chessboart",
+      "attribution": "“Chess demonstration board.jpg” by Chessboart, CC BY 4.0, via Wikimedia Commons. Changes: resized to 1280 x 853, re-encoded as JPEG without metadata.",
+      "source": "https://commons.wikimedia.org/wiki/File:Chess_demonstration_board.jpg",
+      "originalSha1": "8d81fdd210ee60d807c19c4b44b54786cf9672ce",
+      "suggested": {
+        "operator": "perspective",
+        "parameters": {
+          "tl_x": 0.0801,
+          "tl_y": 0.3124,
+          "tr_x": 0.3047,
+          "tr_y": 0.3265,
+          "br_x": 0.3074,
+          "br_y": 0.6694,
+          "bl_x": 0.0848,
+          "bl_y": 0.6753,
+          "aspect": 1.0
+        }
+      }
+    },
+    {
+      "id": "brick-wall",
+      "file": "brick-wall.jpg",
+      "kind": "image",
+      "width": 1280,
+      "height": 960,
+      "bytes": 399336,
+      "sha256": "57f115a59564d07c11daeb7c54f9c9248b362b98c82efe0033be987e6fa52ac6",
+      "origin": "real",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Tomwsulcer",
+      "attribution": "“Surfaces vertical brick wall closeup view.JPG” by Tomwsulcer, CC0, via Wikimedia Commons. Changes: resized to 1280 x 960, re-encoded as JPEG without metadata.",
+      "source": "https://commons.wikimedia.org/wiki/File:Surfaces_vertical_brick_wall_closeup_view.JPG",
+      "originalSha1": "80a8ee5652ac28901f94779ac640c5687dce10e1",
+      "suggested": {
+        "operator": "keypoints_homography",
+        "parameters": {
+          "outliers": 100
+        }
+      }
+    },
+    {
+      "id": "cat",
+      "file": "cat.jpg",
+      "kind": "image",
+      "width": 799,
+      "height": 960,
+      "bytes": 132596,
+      "sha256": "7b31235cab79d667881f67b0d3fc926b3a9d9551705af9df40d394c89e565d42",
+      "origin": "real",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "AdinaVoicu",
+      "attribution": "“Tabby cat with blue eyes-3336579.jpg” by AdinaVoicu, CC0, via Wikimedia Commons. Changes: resized to 799 x 960, re-encoded as JPEG without metadata.",
+      "source": "https://commons.wikimedia.org/wiki/File:Tabby_cat_with_blue_eyes-3336579.jpg",
+      "originalSha1": "181ba96777ca30bd43b6d49e1a794ebabc649d3a",
+      "suggested": {
+        "operator": "nn_classify",
+        "parameters": {}
+      }
+    },
+    {
+      "id": "motorway-day",
+      "file": "motorway-day.jpg",
+      "kind": "image",
+      "width": 1280,
+      "height": 720,
+      "bytes": 241957,
+      "sha256": "bedf12e3e656f0573df97b99951871161355dfa89edf125c76f150b522473dc0",
+      "origin": "real",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "LarsMueller",
+      "attribution": "“Berlin Bundesautobahn 100 2026-03-25 mov02.webm” by LarsMueller, CC0, via Wikimedia Commons. Changes: still frame at 3.0 s; resized to 1280 x 720, re-encoded as JPEG without metadata.",
+      "source": "https://commons.wikimedia.org/wiki/File:Berlin_Bundesautobahn_100_2026-03-25_mov02.webm",
+      "originalSha1": "41c586782876ed753e4c7d9d1878036648eb1ebb",
+      "suggested": {
+        "operator": "nn_detect",
+        "parameters": {}
+      }
+    },
+    {
+      "id": "motorway-dusk",
+      "file": "motorway-dusk.jpg",
+      "kind": "image",
+      "width": 1280,
+      "height": 720,
+      "bytes": 196187,
+      "sha256": "2fdbf9fb8d5b3fc9cc3549bbb883d63be77aea961de10987817a4a2f9ebe9991",
+      "origin": "real",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "LarsMueller",
+      "attribution": "“Berlin Bundesautobahn 100 2026-03-25 mov03.webm” by LarsMueller, CC0, via Wikimedia Commons. Changes: still frame at 3.0 s; resized to 1280 x 720, re-encoded as JPEG without metadata.",
+      "source": "https://commons.wikimedia.org/wiki/File:Berlin_Bundesautobahn_100_2026-03-25_mov03.webm",
+      "originalSha1": "71ca6c93bebb57b4d1c82f9b0a44318cee6d0468",
+      "suggested": {
+        "operator": "threshold_global",
+        "parameters": {
+          "mode": "otsu"
+        }
+      }
+    },
+    {
+      "id": "motorway-clip",
+      "file": "motorway-clip.mp4",
+      "kind": "video",
+      "width": 480,
+      "height": 270,
+      "frames": 200,
+      "fps": 25.0,
+      "bytes": 1394438,
+      "sha256": "53ced82a984d40e2779f6bfa58e7b13bfd11d6d6f2753db26ed872c63c8303dd",
+      "origin": "real",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "LarsMueller",
+      "attribution": "“Berlin Bundesautobahn 100 2026-03-25 mov01.webm” by LarsMueller, CC0, via Wikimedia Commons. Changes: trimmed to 200 frames from 1.0 s, scaled to 480 px wide, re-encoded (MPEG-4).",
+      "source": "https://commons.wikimedia.org/wiki/File:Berlin_Bundesautobahn_100_2026-03-25_mov01.webm",
+      "originalSha1": "6ba97831e62f411bcd270c1b7f187074533cac83",
+      "suggested": {
+        "operator": "flow_lucas_kanade",
+        "parameters": {
+          "every_nth": 3
         }
       }
     }

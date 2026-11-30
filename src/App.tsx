@@ -3,6 +3,7 @@ import { LanguagePicker } from './components/LanguagePicker';
 import { MainNav } from './components/MainNav';
 import { StatusMessage } from './components/StatusMessage';
 import { useContent } from './content/context';
+import { useLab } from './lab/labContext';
 import { Gallery } from './features/gallery/Gallery';
 import { HarnessPanel } from './features/harness/HarnessPanel';
 import { HelpView } from './features/help/HelpView';
@@ -41,6 +42,18 @@ function useFocusHeading(tab: Tab): void {
   }, [tab]);
 }
 
+/** In demo mode, a notice above every section that the server is public and keeps nothing. */
+function DemoBanner(): ReactNode {
+  const { t } = useContent();
+  const { catalog } = useLab();
+  if (catalog.status !== 'ready' || catalog.limits.mode !== 'demo') return null;
+  return (
+    <p className="demo-banner" role="note">
+      {t('demo.banner')}
+    </p>
+  );
+}
+
 export function App(): ReactNode {
   const { t, loadProblem, retryLoad } = useContent();
   const [tab, setTab] = useState<Tab>('gallery');
@@ -48,6 +61,7 @@ export function App(): ReactNode {
 
   return (
     <>
+      <DemoBanner />
       <a
         className="skip-link"
         href="#main"

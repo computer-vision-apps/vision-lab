@@ -1,23 +1,69 @@
-# Vision Lab: user scenarios
+# Testing Vision Lab
 
-Every behaviour Vision Lab promises, written as a scenario a person or an operator could meet: *given* a situation,
-*when* someone does something, *then* this must happen. Testing starts here, not from coverage: each scenario that is not
-manual has at least one automated test carrying its ID, and `tests/unit/scenarios.test.ts` fails if a scenario has no test
-or a test cites an ID that is not in this file. How the test layers work and how to run them is in
-[guide.md](guide.md), section 6; the program-wide rule is `05_QA_SCENARIO_TESTING_STANDARD.md` in the portfolio plan.
+For developers: how the app is tested, how to run the tests, how to add one, and every behaviour the tests promise.
 
-**154 scenarios**. 70 P1, 63 P2 and 21 P3. There are 147 automated scenarios and seven manual
-scenarios. See the current manual results in [section 17](#17-manual-scenarios).
+## How it is tested
 
-**Priority.** P1: a wrong result, unsafe behaviour or lost data. P2: a journey that misleads or blocks. P3: polish.
-**Tested by.** E2E: Playwright drives Microsoft Edge against the real server. UI: the whole React app in Vitest against a
-fake API built from the real catalogue. API: pytest calls the real FastAPI app, runner, store and OpenCV. domain: one
-module, pure. tool: a script that installs or loads the real program. static: a policy check on files. `**manual**`: a
-person must do it.
+Testing starts from the scenarios below: each behaviour is written as *given / when / then*, with an ID such as
+`RES-03`, a priority (P1: a wrong result, unsafe behaviour or lost data; P2: a journey that misleads or blocks; P3:
+polish) and the layers that prove it. Every scenario that is not manual has at least one test carrying its ID, and
+[tests/unit/scenarios.test.ts](../tests/unit/scenarios.test.ts) fails if a scenario loses its test or a test cites an ID
+that is not listed here. Coverage must stay at 90% or more, but it is a floor, not the proof that a feature works.
 
-**Find the test for a scenario:** search the repository for its ID, for example `[RES-03]`. Run one:
-`npx vitest run -t "RES-03"`, `npx playwright test -g "RES-03"` (after `npm run build`); for pytest, find the function
-under its `# Scenario [RES-14]` comment and run `pytest tests/test_api_experiments.py -k <function name>` from `backend/`.
+The catalogue holds 183 scenarios; 7 of them can only be checked by a person (section 19).
+
+| Layer | Tool | Talks to | Proves | Command |
+|---|---|---|---|---|
+| Backend | pytest | the real runner, store, OpenCV, onnxruntime and sample files, through HTTP where it matters | algorithms, lessons, limits, security checks, demo admission, cancellation, manifests, the command line | `npm run test:backend` |
+| Web | Vitest and Testing Library | a fake API built from the real backend's catalogue | every screen's states and the journeys between screens | `npm test` |
+| Browser | Playwright and Microsoft Edge | the real server and the built page | that it all works together, with no console error or failed request; accessibility (axe, WCAG 2.2 AA rules); layout at three widths and at 200% text | `npm run test:e2e` (run `npm run build` first) |
+| Packaging | `tools/verify_wheel.py`, `tools/verify_container.sh`, `tools/smoke_demo.py` | a clean virtual environment; a Docker engine; a running demo | the wheel installs from the runtime lock alone; the image runs locked down; the demo behaves as promised | `npm run verify:wheel`, `bash tools/verify_container.sh` |
+| Supply chain | `tools/audit_deps.py`, `tools/scan_secrets.py` | OSV (needs network); the working tree | no known advisory in pinned packages; no secrets in files | `npm run audit` |
+
+The fake API is not invented: [tests/fixtures/catalog.json](../tests/fixtures/catalog.json) is a dump of the real
+backend's operators and samples, and `test_contract.py` fails if the two ever disagree. The neural-network tests use a
+fake model store; one more test runs the real models and is skipped, with the reason, when they are not downloaded.
+
+## Run everything, or one scenario
+
+```powershell
+npm run check                                   # every gate in order, stops at the first failure (about 3 minutes)
+node tools/check.mjs --e2e --audit --package    # plus browser tests, dependency audit and the wheel install test
+npx vitest run -t "RES-08"                      # the web tests of one scenario
+npm run build; npx playwright test -g "RES-08"  # the browser tests of one scenario
+```
+
+For a backend scenario, search for its ID: the comment `# Scenario [RES-14]` sits directly above the test function. Run
+it by name from `backend/`, for example `..\.venv\Scripts\python -m pytest tests/test_api_experiments.py -k manifest`.
+
+To check that the tests survive a busy machine, run the gates with every core loaded:
+`node tools/under-load.mjs --burners=64 -- node tools/check.mjs --e2e`.
+
+The learning exercises in [exercises/](../exercises/README.md) are left out of all of this; they run only with
+`python -m pytest exercises -m exercise`, and fail until someone writes them.
+
+## How to write a test
+
+- Start from the scenario: add or update its row below first, then write the test with the ID at the start of its title
+  (`it('[RES-08] deleting the result on screen …')`) or, in Python, `# Scenario [RES-08] (docs/testing.md)` directly
+  above the function.
+- Name the test after the behaviour in plain words.
+- Assert what a person sees or what the API returns: text, roles, status codes, files. Not private state.
+- Use the real layers wherever practical; fakes are built from real contracts.
+- A defect gets a failing test first, then the fix.
+- A guard that is hard to trigger is mutation-checked: break the code on purpose, watch the test fail, restore it.
+
+## Troubleshooting
+
+| What you see | Why | What to do |
+|---|---|---|
+| Browser tests fail right after a code change | They test the built page in `dist/` | `npm run build` first |
+| Browser tests cannot start Edge | Edge is not installed, or a policy blocks automation | Install Edge; the other layers still run |
+| The real-model test is skipped | The models are not downloaded | `python tools/download_models.py` |
+| Start-up says a sample does not match its checksum | A file in `samples/` changed | Restore it from Git |
+| An image build fails with `ECONNRESET` inside WSL2 | Docker's network MTU (1500) is larger than WSL2's (1380) | Set `{ "mtu": 1380 }` in `/etc/docker/daemon.json` and restart Docker |
+
+## The journey the scenarios cover
 
 ```mermaid
 journey
@@ -40,27 +86,6 @@ journey
     Server stops and comes back: 2: Person, Operator
 ```
 
-## Contents
-
-1. [Gallery and samples](#1-gallery-and-samples)
-2. [Opening your own file](#2-opening-your-own-file)
-3. [Running an operation](#3-running-an-operation)
-4. [Settings and their validation](#4-settings-and-their-validation)
-5. [Pixel inspector, histogram, measurements, timing](#5-pixel-inspector-histogram-measurements-timing)
-6. [Video explorer](#6-video-explorer)
-7. [Results: list, reopen, manifest, delete](#7-results-list-reopen-manifest-delete)
-8. [Comparisons](#8-comparisons)
-9. [Language and text](#9-language-and-text)
-10. [Accessibility and layout](#10-accessibility-and-layout)
-11. [Algorithms are correct](#11-algorithms-are-correct)
-12. [Security boundaries and limits](#12-security-boundaries-and-limits)
-13. [Sessions, storage and cleanup](#13-sessions-storage-and-cleanup)
-14. [Command line](#14-command-line)
-15. [Operating the server](#15-operating-the-server)
-16. [Packaging, dependencies and documentation](#16-packaging-dependencies-and-documentation)
-17. [Manual scenarios](#17-manual-scenarios)
-18. [QA pass against the running app](#18-qa-pass-against-the-running-app)
-
 ## 1. Gallery and samples
 
 | ID | Scenario (given / when / then) | Priority | Tested by |
@@ -71,6 +96,8 @@ journey
 | GAL-04 | Given a sample file was changed, removed or pointed outside its folder, when the server starts, then it refuses to start and names the problem | P1 | API, domain |
 | GAL-05 | Given any sample, when its one-click suggestion is pressed, then it runs a real operation with valid settings | P2 | API |
 | GAL-06 | Given the server offers no samples, when the gallery loads, then it says so plainly | P3 | UI |
+| GAL-07 | Given the gallery has loaded, when a visitor looks at the samples, then real photos and synthetic pictures appear in two labelled groups, and each real photo names its author, links its license and its Commons file page, and shows the attribution text | P2 | UI |
+| GAL-08 | Given a real photo in the samples folder, when it is checked, then its license is CC0, public domain or CC BY, it carries an author, an attribution and a license link, and the JPEG holds no EXIF, GPS or XMP metadata | P1 | API, static |
 
 ## 2. Opening your own file
 
@@ -126,7 +153,7 @@ journey
 | PIX-04 | Given a pixel cannot be read, when the request fails, then the user is told and the last good values stay | P2 | UI |
 | PIX-05 | Given a position outside the picture, when it is requested from the server, then it is refused | P1 | API, domain |
 | PIX-06 | Given a result, when its histogram is shown or cannot be loaded, then there is a table alternative, or a sentence saying it failed | P2 | UI |
-| PIX-07 | Given the NumPy and OpenCV versions differ by one grey level, when the comparison is shown, then it says so honestly | P2 | UI |
+| PIX-07 | Given the NumPy and OpenCV versions differ by one grey level, when the comparison is shown, then it says so | P2 | UI |
 | PIX-08 | Given the server sends a measurement or item the page does not know, when it is shown, then it appears sensibly by name, never as a raw key | P2 | UI |
 
 ## 6. Video explorer
@@ -199,7 +226,7 @@ journey
 | A11Y-03 | Given the user changes section or uses the skip link, when the new content appears, then focus moves to its heading or to the main content | P2 | UI |
 | A11Y-04 | Given a narrow window (320, 768, 1280 px), when any section is shown, then the page never scrolls sideways | P2 | E2E |
 | A11Y-05 | Given text enlarged to 200 %, when the inspector is shown, then every control stays on screen | P2 | E2E |
-| A11Y-06 | Given NVDA running, when the user does the guide's tour by keyboard, then every control, result, error and progress message is announced | P2 | **manual** |
+| A11Y-06 | Given NVDA running, when the user opens a sample, runs an operation, reads a pixel and steps through a video by keyboard, then every control, result, error and progress message is announced | P2 | **manual** |
 | A11Y-07 | Given a phone or tablet, when the user opens a sample, taps a pixel and drags the frame timeline, then touch works and nothing needs hover | P2 | **manual** |
 | A11Y-08 | Given Firefox or Safari, when the user does the tour, then it behaves as in Edge | P3 | **manual** |
 
@@ -221,7 +248,7 @@ journey
 
 | ID | Scenario (given / when / then) | Priority | Tested by |
 |---|---|---|---|
-| SEC-01 | Given a request whose Host is not loopback (DNS rebinding), when it arrives, then it is refused; loopback names are accepted | P1 | API |
+| SEC-01 | Given a request whose Host does not name this computer (DNS rebinding), when it arrives, then it is refused; names for this computer are accepted | P1 | API |
 | SEC-02 | Given a page on another site, when it tries to read or change anything (with or without Fetch Metadata), then it is refused | P1 | API, UI |
 | SEC-03 | Given any response, errors included, when it is sent, then it carries the hardening headers and a well-formed request id | P1 | API |
 | SEC-04 | Given a session cookie, when it is set or sent twice, then it is HttpOnly and SameSite=Strict, and duplicates are refused | P1 | API |
@@ -229,7 +256,7 @@ journey
 | SEC-06 | Given an oversized upload, with or without a declared length, when it streams in, then it is cut off at the limit | P1 | API, domain |
 | SEC-07 | Given a picture whose header declares huge dimensions, when it is uploaded, then it is refused before any decoding | P1 | API, domain |
 | SEC-08 | Given an unexpected server error, when it happens, then the response is a sanitised 500 and logs hold no query, cookie or body | P1 | API |
-| SEC-09 | Given a non-loopback address, when the server starts, then it refuses unless container scope is asked for, and says what that means | P1 | API, domain |
+| SEC-09 | Given an address other than this computer's own, when the server starts, then it refuses unless the container bind scope is asked for, and says what that means | P1 | API, domain |
 | SEC-10 | Given planted secrets, when the scanner runs, then each is found by rule and none is printed | P1 | domain |
 | SEC-11 | Given a response the page cannot parse, when it arrives, then it is treated as a failure, never passed on | P2 | UI |
 | SEC-12 | Given every error code, when it is raised, then it has one HTTP status and every parameter it carries is declared | P2 | API |
@@ -280,27 +307,64 @@ journey
 | PKG-06 | Given .env.example, when it is compared with the code, then it lists exactly the variables read, with their real defaults, and says it is not read | P2 | domain |
 | PKG-07 | Given the catalogue the web tests use, when it is compared with the running backend, then they are identical | P1 | API |
 | PKG-08 | Given the product version, when it is read from the package, the web app, the code and the Dockerfile, then it is the same everywhere | P2 | domain |
-| PKG-09 | Given the container files, when they are checked, then bases are pinned by digest, the user is unprivileged, the port is loopback only and nothing is published | P1 | static |
+| PKG-09 | Given the container files, when they are checked, then bases are pinned by digest, the user is unprivileged, the app's port is published on this computer only (only the demo's proxy faces the network) and nothing is pushed | P1 | static |
 | PKG-10 | Given a free Docker engine, when tools/verify_container.sh builds the image and runs it read-only without capabilities, then it is healthy, passes the HTTP smoke test, runs as an unprivileged user and stops gracefully | P1 | tool, needs Docker |
 | PKG-11 | Given the workflow files, when they are checked, then they are minimal, pinned and least-privilege | P2 | domain |
 | PKG-12 | Given the documentation's diagrams, when they are parsed with Mermaid, then every one is valid | P3 | domain |
 
-### ADR-10 service profile
+### Multi-user service (frozen)
 
 | ID | Scenario | Priority | Tested by |
 |---|---|---|---|
 | SVC-01 | An authenticated request derives ownership from a signed API token. Anonymous, expired, foreign, wrong-audience and ID tokens receive 401. | P1 | API |
-| SVC-02 | Two verified users get distinct views. The owner reads and deletes their output. The second user gets 404 even when supplying the owner's ID. | P1 | API, HTTP |
+| SVC-02 | Two verified users get distinct views. The first user reads and deletes their output. The second user gets 404 even when supplying the first user's ID. | P1 | API, HTTP |
 | SVC-03 | The server requires the configured Host and origin and rejects forwarded headers and oversized bodies. | P1 | API |
-| SVC-04 | Concurrent same-owner retries share a single job. Changed inputs under the same key get 409 and the other owner can reuse the key. | P1 | API |
-| SVC-05 | An owner at the experiment or byte limit cannot displace another owner's work. | P1 | API |
+| SVC-04 | Concurrent retries by the same user share a single job. Changed inputs under the same key get 409, and another user can reuse the key. | P1 | API |
+| SVC-05 | A user at the experiment or byte limit cannot displace another user's work. | P1 | API |
 | SVC-06 | A disconnected or over-limit multipart stream creates no job and releases admission capacity. | P1 | API |
 | SVC-07 | Completed files survive restart until their fixed expiry. Polling leaves expiry unchanged. | P1 | API |
 | SVC-08 | SQLite upgrades schema v1 to v2 and excludes a second process from the active directory. | P1 | API |
-| SVC-09 | After a forced process stop, a partial result is purged and a completed result remains owner-scoped in an isolated restore. | P1 | HTTP |
-| SVC-10 | Clearing one's experiment history revokes and reclaims only that owner's results. | P1 | API |
+| SVC-09 | After a forced process stop, a partial result is purged and a completed result stays visible only to its user in an isolated restore. | P1 | HTTP |
+| SVC-10 | Clearing one's experiment history revokes and reclaims only that user's results. | P1 | API |
 
-## 17. Manual scenarios
+## 17. Lessons: Hough, keypoints, optical flow, neural networks
+
+| ID | Scenario (given / when / then) | Priority | Tested by |
+|---|---|---|---|
+| LES-01 | Given a picture is open, when the operation list is opened, then the new lessons appear in their own groups, each with settings, an explanation and a note on real photos | P2 | UI |
+| LES-02 | Given the command line, when a lesson operation is run on a sample file, then it writes the picture and a manifest with the lesson's numbers | P2 | API |
+| HGH-01 | Given lines drawn at known places, when Hough lines runs, then it finds them and sorts them by angle; the edge view shows what voted, and its settings are validated | P1 | domain, API |
+| HGH-02 | Given random texture, when Hough lines runs with loose settings, then it reports many false lines, and the default settings report far fewer | P2 | domain |
+| HGH-03 | Given filled circles of known centre and radius, when Hough circles runs, then each is found within 2 px of its centre and 3 px of its radius | P1 | domain |
+| KPT-01 | Given four exact point pairs, when the hand-written DLT runs, then it recovers the homography and agrees with OpenCV within 0.001 px | P1 | domain |
+| KPT-02 | Given a picture, when the keypoint lesson runs, then the second view matches its true homography and every stage is reported and drawn | P1 | domain, API |
+| KPT-03 | Given 200 deliberately wrong pairs, when the homography is fitted, then RANSAC stays within 3 px at the corners while least squares is off by more than 20 px | P1 | domain |
+| KPT-04 | Given no homography could be estimated, when the result is shown, then the corner error reads "not available" and the tolerance check reads "No" | P3 | UI |
+| FLW-01 | Given a texture that moves a known distance per frame, when either flow method runs, then it measures that distance | P1 | domain, API |
+| FLW-02 | Given a sudden exposure change, when flow runs, then Lucas-Kanade's matching error jumps and it loses points, while Farneback barely reacts | P2 | domain |
+| FLW-03 | Given a finished flow run, when frames are stepped through, then each frame's tracked, lost and moved numbers are shown and listed in the table | P2 | UI |
+| NN-01 | Given logits, when softmax runs, then the probabilities sum to 1, match the worked example and stay finite for very large logits | P1 | domain |
+| NN-02 | Given fixed boxes, when IoU and NMS run, then IoU has the known values and the hand-written NMS keeps exactly the boxes OpenCV keeps at every threshold | P1 | domain |
+| NN-03 | Given a picture, when it is prepared for a network, then the classifier input follows the mean and std formula in RGB order and the detector input is letterboxed with gray padding | P1 | domain |
+| NN-04 | Given a model file is missing or changed, when a lesson needs it, then the request fails before anything is queued, with a code that names the model and a message that says how to download it | P1 | API, UI |
+| NN-05 | Given a model, when classification or detection runs, then the steps, probabilities, boxes before and after NMS, and timings are reported | P1 | API |
+| NN-06 | Given a finished network run, when the result is shown, then the top five classes, the preprocessing steps and the detections are tables, and the NumPy-against-OpenCV check reads Yes or No | P2 | UI |
+
+## 18. Public demo mode
+
+| ID | Scenario (given / when / then) | Priority | Tested by |
+|---|---|---|---|
+| DEMO-01 | Given demo mode, when the server starts, then it needs the public host names, keeps results 30 minutes at most, refuses the metrics route, caps CPU time per job, and still needs the container bind scope to listen on 0.0.0.0 | P1 | API |
+| DEMO-02 | Given demo mode, when a request names any host other than the configured public names, then it is refused with forbidden_origin | P1 | API |
+| DEMO-03 | Given a reverse proxy, when a request arrives, then X-Forwarded-For is believed only from configured proxies and only its rightmost untrusted address counts, so a client cannot pick its own rate-limit key | P1 | domain |
+| DEMO-04 | Given a client that has used its burst, when it starts another run, then it gets 429 with Retry-After before its request body is read, nothing is created, and its budget refills at the configured rate; a full client table never drops a live budget | P1 | API, domain |
+| DEMO-05 | Given the global job limit is reached, when anyone starts a run, then it gets 429 busy with Retry-After until a slot frees | P1 | API |
+| DEMO-06 | Given a visitor with no session, when the page lists or reads results, then no session is created; only starting a run creates one | P2 | API |
+| DEMO-07 | Given a job that uses more CPU time than allowed, when it runs, then it stops between frames or repeats and fails with resource_limit cpu_time | P1 | API |
+| DEMO-08 | Given expired results and no traffic, when the timer fires, then they are deleted from disk | P1 | API |
+| DEMO-09 | Given demo mode, when any section of the page is shown, then a banner says it is a public demo, not to upload private images, and that files are deleted after processing | P1 | API, UI |
+
+## 19. Manual scenarios
 
 Record the date, operator, device and outcome for each completed scenario. The synthetic check below uses the local Windows 11 workbench.
 
@@ -308,68 +372,6 @@ Record the date, operator, device and outcome for each completed scenario. The s
 - [ ] **UPL-13** (P2): Given a clip recorded on a phone (usually H.264), when it is opened, then it opens or the user reads that it could not be decoded, with no crash. *Not done.*
 - [x] **UPL-14** (P3). On 2026-11-27, the Windows 11 workbench sampled and tracked the synthetic MP4 under a scratch path ending in `vidéo-ñ`. The raw upload was gone after processing and graceful shutdown emptied the scratch root.
 - [ ] **LANG-09** (P2): Given every screen and the command-line help in Spanish, when a native speaker reads them, then they read naturally and correctly. *Not done.*
-- [ ] **A11Y-06** (P2): Given NVDA running, when the user does the guide's tour by keyboard, then every control, result, error and progress message is announced. *Not done.*
+- [ ] **A11Y-06** (P2): Given NVDA running, when the user opens a sample, runs an operation, reads a pixel and steps through a video by keyboard, then every control, result, error and progress message is announced. *Not done.*
 - [ ] **A11Y-07** (P2): Given a phone or tablet, when the user opens a sample, taps a pixel and drags the frame timeline, then touch works and nothing needs hover. *Not done.*
 - [x] **A11Y-08** (P3). On 2026-11-27, Firefox 159 on Windows 11 passed the workbench tour through geckodriver 0.37.1. The checks covered keyboard pixel inspection, median validation, video, result reopen and delete, manifest download, comparisons, Spanish reload, file refusal and restart. The catalogue allows Firefox or Safari.
-
-## 18. QA pass against the running app
-
-**When and where.** 2026-11-17, 2026-11-18 and 2026-11-23, Windows 11 Home, Microsoft Edge 157, Python 3.13.15, Node 22.13.1, on the
-uncommitted working tree. Every server was started from this repository on a loopback port checked to be free first
-(8771, 8772, 8773; the container on 18000 and 8000 inside WSL2), used only the generated samples and files made for the test, and was stopped by the session that
-started it. The scripts were scratch files and are not kept; what they found is below, and each defect is now held by a
-scenario test.
-
-**Method.**
-
-1. **Browser journeys** in Edge: 11 journeys across Gallery, Inspector, Video, Results and Comparisons, including going
-   back to earlier results across sections, cancel, invalid settings, a text file renamed `.png`, two tabs running
-   comparisons, and the manifest download checked against the file.
-2. **Hostile input and two tabs:** file names `<img src=x onerror=alert(1)>.png`, `=1+1.png` and
-   `"><script>alert(2)</script>.jpg`; one tab deleting the result another tab shows.
-3. **Failure injection:** the server killed (whole process tree, by its recorded PID) while a motion-detection run was at
-   "Working… 0 of 60 frames" with the page open; the page observed while it was down; the server restarted on the same port;
-   the page used again without reloading.
-4. **API probes over a real socket** (17): foreign `Host`, foreign `Origin` on a read, a create without the app's header,
-   another session's result, a pixel outside the picture, an even median window, an unknown operation, a text file named
-   `.png`, an 11 MiB picture, a double delete, an unknown comparison export, metrics while switched off, the manifest's
-   attachment header and `Cache-Control`. Expected against actual: 15 of 17 at first, 17 of 17 after the fix below and after
-   correcting one probe of my own (it sent an incomplete PNG signature, so the type check refused it before the size check).
-5. **The container**, the first time the image was ever built (2026-11-23): `bash tools/verify_container.sh` inside WSL2 with Ubuntu 24.04, Docker Engine 29.1.3 and BuildKit (buildx 0.30.1) from Ubuntu's free repository, and the README's own `docker compose up --build` with Compose 2.40.3.
-6. **Compared the screen with the system:** speeds in Results against the timing the server recorded; the manifest's
-   size and hash against the file; Results against the server's list while the server was down and after it restarted.
-
-**Defects found and fixed.** Each one was reproduced by a failing scenario test before the fix, then the journey was
-repeated on the rebuilt app.
-
-| # | Defect | Severity | Steps | Expected | Actual | Fix | Scenario |
-|---|---|---|---|---|---|---|---|
-| 1 | Reopening a result showed the wrong section and Run used the wrong input | P1 | Find the shapes; open the MP4 clip; Results, Open the Contours row | The contours result, Run works on the shapes picture | "This source is a video", the result not shown; Run would have used the clip | Opening a result restores its input (sample by id, or the user's file while the page holds it) and its settings | RES-03, RES-04, RES-06 |
-| 2 | The manifest's file size did not match its own hash | P1 | Download a manifest, compare with the file | `input.bytes` = 13,221, the file's size | 360,000, the decoded array's size, had overwritten it | Identity fields written last; decoded size kept as `decodedBytes` | RES-14, UPL-01 |
-| 3 | Deleting the result on screen left a broken view | P2 | Run contours; Results, delete it; back to Inspector | The result is gone and the next step is stated | Still shown; pixel and histogram requests failed with 404 | A delete clears the shown result and its status line | RES-08 |
-| 4 | A failed delete did nothing visible | P2 | Delete while the server does not answer | "The result was not deleted" and the row stays | Nothing; an unhandled promise rejection | The row reports the failure | RES-09 |
-| 5 | A run still working was missing from Results | P2 | Start a long run; open Results | Listed as Working | Missing until it finished | Results refreshes when opened | RES-10 |
-| 6 | Results showed a flattering video speed | P2 | Sample a clip; open Results | The speed the user waited for | 64,432.99 frames/s (busy time of a copy) | End-to-end speed, labelled "including saving" | RES-11 |
-| 7 | "Waiting for the first result…" forever after a refusal | P2 | Open a text file renamed `.png` | The refusal and the next step | The refusal, and "Waiting…" under it | Waiting is said only while something runs | UPL-05 |
-| 8 | Results showed old rows as current while the server was down | P2 | Kill the server; open Results | A warning that the list may be out of date, with Try again | "1 result in this session … Completed", with Open and Manifest | The failed refresh is remembered and shown with Try again | RES-18 |
-| 9 | A foreign `Origin` was accepted on reads | P3 | `GET /api/v1/experiments` with `Origin: https://evil.example`, no Fetch Metadata | 403 | 200 (cookies are SameSite=Strict and no CORS is granted, so no data could leave; defence in depth) | The `Origin` check applies to every method | SEC-02 |
-| 10 | Choosing a clip offered "Open in the inspector" | P3 | Choose a `.webm` file | A button naming the video explorer | "Open in the inspector", which opened the video explorer | The label follows the file's kind | UPL-03 |
-| 11 | A sample result from before a reload could not be run again without the gallery | P3 | Reload; Results, Open a sample's result | Ready to adjust and run | "Choose a source in the gallery" | As in 1, the sample is restored | RES-05 |
-| 12 | **The container image could not be built** | P1 | `bash tools/verify_container.sh`, first run | The image builds | The web stage type-checked every test, and one imports a file from `tools/`, which the stage does not copy: `TS2307` | The stage copies and checks only what ships (`tsconfig.build.json`, also used by `npm run build`); a test rebuilds that stage's file tree and type-checks it without Docker, so the mistake now fails on every run | PKG-09 |
-| 13 | The container script's time check measured nothing | P3 | Same run | "stopped cleanly in 0 s" | "stopped cleanly in -2s": the WSL2 wall clock stepped back, so the grace-period check passed vacuously | Elapsed time comes from `/proc/uptime`, which cannot step; a test pins it | PKG-09 |
-
-**Checked and found correct.** Cancel stops a run and frees it; invalid settings block Run with a reason; the manifest
-downloads under its own name; Spanish switches every word and survives a reload; two tabs running comparisons at once
-both finish; hostile file names are shown as text, nothing in them runs and no dialog opens (UPL-11); a tab whose result
-was deleted in another tab says "That item no longer exists" and its Results empties; with the server killed mid-run the
-page says it cannot reach the server and stops claiming work (OPS-06); after the restart, Results is honestly empty (this
-profile keeps nothing across restarts), a new run works without reloading, and the killed server's temporary folder is
-removed by the new server (STO-05); 16 of the 17 probes behaved as expected on the first run.
-
-**Observed, not changed.** "Keep every Nth frame = 1" on the 120-frame clip is refused only after Run, with a sentence
-telling the user to raise the step (the 90-stored-frames limit); the page could warn before Run (P3). A forced kill
-leaves its temporary folder until the next start sweeps it (by design; STO-05).
-
-**Environment finding (not a defect in the project).** The first image build failed a second way before the one above: every download from the npm registry inside the build failed with `ECONNRESET` and `npm ci` died after 17 minutes ("Exit handler never called"). WSL2's network has an MTU of 1380 and Docker's default bridge uses 1500. Setting the engine's bridge MTU to 1380 (`/etc/docker/daemon.json`, `{"mtu": 1380}`) fixed it: the same 728 KB download went from a timeout to 0.47 s, and `npm ci` takes 11 s. The guide's troubleshooting table records it.
-
-**Not done in this pass.** Everything in section 17; Firefox and Safari; real devices; the container's behaviour under load or for a long time; hosted CI (nothing is pushed), so the `container` job in `ci.yml` has still never run.

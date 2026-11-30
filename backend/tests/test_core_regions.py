@@ -1,4 +1,4 @@
-"""M1: filters, thresholds, morphology, contours and perspective on images with known answers."""
+"""Filters, thresholds, morphology, contours and perspective on images with known answers."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ def _iou(a: Image, b: Image) -> float:
     return inter / union if union else 1.0
 
 
-# Scenario [ALG-04] (docs/test-scenarios.md)
+# Scenario [ALG-04] (docs/testing.md)
 def test_median_removes_salt_noise_that_box_blur_smears() -> None:
     flat = np.full((21, 21), 50, np.uint8)
     flat[10, 10] = 255
@@ -36,7 +36,7 @@ def test_median_removes_salt_noise_that_box_blur_smears() -> None:
     assert filters.gaussian_blur(img, 5, 0).max() > 50
 
 
-# Scenario [ALG-04] (docs/test-scenarios.md)
+# Scenario [ALG-04] (docs/testing.md)
 def test_sobel_finds_a_vertical_step_and_nothing_in_a_flat_field() -> None:
     step = np.zeros((20, 20), np.uint8)
     step[:, 10:] = 200
@@ -49,7 +49,7 @@ def test_sobel_finds_a_vertical_step_and_nothing_in_a_flat_field() -> None:
     assert not flat.any()
 
 
-# Scenario [ALG-04] (docs/test-scenarios.md)
+# Scenario [ALG-04] (docs/testing.md)
 def test_canny_marks_the_step_and_rejects_an_inverted_range() -> None:
     step = np.zeros((20, 20), np.uint8)
     step[:, 10:] = 200
@@ -60,7 +60,7 @@ def test_canny_marks_the_step_and_rejects_an_inverted_range() -> None:
     assert caught.value.params["reason"] == "order"
 
 
-# Scenario [ALG-04] (docs/test-scenarios.md)
+# Scenario [ALG-04] (docs/testing.md)
 def test_blurring_before_canny_cuts_false_edges_on_noise() -> None:
     noisy, _ = synthetic.lines_scene(14.0, 11)
     raw = filters.canny_edges(noisy, 50, 150, 3, l2_gradient=False, pre_blur=1)
@@ -68,7 +68,7 @@ def test_blurring_before_canny_cuts_false_edges_on_noise() -> None:
     assert np.count_nonzero(smoothed) < np.count_nonzero(raw) / 2
 
 
-# Scenario [ALG-05] (docs/test-scenarios.md)
+# Scenario [ALG-05] (docs/testing.md)
 def test_global_threshold_modes_on_a_ramp() -> None:
     ramp = synthetic.gradient_ramp()
     binary, used = threshold_global(ramp, "binary", 127)
@@ -86,7 +86,7 @@ def test_global_threshold_modes_on_a_ramp() -> None:
     assert threshold_global(ramp, "triangle", 0)[1] >= 0
 
 
-# Scenario [ALG-05] (docs/test-scenarios.md)
+# Scenario [ALG-05] (docs/testing.md)
 def test_adaptive_threshold_beats_global_under_uneven_lighting() -> None:
     """The failure case that motivates adaptive thresholding, as measured IoU against the ink mask."""
     picture, ink = synthetic.uneven_light_scene(3)
@@ -98,7 +98,7 @@ def test_adaptive_threshold_beats_global_under_uneven_lighting() -> None:
     assert threshold_adaptive(picture, "mean", 31, 10.0, invert=False).shape == to_gray(picture).shape
 
 
-# Scenario [ALG-05] (docs/test-scenarios.md)
+# Scenario [ALG-05] (docs/testing.md)
 def test_morphology_operations_on_a_speck_and_a_pinhole() -> None:
     block = np.zeros((30, 30), np.uint8)
     block[8:22, 8:22] = 255
@@ -119,7 +119,7 @@ def test_morphology_operations_on_a_speck_and_a_pinhole() -> None:
     assert ring.max() == 255
 
 
-# Scenario [ALG-06] (docs/test-scenarios.md)
+# Scenario [ALG-06] (docs/testing.md)
 def test_contours_count_measure_and_filter_blobs() -> None:
     img = np.zeros((60, 100), np.uint8)
     img[5:25, 5:35] = 255  # 30 x 20
@@ -138,7 +138,7 @@ def test_contours_count_measure_and_filter_blobs() -> None:
     assert inverted["shapeCount"] == 1  # the black background is one big region
 
 
-# Scenario [ALG-06] (docs/test-scenarios.md)
+# Scenario [ALG-06] (docs/testing.md)
 def test_contour_report_is_bounded() -> None:
     img = np.zeros((200, 200), np.uint8)
     for row in range(0, 200, 8):
@@ -149,7 +149,7 @@ def test_contour_report_is_bounded() -> None:
     assert info["reported"] == 100
 
 
-# Scenario [ALG-07] (docs/test-scenarios.md)
+# Scenario [ALG-07] (docs/testing.md)
 def test_perspective_rectifies_the_card_but_cannot_know_its_true_aspect_ratio() -> None:
     """Rectified content matches the flat card; the *shape* of the output needs a hint.
 
@@ -169,7 +169,7 @@ def test_perspective_rectifies_the_card_but_cannot_know_its_true_aspect_ratio() 
     assert len(info["homography"]) == 3  # type: ignore[arg-type]
 
 
-# Scenario [ALG-07] (docs/test-scenarios.md)
+# Scenario [ALG-07] (docs/testing.md)
 @pytest.mark.parametrize(
     ("corners", "reason"),
     [
@@ -186,7 +186,7 @@ def test_bad_corners_are_rejected(corners: list[tuple[float, float]], reason: st
     assert caught.value.params["reason"] == reason
 
 
-# Scenario [ALG-07] (docs/test-scenarios.md)
+# Scenario [ALG-07] (docs/testing.md)
 def test_warp_output_is_capped() -> None:
     big = np.zeros((4000, 4000, 3), np.uint8)
     _, info = geometry.perspective_warp(big, [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)])

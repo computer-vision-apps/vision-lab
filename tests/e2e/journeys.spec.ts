@@ -62,9 +62,9 @@ test('[RES-03] going back to a picture result while a video is open shows it, an
   await expect(page.getByText('Finished: Contours.')).toBeVisible();
   await waitUntilSettled(page);
   await nav(page, 'Results');
-  await expect(page.getByRole('table', { name: '4 results in this session' })).toBeVisible();
+  await expect(page.getByRole('table', { name: '4 results in this browser' })).toBeVisible();
   await expect(page.locator('tbody tr').first()).toContainText('Shapes on a gradient'); // newest first: the picture
-  await page.screenshot({ path: 'docs/screenshots/results.png', fullPage: true }); // used by docs/guide.md
+  await page.screenshot({ path: 'docs/screenshots/results.png', fullPage: true }); // used by docs/user-guide.md
   expect(watch.problems).toEqual([]);
 });
 
@@ -79,7 +79,7 @@ test('[RES-08] deleting the result on screen leaves no broken view and no failin
   await nav(page, 'Results');
   await page.getByRole('button', { name: 'Delete Contours on Shapes on a gradient' }).click();
   await page.getByRole('button', { name: 'Confirm delete' }).click();
-  await expect(page.getByRole('table', { name: '1 result in this session' })).toBeVisible();
+  await expect(page.getByRole('table', { name: '1 result in this browser' })).toBeVisible();
   await nav(page, 'Inspector');
   await expect(page.getByText('No result to show yet. Choose an operation and press Run.')).toBeVisible();
   await expect(page.getByRole('button', { name: /^Result: Contours/ })).toHaveCount(0);
@@ -94,7 +94,7 @@ test('[UPL-05] a file that is not really a picture is refused with a sentence, a
   await expect(page.getByRole('alert')).toContainText('This kind of file is not supported.');
   await expect(page.getByText('No result to show yet. Choose an operation and press Run.')).toBeVisible();
   await expect(page.getByText('Waiting for the first result…')).toHaveCount(0);
-  await page.screenshot({ path: 'docs/screenshots/refused-file.png' }); // used by docs/guide.md
+  await page.screenshot({ path: 'docs/screenshots/refused-file.png' }); // used by docs/user-guide.md
   await nav(page, 'Results');
   await expect(page.getByText(/No results yet/)).toBeVisible();
   // the refusal itself is the only thing the browser reported

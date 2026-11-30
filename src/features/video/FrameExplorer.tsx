@@ -21,10 +21,23 @@ function useFrames(experimentId: string): FrameView[] | null {
 }
 
 const milliseconds = (seconds: number): number => Math.round(seconds * 1000) / 1000;
+const SKIPPED = new Set(['index', 'centroid']);
+
+/** The per-frame numbers a processor reported, besides its index and the tracked centre (flow, blob counts). */
+function frameNumberKeys(frames: readonly FrameView[]): string[] {
+  const keys = new Set<string>();
+  for (const frame of frames) {
+    for (const [key, value] of Object.entries(frame.measurements)) {
+      if (!SKIPPED.has(key) && (typeof value === 'number' || value === null)) keys.add(key);
+    }
+  }
+  return [...keys];
+}
 
 function FrameReadout({ frame, total }: { frame: FrameView | undefined; total: number }): ReactNode {
-  const { t, formatNumber } = useContent();
+  const { t, has, formatNumber } = useContent();
   if (!frame) return null;
+  const numbers = frameNumberKeys([frame]);
   const centroid = frame.measurements['centroid'];
   const found = Array.isArray(centroid) && centroid.length === 2;
   return (
@@ -38,13 +51,27 @@ function FrameReadout({ frame, total }: { frame: FrameView | undefined; total: n
             : t('video.noDetection')}
         </p>
       ) : null}
+      {numbers.length > 0 ? (
+        <dl className="kv">
+          {numbers.map((key) => {
+            const value = frame.measurements[key];
+            return (
+              <div key={key} style={{ display: 'contents' }}>
+                <dt>{has(`measure.${key}`) ? t(`measure.${key}`) : key}</dt>
+                <dd className="num">{typeof value === 'number' ? formatNumber(value) : t('timing.notAvailable')}</dd>
+              </div>
+            );
+          })}
+        </dl>
+      ) : null}
     </div>
   );
 }
 
 function FrameTable({ frames }: { frames: FrameView[] }): ReactNode {
-  const { t, formatNumber } = useContent();
+  const { t, has, formatNumber } = useContent();
   const hasMotion = frames.some((f) => 'centroid' in f.measurements);
+  const extra = frameNumberKeys(frames);
   const cell = (value: unknown): string => (typeof value === 'number' ? formatNumber(value) : t('timing.notAvailable'));
   return (
     <details>
@@ -59,6 +86,11 @@ function FrameTable({ frames }: { frames: FrameView[] }): ReactNode {
               <th scope="col">{t('video.col.time')}</th>
               {hasMotion ? <th scope="col">{t('video.col.x')}</th> : null}
               {hasMotion ? <th scope="col">{t('video.col.y')}</th> : null}
+              {extra.map((key) => (
+                <th key={key} scope="col">
+                  {has(`measure.${key}`) ? t(`measure.${key}`) : key}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -72,6 +104,11 @@ function FrameTable({ frames }: { frames: FrameView[] }): ReactNode {
                   <td className="num">{formatNumber(milliseconds(frame.timeSeconds))}</td>
                   {hasMotion ? <td className="num">{cell(point[0])}</td> : null}
                   {hasMotion ? <td className="num">{cell(point[1])}</td> : null}
+                  {extra.map((key) => (
+                    <td key={key} className="num">
+                      {cell(frame.measurements[key])}
+                    </td>
+                  ))}
                 </tr>
               );
             })}

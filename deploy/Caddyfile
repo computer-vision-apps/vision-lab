@@ -1,0 +1,23 @@
+# Caddy in front of the Vision Lab public demo (compose.yaml, profile "demo"). See docs/deploy.md.
+#
+# Caddy gets and renews the HTTPS certificate for VISION_LAB_DOMAIN by itself (ports 80 and 443 must reach this
+# machine, and the domain's DNS record must point at it). It passes the original Host header and adds
+# X-Forwarded-For and X-Forwarded-Proto, which the app believes only because Caddy's network is listed in
+# VISION_LAB_TRUSTED_PROXIES.
+
+{$VISION_LAB_DOMAIN} {
+	encode zstd gzip
+
+	# The app refuses larger uploads itself; stopping them here saves bandwidth first. 26 MB = the 25 MiB video
+	# limit plus multipart overhead.
+	request_body {
+		max_size 26MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	reverse_proxy demo:8000
+}

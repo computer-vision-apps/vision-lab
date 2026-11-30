@@ -7,7 +7,8 @@ test('[RUN-01] open a sample, run an operation, inspect a pixel and export the m
   await page.goto('/');
   await expect(page).toHaveTitle('Vision Lab');
   await expect(page.getByRole('heading', { name: 'Choose something to look at' })).toBeVisible();
-  await expect(page.getByRole('listitem').filter({ has: page.getByRole('heading', { level: 3 }) })).toHaveCount(8);
+  const catalogue = JSON.parse(readFileSync('samples/manifest.json', 'utf8')) as { samples: unknown[] };
+  await expect(page.getByRole('listitem').filter({ has: page.getByRole('heading', { level: 3 }) })).toHaveCount(catalogue.samples.length);
 
   await openSample(page, 'Shapes on a gradient');
   await expect(page.getByRole('button', { name: /^Source\./ })).toBeVisible();

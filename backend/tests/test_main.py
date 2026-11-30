@@ -27,12 +27,12 @@ def started(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     return calls
 
 
-# Scenario [CLI-06] (docs/test-scenarios.md)
+# Scenario [CLI-06] (docs/testing.md)
 def test_the_module_entry_point_is_the_command_line() -> None:
     assert launcher.main is cli.main
 
 
-# Scenario [CLI-05] (docs/test-scenarios.md)
+# Scenario [CLI-05] (docs/testing.md)
 def test_bad_configuration_exits_with_a_message_and_starts_nothing(
     started: dict[str, Any], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -42,7 +42,7 @@ def test_bad_configuration_exits_with_a_message_and_starts_nothing(
     assert started == {}
 
 
-# Scenario [SEC-09] (docs/test-scenarios.md)
+# Scenario [SEC-09] (docs/testing.md)
 @pytest.mark.parametrize("argv", [[], ["serve"]])
 def test_good_configuration_serves_on_loopback(
     argv: list[str], started: dict[str, Any], monkeypatch: pytest.MonkeyPatch
@@ -54,7 +54,7 @@ def test_good_configuration_serves_on_loopback(
     assert started["app"].title == "Vision Lab"
 
 
-# Scenario [CLI-05] (docs/test-scenarios.md)
+# Scenario [CLI-05] (docs/testing.md)
 def test_serve_flags_replace_the_environment_for_one_run(
     started: dict[str, Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -63,7 +63,7 @@ def test_serve_flags_replace_the_environment_for_one_run(
     assert (started["host"], started["port"]) == ("localhost", 8456)
 
 
-# Scenario [CLI-05] (docs/test-scenarios.md)
+# Scenario [CLI-05] (docs/testing.md)
 def test_serve_flags_are_validated_like_the_environment(
     started: dict[str, Any], capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -72,7 +72,7 @@ def test_serve_flags_are_validated_like_the_environment(
     assert started == {}
 
 
-# Scenario [SEC-09] (docs/test-scenarios.md)
+# Scenario [SEC-09] (docs/testing.md)
 def test_container_scope_listens_on_all_interfaces_and_says_what_that_means(
     started: dict[str, Any], monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
@@ -84,7 +84,7 @@ def test_container_scope_listens_on_all_interfaces_and_says_what_that_means(
     assert "published port is now the only network boundary" in caplog.text
 
 
-# Scenario [SEC-09] (docs/test-scenarios.md)
+# Scenario [SEC-09] (docs/testing.md)
 def test_loopback_scope_logs_no_exposure_warning(
     started: dict[str, Any], caplog: pytest.LogCaptureFixture
 ) -> None:
@@ -93,7 +93,7 @@ def test_loopback_scope_logs_no_exposure_warning(
     assert "network boundary" not in caplog.text
 
 
-# Scenario [CLI-06] (docs/test-scenarios.md)
+# Scenario [CLI-06] (docs/testing.md)
 def test_python_dash_m_runs_the_same_command_line() -> None:
     result = subprocess.run(
         [sys.executable, "-m", "vision_lab", "version"], capture_output=True, text=True, check=False, timeout=60

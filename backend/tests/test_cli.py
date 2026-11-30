@@ -48,7 +48,7 @@ def run(capsys: pytest.CaptureFixture[str]) -> Cli:
     return Cli(capsys)
 
 
-# Scenario [CLI-01] (docs/test-scenarios.md)
+# Scenario [CLI-01] (docs/testing.md)
 def test_a_picture_run_writes_the_png_and_the_same_manifest_the_server_produces(
     run: Cli, client: TestClient, tmp_path: Path
 ) -> None:
@@ -77,7 +77,7 @@ def test_a_picture_run_writes_the_png_and_the_same_manifest_the_server_produces(
     assert served["input"]["sha256"] == manifest["input"]["sha256"]
 
 
-# Scenario [CLI-02] (docs/test-scenarios.md)
+# Scenario [CLI-02] (docs/testing.md)
 def test_a_video_run_writes_frames_and_their_table(run: Cli, tmp_path: Path) -> None:
     out = tmp_path / "frames"
     status, result, _ = run("run", "--op", "video_motion", "--in", CLIP, "--out", str(out), "--param", "every_nth=6")
@@ -91,7 +91,7 @@ def test_a_video_run_writes_frames_and_their_table(run: Cli, tmp_path: Path) -> 
     assert not list(out.glob("*.tmp")), "exports are written atomically and leave no partial files"
 
 
-# Scenario [CLI-02] (docs/test-scenarios.md)
+# Scenario [CLI-02] (docs/testing.md)
 def test_overwriting_a_frame_folder_replaces_its_own_frames_and_nothing_else(run: Cli, tmp_path: Path) -> None:
     out = tmp_path / "frames"
     assert run("run", "--op", "video_sample", "--in", CLIP, "--out", str(out), "--param", "every_nth=5")[0] == 0
@@ -108,7 +108,7 @@ def test_overwriting_a_frame_folder_replaces_its_own_frames_and_nothing_else(run
     assert (out / "notes.txt").read_text(encoding="utf-8") == "mine"
 
 
-# Scenario [CLI-03] (docs/test-scenarios.md)
+# Scenario [CLI-03] (docs/testing.md)
 def test_an_existing_picture_is_kept_unless_overwrite_is_given(run: Cli, tmp_path: Path) -> None:
     out = tmp_path / "result.png"
     out.write_bytes(b"precious")
@@ -119,7 +119,7 @@ def test_an_existing_picture_is_kept_unless_overwrite_is_given(run: Cli, tmp_pat
     assert out.read_bytes().startswith(PNG_MAGIC)
 
 
-# Scenario [CLI-03] (docs/test-scenarios.md)
+# Scenario [CLI-03] (docs/testing.md)
 def test_a_folder_is_never_replaced_by_a_file_or_the_reverse(run: Cli, tmp_path: Path) -> None:
     folder, file = tmp_path / "folder", tmp_path / "file.png"
     folder.mkdir()
@@ -129,7 +129,7 @@ def test_a_folder_is_never_replaced_by_a_file_or_the_reverse(run: Cli, tmp_path:
     assert file.read_bytes() == b"x"
 
 
-# Scenario [CLI-04] (docs/test-scenarios.md)
+# Scenario [CLI-04] (docs/testing.md)
 @pytest.mark.parametrize(
     ("argv", "expected"),
     [
@@ -158,7 +158,7 @@ def test_failures_are_the_same_codes_the_api_returns_and_write_nothing(
     assert not out.exists()
 
 
-# Scenario [CLI-01] (docs/test-scenarios.md)
+# Scenario [CLI-01] (docs/testing.md)
 def test_numbers_are_read_as_the_type_the_setting_declares(run: Cli, tmp_path: Path) -> None:
     status, result, _ = run(
         "run", "--op", "resize", "--in", LINES, "--out", str(tmp_path / "small.png"), "--param", "scale=0.25",
@@ -173,7 +173,7 @@ def test_numbers_are_read_as_the_type_the_setting_declares(run: Cli, tmp_path: P
     assert result["manifest"]["operator"]["parameters"]["ksize"] == 5
 
 
-# Scenario [CLI-04] (docs/test-scenarios.md)
+# Scenario [CLI-04] (docs/testing.md)
 def test_limits_from_the_environment_apply_before_the_file_is_read(
     run: Cli, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -186,7 +186,7 @@ def test_limits_from_the_environment_apply_before_the_file_is_read(
     assert read == [], "the size comes from the file system, not from reading the bytes"
 
 
-# Scenario [CLI-04] (docs/test-scenarios.md)
+# Scenario [CLI-04] (docs/testing.md)
 def test_a_file_of_the_wrong_type_is_refused_whatever_it_is_called(run: Cli, tmp_path: Path) -> None:
     disguised = tmp_path / "holiday.png"
     disguised.write_text("just text", encoding="utf-8")
@@ -196,7 +196,7 @@ def test_a_file_of_the_wrong_type_is_refused_whatever_it_is_called(run: Cli, tmp
     )
 
 
-# Scenario [CLI-03] (docs/test-scenarios.md)
+# Scenario [CLI-03] (docs/testing.md)
 def test_an_unwritable_manifest_path_is_reported_as_an_output_problem(run: Cli, tmp_path: Path) -> None:
     blocker = tmp_path / "blocker"
     blocker.write_text("a file where a folder is needed", encoding="utf-8")
@@ -206,7 +206,7 @@ def test_an_unwritable_manifest_path_is_reported_as_an_output_problem(run: Cli, 
     assert (status, error) == (1, {"code": "invalid_request", "params": {"field": "out"}})
 
 
-# Scenario [CLI-06] (docs/test-scenarios.md)
+# Scenario [CLI-06] (docs/testing.md)
 def test_operators_prints_the_catalog_the_web_app_is_tested_against(run: Cli) -> None:
     status, listed, _ = run("operators")
     fixture = json.loads((REPO_ROOT / "tests" / "fixtures" / "catalog.json").read_text(encoding="utf-8"))
@@ -214,11 +214,12 @@ def test_operators_prints_the_catalog_the_web_app_is_tested_against(run: Cli) ->
     assert listed == fixture["operators"]
 
 
-# Scenario [CLI-06] (docs/test-scenarios.md)
+# Scenario [CLI-06] (docs/testing.md)
 def test_check_samples_verifies_checksums_and_fails_closed(run: Cli, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     status, result, _ = run("check-samples")
     assert status == 0
-    assert result["status"] == "ok" and len(result["samples"]) == 8
+    assert result["status"] == "ok"
+    assert result["samples"] == [e["id"] for e in json.loads((SAMPLES_DIR / "manifest.json").read_text(encoding="utf-8"))["samples"]]
     assert Path(result["directory"]) == SAMPLES_DIR
 
     tampered = tmp_path / "samples"
@@ -231,7 +232,7 @@ def test_check_samples_verifies_checksums_and_fails_closed(run: Cli, tmp_path: P
     assert "configuration error: sample shapes does not match its recorded checksum" in captured.err
 
 
-# Scenario [CLI-06] (docs/test-scenarios.md)
+# Scenario [CLI-06] (docs/testing.md)
 def test_check_samples_says_so_when_there_is_nothing_to_check(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -242,7 +243,7 @@ def test_check_samples_says_so_when_there_is_nothing_to_check(
     assert "configuration error: no sample fixtures were found" in capsys.readouterr().err
 
 
-# Scenario [CLI-06] (docs/test-scenarios.md)
+# Scenario [CLI-06] (docs/testing.md)
 def test_version_reports_the_app_and_its_libraries(run: Cli) -> None:
     status, result, _ = run("version")
     assert status == 0
@@ -266,7 +267,7 @@ def messages(language: str) -> dict[str, str]:
     return {key: text for key, text in model["locales"][language]["messages"].items() if key.startswith("cli.")}
 
 
-# Scenario [LANG-07] (docs/test-scenarios.md)
+# Scenario [LANG-07] (docs/testing.md)
 def test_help_is_english_by_default_and_spanish_on_request(
     capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -284,7 +285,7 @@ def test_help_is_english_by_default_and_spanish_on_request(
     assert english["cli.run.repeats"].replace("{default}", "5") in help_text(capsys, "run", "--lang", "en")
 
 
-# Scenario [LANG-07] (docs/test-scenarios.md)
+# Scenario [LANG-07] (docs/testing.md)
 def test_every_help_sentence_is_in_the_content_file_and_none_is_unused() -> None:
     source = (REPO_ROOT / "backend" / "src" / "vision_lab" / "cli.py").read_text(encoding="utf-8")
     asked = set(re.findall(r'\bt\("(cli\.[A-Za-z.]+)"', source))
@@ -292,7 +293,7 @@ def test_every_help_sentence_is_in_the_content_file_and_none_is_unused() -> None
     assert asked == set(messages("en")) == set(messages("es"))
 
 
-# Scenario [CLI-06] (docs/test-scenarios.md)
+# Scenario [CLI-06] (docs/testing.md)
 def test_help_sentences_use_only_plain_placeholders_argparse_can_print() -> None:
     for language in ("en", "es"):
         for key, text in messages(language).items():
@@ -301,7 +302,7 @@ def test_help_sentences_use_only_plain_placeholders_argparse_can_print() -> None
             assert re.sub(r"\{[A-Za-z]+\}", "", text).count("{") == 0, f"{language} {key}: only {{name}} placeholders"
 
 
-# Scenario [CLI-06] (docs/test-scenarios.md)
+# Scenario [CLI-06] (docs/testing.md)
 def test_help_text_can_never_stop_the_command_from_working(tmp_path: Path) -> None:
     assert load_texts(None, "en") is EMPTY
     assert load_texts(tmp_path / "missing.json", "en") is EMPTY
@@ -315,7 +316,7 @@ def test_help_text_can_never_stop_the_command_from_working(tmp_path: Path) -> No
     assert EMPTY("cli.anything") == "", "missing text is empty, never a raw key"
 
 
-# Scenario [LANG-07] (docs/test-scenarios.md)
+# Scenario [LANG-07] (docs/testing.md)
 def test_a_missing_translation_falls_back_to_the_default_language(tmp_path: Path) -> None:
     path = tmp_path / "model.json"
     model = {
@@ -332,3 +333,32 @@ def test_a_missing_translation_falls_back_to_the_default_language(tmp_path: Path
     assert spanish("cli.a") == "Á ", "an unfilled placeholder is dropped, not shown"
     assert load_texts(path, None).language == "en"
     assert load_texts(path, "broken")("cli.b") == "B"
+
+
+# Scenario [LES-02] (docs/testing.md)
+def test_the_new_lessons_run_from_the_command_line(run: Cli, tmp_path: Path) -> None:
+    status, result, _ = run(
+        "run", "--op", "keypoints_homography", "--in", str(SAMPLES_DIR / "chess-boards.jpg"),
+        "--out", str(tmp_path / "pairs.png"), "--param", "outliers=50", "--param", "method=ransac", "--repeats", "1",
+    )  # fmt: skip
+    assert status == 0, result
+    measurements = result["manifest"]["result"]["measurements"]
+    assert measurements["addedOutliers"] == 50 and measurements["dltWithinTolerance"] is True
+    status, result, _ = run(
+        "run", "--op", "hough_circles", "--in", str(SAMPLES_DIR / "coins.jpg"), "--out", str(tmp_path / "c.png"),
+        "--repeats", "1",
+    )  # fmt: skip
+    assert status == 0 and result["manifest"]["result"]["measurements"]["circleCount"] > 0
+
+
+# Scenario [NN-04] (docs/testing.md)
+def test_a_lesson_without_its_model_fails_with_the_model_code(run: Cli, tmp_path: Path) -> None:
+    from vision_lab import models
+
+    models.configure(tmp_path)
+    try:
+        status, error = run.error("run", "--op", "nn_detect", "--in", LINES, "--out", str(tmp_path / "d.png"))
+    finally:
+        models.configure(None)
+    assert status == 1
+    assert error == {"code": "model_missing", "params": {"model": "yolox-nano"}}

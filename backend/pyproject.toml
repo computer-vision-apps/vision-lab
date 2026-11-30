@@ -12,6 +12,7 @@ dependencies = [
   "pyjwt==2.15.1",
   "fastapi==0.162.4",
   "numpy==2.5.4",
+  "onnxruntime==1.32.0",
   "opencv-python-headless==4.14.0.94",
   "pillow==13.0.0",
   "psutil==7.2.2",
@@ -38,7 +39,7 @@ where = ["src"]
 [tool.setuptools.package-data]
 # `_assets/` does not exist in the repository. tools/build_package.py stages the sample fixtures and the built
 # web app there in a temporary copy of the source, so a wheel carries everything it needs to run on its own.
-vision_lab = ["py.typed", "_assets/samples/*", "_assets/web/*", "_assets/web/**/*"]
+vision_lab = ["py.typed", "_assets/samples/*", "_assets/web/*", "_assets/web/**/*", "_assets/models/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -97,5 +98,5 @@ mypy_path = "src"
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
-module = ["cv2.*", "psutil.*"]
+module = ["cv2.*", "psutil.*", "onnxruntime.*"]
 ignore_missing_imports = true

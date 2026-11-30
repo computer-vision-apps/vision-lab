@@ -51,7 +51,7 @@ def planted(tmp_path: Path) -> Path:
     return tmp_path
 
 
-# Scenario [SEC-10] (docs/test-scenarios.md)
+# Scenario [SEC-10] (docs/testing.md)
 def test_every_rule_fires_on_its_positive_control_and_nowhere_else(planted: Path) -> None:
     findings = scan_secrets.scan(planted)
     assert sorted((path, line, rule) for path, line, rule in findings) == sorted(
@@ -59,14 +59,14 @@ def test_every_rule_fires_on_its_positive_control_and_nowhere_else(planted: Path
     )
 
 
-# Scenario [SEC-10] (docs/test-scenarios.md)
+# Scenario [SEC-10] (docs/testing.md)
 def test_negative_controls_and_skipped_locations_stay_quiet(planted: Path) -> None:
     for rule in POSITIVE:
         (planted / f"{rule}.txt").unlink()
     assert scan_secrets.scan(planted) == []
 
 
-# Scenario [SEC-10] (docs/test-scenarios.md)
+# Scenario [SEC-10] (docs/testing.md)
 def test_output_names_the_rule_but_never_the_secret(planted: Path) -> None:
     result = subprocess.run(
         [sys.executable, str(SCANNER), str(planted)], capture_output=True, text=True, check=False, timeout=60
@@ -76,6 +76,6 @@ def test_output_names_the_rule_but_never_the_secret(planted: Path) -> None:
     assert all(secret.split()[-1] not in result.stdout for secret in POSITIVE.values())
 
 
-# Scenario [SEC-10] (docs/test-scenarios.md)
+# Scenario [SEC-10] (docs/testing.md)
 def test_the_repository_itself_is_clean() -> None:
     assert scan_secrets.scan(REPO_ROOT) == []

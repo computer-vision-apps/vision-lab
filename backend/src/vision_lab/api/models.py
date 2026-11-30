@@ -49,6 +49,10 @@ class SampleInfo(ApiModel):
     license: str
     source: str
     suggested: Suggestion
+    origin: str = "synthetic"
+    author: str | None = None
+    attribution: str | None = None
+    license_url: str | None = None
 
 
 class LimitsView(ApiModel):
@@ -62,6 +66,8 @@ class LimitsView(ApiModel):
     stored_frames: int
     timing_repeats: int
     experiments_per_session: int
+    mode: str = "local"  # "demo" shows the public-demo banner and changes the privacy text
+    retention_minutes: int = 30
 
 
 class SuiteInfo(ApiModel):

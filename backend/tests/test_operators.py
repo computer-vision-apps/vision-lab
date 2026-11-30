@@ -1,4 +1,4 @@
-"""M1: the operator catalog is complete, validated, deterministic and bounded."""
+"""The operator catalog is complete, validated, deterministic and bounded."""
 
 from __future__ import annotations
 
@@ -27,13 +27,13 @@ def _sample(name: str, limits) -> Image:
     return decode_image((SAMPLES_DIR / f"{name}.png").read_bytes(), limits)
 
 
-# Scenario [ALG-08] (docs/test-scenarios.md)
+# Scenario [ALG-08] (docs/testing.md)
 def test_registry_contains_every_documented_image_operator() -> None:
     image_ids = {op_id for op_id, spec in registry().items() if spec.kind == "image"}
     assert image_ids >= EXPECTED_IMAGE_OPERATORS
 
 
-# Scenario [SET-05] (docs/test-scenarios.md)
+# Scenario [SET-05] (docs/testing.md)
 @pytest.mark.parametrize("operator_id", sorted(EXPECTED_IMAGE_OPERATORS))
 def test_defaults_are_valid_and_cover_every_declared_parameter(operator_id: str) -> None:
     spec = get_operator(operator_id)
@@ -46,7 +46,7 @@ def test_defaults_are_valid_and_cover_every_declared_parameter(operator_id: str)
             assert param.minimum <= float(param.default) <= param.maximum  # type: ignore[arg-type]
 
 
-# Scenario [ALG-08] (docs/test-scenarios.md)
+# Scenario [ALG-08] (docs/testing.md)
 @pytest.mark.parametrize("sample", IMAGE_SAMPLES)
 @pytest.mark.parametrize("operator_id", sorted(EXPECTED_IMAGE_OPERATORS))
 def test_every_operator_runs_on_every_sample_deterministically(operator_id: str, sample: str, limits) -> None:
@@ -64,7 +64,7 @@ def test_every_operator_runs_on_every_sample_deterministically(operator_id: str,
     json.dumps(first.measurements)  # measurements must be JSON-serialisable
 
 
-# Scenario [ALG-08] (docs/test-scenarios.md)
+# Scenario [ALG-08] (docs/testing.md)
 def test_operators_do_not_modify_their_input(limits) -> None:
     img = _sample("shapes", limits)
     snapshot = img.copy()
@@ -75,7 +75,7 @@ def test_operators_do_not_modify_their_input(limits) -> None:
     assert np.array_equal(img, snapshot)
 
 
-# Scenario [ALG-08] (docs/test-scenarios.md)
+# Scenario [ALG-08] (docs/testing.md)
 def test_unknown_operator_is_a_stable_error() -> None:
     with pytest.raises(LabError) as caught:
         get_operator("x" * 100)
@@ -83,7 +83,7 @@ def test_unknown_operator_is_a_stable_error() -> None:
     assert len(str(caught.value.params["operator"])) == 40
 
 
-# Scenario [ALG-03] (docs/test-scenarios.md)
+# Scenario [ALG-03] (docs/testing.md)
 def test_grayscale_and_resize_report_their_own_comparison(limits) -> None:
     img = _sample("shapes", limits)
     gray = get_operator("grayscale")
@@ -95,7 +95,7 @@ def test_grayscale_and_resize_report_their_own_comparison(limits) -> None:
     assert result.output.shape[:2] == (480, 640) and result.measurements["numpyVsOpenCV"]["maxAbsDiff"] == 0  # type: ignore[index]
 
 
-# Scenario [ALG-08] (docs/test-scenarios.md)
+# Scenario [ALG-08] (docs/testing.md)
 def test_resize_refuses_absurd_output_sizes(limits) -> None:
     img = _sample("card-perspective", limits)
     spec = get_operator("resize")
@@ -105,7 +105,7 @@ def test_resize_refuses_absurd_output_sizes(limits) -> None:
     assert caught.value.code is ErrorCode.DIMENSIONS_TOO_LARGE
 
 
-# Scenario [ALG-08] (docs/test-scenarios.md)
+# Scenario [ALG-08] (docs/testing.md)
 def test_crop_validates_its_box_and_returns_pixels(limits) -> None:
     img = _sample("shapes", limits)
     spec = get_operator("crop")
@@ -121,7 +121,7 @@ def test_crop_validates_its_box_and_returns_pixels(limits) -> None:
     assert tiny.output.shape[1] >= 1
 
 
-# Scenario [ALG-08] (docs/test-scenarios.md)
+# Scenario [ALG-08] (docs/testing.md)
 def test_channel_statistics_and_canny_range_rule(limits) -> None:
     img = _sample("shapes", limits)
     channel = get_operator("channel")
@@ -134,7 +134,7 @@ def test_channel_statistics_and_canny_range_rule(limits) -> None:
         canny.run(img, canny.validate({"low": 200, "high": 100}))
 
 
-# Scenario [ALG-01] (docs/test-scenarios.md)
+# Scenario [ALG-01] (docs/testing.md)
 def test_numpy_convolution_operator_reports_zero_difference_from_opencv(limits) -> None:
     img = _sample("lines-noise", limits)
     spec = get_operator("convolve")
