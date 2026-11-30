@@ -29,14 +29,14 @@ RUN node node_modules/typescript/bin/tsc -p tsconfig.build.json --noEmit && node
 # ---- 2. models ---------------------------------------------------------------------------------------------
 # The neural-network lesson's weights are downloaded at build time and checked against models/register.json
 # (SHA-256 and size); a mismatch stops the build. They are never in the repository.
-FROM python:3.13.15-slim-bookworm@sha256:2325bb286ec344af3e5898cc224b5844e2707ac6e26b1632516fd3edc84a5e26 AS models
+FROM python:3.15.2-slim-bookworm@sha256:498829c717b1e59fc42f0e7865eafe4e04ca0f70a3769d4ae70ba218df54507c AS models
 WORKDIR /src
 COPY models/register.json models/register.json
 COPY tools/download_models.py tools/download_models.py
 RUN python tools/download_models.py --dir /models && chmod -R a+rX /models
 
 # ---- 3. wheel ---------------------------------------------------------------------------------------------
-FROM python:3.13.15-slim-bookworm@sha256:2325bb286ec344af3e5898cc224b5844e2707ac6e26b1632516fd3edc84a5e26 AS wheel
+FROM python:3.15.2-slim-bookworm@sha256:498829c717b1e59fc42f0e7865eafe4e04ca0f70a3769d4ae70ba218df54507c AS wheel
 WORKDIR /src
 COPY backend/requirements-build.lock.txt backend/requirements-build.lock.txt
 RUN pip install --no-cache-dir --require-hashes -r backend/requirements-build.lock.txt
@@ -50,7 +50,7 @@ COPY --from=web /src/dist ./dist
 RUN python tools/build_package.py
 
 # ---- 4. runtime -------------------------------------------------------------------------------------------
-FROM python:3.13.15-slim-bookworm@sha256:2325bb286ec344af3e5898cc224b5844e2707ac6e26b1632516fd3edc84a5e26 AS runtime
+FROM python:3.15.2-slim-bookworm@sha256:498829c717b1e59fc42f0e7865eafe4e04ca0f70a3769d4ae70ba218df54507c AS runtime
 LABEL org.opencontainers.image.title="Vision Lab" \
       org.opencontainers.image.description="Computer-vision fundamentals laboratory: server, web app and samples." \
       org.opencontainers.image.version="0.1.0" \
