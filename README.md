@@ -120,16 +120,17 @@ src/                      React app: api/  lab/  content/  features/  components
 public/                   vision-lab.model.json (every sentence, English and Spanish)
 samples/                  synthetic and real samples, manifest.json
 models/                   register.json (the models are downloaded, never committed)
+exercises/                five algorithms to write yourself and a failure to debug (not run in CI)
 tools/                    sample import, model download, evaluation, checks, packaging, screenshots
 deploy/, compose.yaml     the public demo behind Caddy
-docs/                     user guide, architecture, testing, deploy, runbook, learning notes, evidence
+docs/                     user guide, architecture, testing, deploy, runbook, learning notes, measured results
 ```
 
 ## Documentation
 
 [User guide](docs/user-guide.md) · [Architecture](docs/architecture.md) · [Testing](docs/testing.md) ·
 [Deploying the demo](docs/deploy.md) · [Runbook](docs/runbook.md) · [Learning notes](docs/learning.md) ·
-[Measured results](docs/evidence/lessons.md) · [Contributing](CONTRIBUTING.md) ·
+[Exercises](exercises/README.md) · [Measured results](docs/evidence/lessons.md) · [Contributing](CONTRIBUTING.md) ·
 [Security](SECURITY.md) · [Changelog](CHANGELOG.md)
 
 ## License and credits

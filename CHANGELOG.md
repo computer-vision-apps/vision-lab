@@ -21,6 +21,9 @@ and the version is the single product version in `backend/pyproject.toml`, `pack
 - `tools/evaluate_lessons.py` (measured results on real and synthetic samples) and `tools/capture_docs.mjs` (the
   documentation screenshots and animation, taken from the running app).
 - The MIT license.
+- `exercises/`: five algorithms to write yourself (convolution, IoU, NMS, four-point homography, Otsu) with tests
+  that run only with `pytest exercises -m exercise`, and a real-photo failure to debug. `docs/learning.md` gains a page
+  with worked numbers for each new lesson.
 
 ### Changed
 

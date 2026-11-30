@@ -39,6 +39,9 @@ it by name from `backend/`, for example `..\.venv\Scripts\python -m pytest tests
 To check that the tests survive a busy machine, run the gates with every core loaded:
 `node tools/under-load.mjs --burners=64 -- node tools/check.mjs --e2e`.
 
+The learning exercises in [exercises/](../exercises/README.md) are left out of all of this; they run only with
+`python -m pytest exercises -m exercise`, and fail until someone writes them.
+
 ## How to write a test
 
 - Start from the scenario: add or update its row below first, then write the test with the ID at the start of its title
@@ -150,7 +153,7 @@ journey
 | PIX-04 | Given a pixel cannot be read, when the request fails, then the user is told and the last good values stay | P2 | UI |
 | PIX-05 | Given a position outside the picture, when it is requested from the server, then it is refused | P1 | API, domain |
 | PIX-06 | Given a result, when its histogram is shown or cannot be loaded, then there is a table alternative, or a sentence saying it failed | P2 | UI |
-| PIX-07 | Given the NumPy and OpenCV versions differ by one grey level, when the comparison is shown, then it says so honestly | P2 | UI |
+| PIX-07 | Given the NumPy and OpenCV versions differ by one grey level, when the comparison is shown, then it says so | P2 | UI |
 | PIX-08 | Given the server sends a measurement or item the page does not know, when it is shown, then it appears sensibly by name, never as a raw key | P2 | UI |
 
 ## 6. Video explorer
@@ -245,7 +248,7 @@ journey
 
 | ID | Scenario (given / when / then) | Priority | Tested by |
 |---|---|---|---|
-| SEC-01 | Given a request whose Host is not loopback (DNS rebinding), when it arrives, then it is refused; loopback names are accepted | P1 | API |
+| SEC-01 | Given a request whose Host does not name this computer (DNS rebinding), when it arrives, then it is refused; names for this computer are accepted | P1 | API |
 | SEC-02 | Given a page on another site, when it tries to read or change anything (with or without Fetch Metadata), then it is refused | P1 | API, UI |
 | SEC-03 | Given any response, errors included, when it is sent, then it carries the hardening headers and a well-formed request id | P1 | API |
 | SEC-04 | Given a session cookie, when it is set or sent twice, then it is HttpOnly and SameSite=Strict, and duplicates are refused | P1 | API |
@@ -253,7 +256,7 @@ journey
 | SEC-06 | Given an oversized upload, with or without a declared length, when it streams in, then it is cut off at the limit | P1 | API, domain |
 | SEC-07 | Given a picture whose header declares huge dimensions, when it is uploaded, then it is refused before any decoding | P1 | API, domain |
 | SEC-08 | Given an unexpected server error, when it happens, then the response is a sanitised 500 and logs hold no query, cookie or body | P1 | API |
-| SEC-09 | Given a non-loopback address, when the server starts, then it refuses unless container scope is asked for, and says what that means | P1 | API, domain |
+| SEC-09 | Given an address other than this computer's own, when the server starts, then it refuses unless the container bind scope is asked for, and says what that means | P1 | API, domain |
 | SEC-10 | Given planted secrets, when the scanner runs, then each is found by rule and none is printed | P1 | domain |
 | SEC-11 | Given a response the page cannot parse, when it arrives, then it is treated as a failure, never passed on | P2 | UI |
 | SEC-12 | Given every error code, when it is raised, then it has one HTTP status and every parameter it carries is declared | P2 | API |
@@ -304,7 +307,7 @@ journey
 | PKG-06 | Given .env.example, when it is compared with the code, then it lists exactly the variables read, with their real defaults, and says it is not read | P2 | domain |
 | PKG-07 | Given the catalogue the web tests use, when it is compared with the running backend, then they are identical | P1 | API |
 | PKG-08 | Given the product version, when it is read from the package, the web app, the code and the Dockerfile, then it is the same everywhere | P2 | domain |
-| PKG-09 | Given the container files, when they are checked, then bases are pinned by digest, the user is unprivileged, the port is loopback only and nothing is published | P1 | static |
+| PKG-09 | Given the container files, when they are checked, then bases are pinned by digest, the user is unprivileged, the app's port is published on this computer only (only the demo's proxy faces the network) and nothing is pushed | P1 | static |
 | PKG-10 | Given a free Docker engine, when tools/verify_container.sh builds the image and runs it read-only without capabilities, then it is healthy, passes the HTTP smoke test, runs as an unprivileged user and stops gracefully | P1 | tool, needs Docker |
 | PKG-11 | Given the workflow files, when they are checked, then they are minimal, pinned and least-privilege | P2 | domain |
 | PKG-12 | Given the documentation's diagrams, when they are parsed with Mermaid, then every one is valid | P3 | domain |
@@ -314,15 +317,15 @@ journey
 | ID | Scenario | Priority | Tested by |
 |---|---|---|---|
 | SVC-01 | An authenticated request derives ownership from a signed API token. Anonymous, expired, foreign, wrong-audience and ID tokens receive 401. | P1 | API |
-| SVC-02 | Two verified users get distinct views. The owner reads and deletes their output. The second user gets 404 even when supplying the owner's ID. | P1 | API, HTTP |
+| SVC-02 | Two verified users get distinct views. The first user reads and deletes their output. The second user gets 404 even when supplying the first user's ID. | P1 | API, HTTP |
 | SVC-03 | The server requires the configured Host and origin and rejects forwarded headers and oversized bodies. | P1 | API |
-| SVC-04 | Concurrent same-owner retries share a single job. Changed inputs under the same key get 409 and the other owner can reuse the key. | P1 | API |
-| SVC-05 | An owner at the experiment or byte limit cannot displace another owner's work. | P1 | API |
+| SVC-04 | Concurrent retries by the same user share a single job. Changed inputs under the same key get 409, and another user can reuse the key. | P1 | API |
+| SVC-05 | A user at the experiment or byte limit cannot displace another user's work. | P1 | API |
 | SVC-06 | A disconnected or over-limit multipart stream creates no job and releases admission capacity. | P1 | API |
 | SVC-07 | Completed files survive restart until their fixed expiry. Polling leaves expiry unchanged. | P1 | API |
 | SVC-08 | SQLite upgrades schema v1 to v2 and excludes a second process from the active directory. | P1 | API |
-| SVC-09 | After a forced process stop, a partial result is purged and a completed result remains owner-scoped in an isolated restore. | P1 | HTTP |
-| SVC-10 | Clearing one's experiment history revokes and reclaims only that owner's results. | P1 | API |
+| SVC-09 | After a forced process stop, a partial result is purged and a completed result stays visible only to its user in an isolated restore. | P1 | HTTP |
+| SVC-10 | Clearing one's experiment history revokes and reclaims only that user's results. | P1 | API |
 
 ## 17. Lessons: Hough, keypoints, optical flow, neural networks
 

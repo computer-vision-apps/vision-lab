@@ -329,7 +329,7 @@ Rollback is redeploying the previous image: nothing is stored, so there is no da
 | Frozen service | Tests green, out of the README | `service/durable_store.py` and related | frozen | 32 service tests | the maintainer decides to keep or delete it |
 | Public demo | Admission before decode, TTL of 30 min or less, CPU budget, banner, Compose setup with Caddy | `service/admission.py`, `api/middleware.py`, `compose.yaml` | done locally | `test_demo_mode.py`, `App.demo.test.tsx`; container and Caddy runs | not deployed |
 | Documentation | README, user guide, architecture, testing, deploy | `docs/` | done | link and term checks (appendix B) | |
-| Exercises | Five stubs and a debugging exercise, excluded from CI | `exercises/` | not started | | |
+| Exercises | Five stubs and a debugging exercise, excluded from CI | `exercises/` | done | the tests pass against reference solutions kept outside the repository, fail against the stubs, and are skipped without `-m exercise` | |
 
 ## Appendix B. Checks
 
@@ -339,7 +339,8 @@ Measured results: [evidence/lessons.md](evidence/lessons.md) (lessons on real an
 
 | Date | Command | Environment | Result |
 |---|---|---|---|
-| 2026-11-29 | `node tools/check.mjs --e2e` | Windows 11, Python 3.13.15, Node 22.13.1, Edge | all gates passed: 197 web tests, 621 backend tests (1 skipped), 17 browser tests |
+| 2026-11-29 | `node tools/check.mjs --e2e --audit --package` | Windows 11, Python 3.13.15, Node 22.13.1, Edge | all gates passed: 197 web tests, 621 backend tests (1 skipped), wheel clean install and HTTP smoke test, OSV audit 0 findings in 44 PyPI and 511 npm packages, 17 browser tests; see [evidence/checks.md](evidence/checks.md) |
+| 2026-11-29 | README quick start from a fresh clone | Windows 11, PowerShell | passed: server ready, 20 samples, CLI run |
 | 2026-11-29 | `bash tools/verify_container.sh` | WSL2, Docker 29.1.3 | passed; image 202 MiB |
 | 2026-11-29 | `python3 tools/smoke_demo.py` | demo container, with and without Caddy | passed |
 | 2026-11-30 (UTC) | `python tools/evaluate_lessons.py 5` | AMD Ryzen 7 7840HS, Windows 11 | see evidence/lessons.md |
