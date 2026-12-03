@@ -19,7 +19,7 @@ for (const width of [320, 1280]) {
       await page.keyboard.press('Enter');
       const picker = page.getByLabel(text['operatorPanel.operator']);
       const x = page.getByLabel(text['pixel.x']);
-      await expect(x).toBeVisible();
+      await expect(x).toHaveAttribute('max', '1279'); // wait for the full-width output to load before entering a pixel
       await x.fill('29');
       await x.press('Tab');
       await expect(page.getByLabel(text['pixel.y'])).toBeFocused();
