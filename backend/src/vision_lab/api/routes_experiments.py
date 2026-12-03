@@ -11,7 +11,7 @@ import numpy as np
 from fastapi import APIRouter, Query, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import ValidationError
-from starlette.datastructures import UploadFile
+from starlette.datastructures import FormData, UploadFile
 from starlette.exceptions import HTTPException
 
 from vision_lab.api.deps import SessionDep, StateDep
@@ -80,6 +80,15 @@ def _parse_request_field(raw: object) -> ExperimentRequest:
         raise LabError(ErrorCode.INVALID_REQUEST, field=".".join(str(p) for p in errors[0]["loc"])[:60]) from exc
 
 
+def _form_file(form: FormData, name: str) -> UploadFile | None:
+    upload = form.get(name)
+    if upload is None:
+        return None
+    if not isinstance(upload, UploadFile) or len(form.getlist(name)) != 1:
+        raise LabError(ErrorCode.INVALID_REQUEST, field=name)
+    return upload
+
+
 async def _read_form(
     request: Request, limits: Limits, *, allow_reference: bool,
 ) -> tuple[ExperimentRequest, bytes | None, bytes | None]:
@@ -87,19 +96,15 @@ async def _read_form(
     try:
         max_files = 2 if allow_reference else 1
         async with request.form(max_files=max_files, max_fields=1, max_part_size=MAX_FIELD_BYTES) as form:
+            if form.keys() - {"request", "file", "reference"}:
+                raise LabError(ErrorCode.INVALID_REQUEST, field="body")
             dto = _parse_request_field(form.get("request"))
-            upload = form.get("file")
-            reference = form.get("reference")
-            if upload is not None and not isinstance(upload, UploadFile):
-                raise LabError(ErrorCode.INVALID_REQUEST, field="file")
+            upload, reference = _form_file(form, "file"), _form_file(form, "reference")
             if (upload is None) == (dto.sample_id is None):  # exactly one input source
                 raise LabError(ErrorCode.INVALID_REQUEST, field="file")
             if reference is None:
                 return dto, await upload.read() if upload is not None else None, None
-            if (
-                not allow_reference or dto.operator != MATCH_OPERATOR or not isinstance(reference, UploadFile)
-                or len(form.getlist("reference")) != 1
-            ):
+            if not allow_reference or dto.operator != MATCH_OPERATOR:
                 raise LabError(ErrorCode.INVALID_REQUEST, field="reference")
             primary_size = upload.size if upload is not None else 0
             if primary_size is None or reference.size is None or primary_size + reference.size > limits.max_image_bytes:

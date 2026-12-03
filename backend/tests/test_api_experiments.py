@@ -68,6 +68,14 @@ def test_pair_uploads_share_the_image_byte_limit(make_client) -> None:
     assert client.get("/api/v1/experiments").json() == []
 
 
+def test_duplicate_primary_upload_is_rejected(client: TestClient) -> None:
+    picture = ("cat.jpg", (SAMPLES_DIR / "cat.jpg").read_bytes(), "image/jpeg")
+    request = (None, json.dumps({"operator": "keypoints_homography", "repeats": 1}))
+    refused = client.post("/api/v1/experiments", files=[("request", request), ("file", picture), ("file", picture)])
+    assert refused.status_code == 400
+    assert client.get("/api/v1/experiments").json() == []
+
+
 def test_health_catalog_and_samples(client: TestClient) -> None:
     assert client.get("/health/live").json() == {"status": "ok"}
     ready = client.get("/health/ready").json()
