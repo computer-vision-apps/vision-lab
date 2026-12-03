@@ -222,31 +222,42 @@ angle are ellipses, so circles land on parts of them.
 
 ## 9. Keypoints and homography
 
-**What it does.** Finds corner-like keypoints in a picture and in a second view of it, pairs them up, and recovers the
-transform between the views, with or without RANSAC.
+**What it does.** Matches details across two views and estimates the transformation that aligns them. You can use a
+generated view with a known answer or supply a second photograph when you run the lab on your computer.
 
 **When to use it.** To learn how panoramas, document scanners and shelf or parking-lot overlays align pictures, and
 why they need robust fitting.
 
-**How to use it.** Under **Keypoints and matching**, choose **Keypoints and homography**. Set how the second view
-differs (**Rotate B**, **Scale B**, **Tilt B**, brightness, noise), how strict the **Ratio test threshold** is, how many
-**Wrong pairs to add**, and the **Fitting method**. Press **Run**. On the brick wall, **Match keypoints, with wrong pairs
-added** shows a repeating pattern with 100 wrong pairs.
+**How to use it.**
 
-**What you see.** Top: A and B with the pairs, green when they fit the estimate and red when they don't, the true
-outline in blue and the estimated one in yellow. Bottom: A warped onto B and blended, and their difference (black
-where they agree). The numbers include keypoints, pairs before and after the ratio test, inliers, the **Corner error
-against the true answer (px)**, both matrices and the hand-written DLT compared with OpenCV.
+1. Open a photo and select **Keypoints and homography** in **Choose an operation**.
+2. For a generated view, leave **Choose a second photo (optional)** empty. Set **Rotate B**, **Scale B**, **Tilt B**,
+   or **Wrong pairs to add**, then compare the two options under **Fitting method**.
+3. To match separate photos, click **Choose a second photo (optional)** and select a JPEG or PNG of the same scene.
+   Try **Strawberries at ISO 12800** with [the ISO 125 photograph](../samples/strawberries-iso125.jpg).
+4. Press **Run**. If the lab reports too few reliable matches, try a clearer, more overlapping photo or click
+   **Remove second photo** and run the generated example.
+
+**What you see.** Across the top, green lines link points that fit the estimate, red lines link the rest, and yellow
+traces the estimated outline. The bottom shows a blend and a difference image, with black where pixels agree. The
+generated view adds the true outline in blue, **Corner error against the true answer (px)**, and a NumPy comparison.
+With two photos, **Alignment found** reports whether the fit passed the checks. A refusal leaves the matches visible
+and omits the warp. The manifest includes the second file's hash and size.
 
 ![Keypoints on the brick wall with 100 wrong pairs](screenshots/keypoints-brick.png)
 
-**How it works.** B is made from A with a known homography, so the error can be measured. ORB finds and describes
-keypoints, brute-force Hamming matching with Lowe's ratio test pairs them, and `cv2.findHomography` fits the matrix.
-The four-point direct linear transform is written by hand in NumPy
+![Alignment of the two strawberry photographs, with inliers in green](screenshots/keypoints-photo-pair.png)
+
+The strawberry photographs are by Alexis Jazz (CC0). [Sources and checksums](../samples/manifest.json).
+
+**How it works.** ORB finds points with distinctive surroundings. Hamming distance and Lowe's ratio test pair them,
+then RANSAC estimates the matrix. The uploaded pair needs at least 12 agreeing pairs and 35% agreement, with a
+finite, convex projected outline. The generated view supplies exact corner positions for the additional comparison
 ([core/homography.py](../backend/src/vision_lab/core/homography.py)).
 
-**Limits.** The second view is generated, so there is no parallax or real lighting change. Pictures with few
-keypoints (flat synthetic shapes) give few pairs, and when wrong pairs outnumber right ones RANSAC fails too.
+**Limits.** A single transform works best on a flat scene. Repeating patterns can produce the wrong fit, and
+parallax, blur, low overlap or large lighting changes can leave too few matches. The public demo and command line
+offer the generated view. Separate photo uploads are available in the local browser workbench.
 
 ## 10. Neural networks: classification and detection
 
@@ -260,7 +271,9 @@ confidence and non-maximum suppression.
 
 1. Download the models once: `python tools/download_models.py` (the container already has them).
 2. Open the cat and press **Classify the picture**, or open **Motorway by day** and press **Detect objects**.
-3. For detection, move the **Confidence threshold** and **IoU threshold for NMS** sliders and **Run** again. Set **Show**
+3. Open **Gravel**, choose **Image classification (MobileNetV2)**, and press **Run**. Look for the wrong top class and
+   compare it with the four alternatives. Run **Strawberries at ISO 125** or **Tabby cat** to see a recognizable result.
+4. For detection, move the **Confidence threshold** and **IoU threshold for NMS** sliders and **Run** again. Set **Show**
    to **the letterboxed picture the network sees** to see the network's input.
 
 **What you see.** For classification: the picture the network sees (the centre crop), a table of each preprocessing
@@ -269,6 +282,8 @@ stage. For detection: every box above the confidence threshold on the left and t
 table of detections, and whether the hand-written NMS keeps the same boxes as OpenCV's.
 
 ![Classification of the cat](screenshots/classify-cat.png)
+
+![MobileNetV2's five classes for the gravel photo, with dung beetle ranked first](screenshots/classify-gravel.png)
 
 ![Object detection on the motorway](screenshots/detect-motorway.png)
 
@@ -394,6 +409,10 @@ vision-lab --lang es --help     # help in Spanish
 **What you see.** A PNG (or, for a video, a folder of PNG frames and `frames.json`), and JSON on standard output.
 Errors are `{"error": {"code", "params"}}` on standard error with exit status 1, or 2 for bad usage.
 
+![The command-line Hough transform draws red lines over the arcade photo](screenshots/cli-hough-lines.png)
+
+Arcade photo by Laitche, public domain, re-encoded for the gallery. [Sample register](../samples/manifest.json).
+
 **How it works.** [cli.py](../backend/src/vision_lab/cli.py) builds a throwaway store and calls the same pipeline the
 server uses ([service/local.py](../backend/src/vision_lab/service/local.py)).
 
@@ -403,7 +422,14 @@ server uses ([service/local.py](../backend/src/vision_lab/service/local.py)).
 
 **What it does.** Switches every label, explanation and message between English and Spanish.
 
-**How to use it.** Choose **Language** at the top right. The choice is remembered in this browser.
+**When to use it.** Read the lessons or share the workbench with someone who prefers Spanish.
+
+**How to use it.**
+
+1. Open **Language** at the top of the page and select **Español**.
+2. To switch back, open **Idioma** and select **English**.
+
+**What you see.** The page and number formats switch together, and the browser remembers your choice on reload.
 
 ![The gallery in Spanish](screenshots/gallery-es.png)
 
@@ -421,9 +447,21 @@ Files are deleted after processing."
 **When to use it.** To try the lab without installing anything, with the bundled samples or with files that are not
 private.
 
+**How to use it.**
+
+1. On a public demo, open a photo from **Gallery**.
+2. In **Inspector**, select a lesson under **Choose an operation** and press **Run**.
+3. If the server reports that it is busy or you have reached the rate limit, wait for the time shown and retry.
+
 **What you see.** The banner, and messages when you start runs too quickly ("too many runs from your address") or the
 server is busy.
 
-**How it works.** See [deploy.md](deploy.md#what-demo-mode-does).
+![Public demo banner above the gallery](screenshots/gallery-demo.png)
+
+The preview includes Pink Sherbet Photography's handwritten letter (CC BY 2.0, cropped and resized), Titus
+Tscharntke's gravel (public domain), and Alexis Jazz's strawberries (CC0). [Sources](../samples/manifest.json).
+
+**How it works.** The server assigns your browser a temporary session and checks its work queue and your address's
+rate before decoding an upload. [Demo controls](../backend/src/vision_lab/api/deps.py).
 
 **Limits.** Files are deleted within 30 minutes; nothing you do is kept.

@@ -1,10 +1,7 @@
 # syntax=docker/dockerfile:1
 #
-# Vision Lab container image.   STATUS: built and run on 2026-11-23 with tools/verify_container.sh (Docker Engine
-# 29.1.3 and BuildKit inside WSL2): healthy, HTTP smoke test, unprivileged read-only run, clean stop. Hosted CI has
-# never run it. The base-image digests below were resolved from Docker Hub's registry API on 2026-11-17 and pulled
-# by digest on 2026-11-23.
-# See docs/architecture.md section 13 and ADR-11.
+# Vision Lab container image. Run tools/verify_container.sh to check health, HTTP behavior, the read-only
+# filesystem, the unprivileged user and clean shutdown. See docs/deploy.md for the workbench and demo commands.
 #
 #   docker build -t vision-lab:0.1.0 .
 #   docker compose up            (publishes 127.0.0.1:8000 only; see compose.yaml)

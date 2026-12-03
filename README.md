@@ -10,11 +10,14 @@ pixel, and compare hand-written NumPy code with OpenCV, from classic filters to 
 
 *The running app on two real photos: a chessboard straightened with a homography, then a cat named by MobileNetV2.*
 
+[Quick start](#quick-start) · [Measured results](#results) · [Limitations](#limitations)
+
 ## What you can do
 
 - **Open** 11 real photos and a traffic clip, synthetic pictures whose right answer is known, or your own files.
 - **Run** 25 operations: blurs, edges, thresholds, morphology, contours, perspective, Hough lines and circles, keypoint
   matching with RANSAC, optical flow, background subtraction, image classification and object detection.
+- **Align** two photos of the same flat scene, or compare a generated view with its known answer.
 - **Read** any pixel's values and its neighbourhood, in the source and the result.
 - **Compare** hand-written NumPy (grayscale, resize, 3 × 3 convolution, four-point homography, IoU and NMS) with
   OpenCV, with the difference measured on every run.
@@ -30,7 +33,7 @@ or build the container.
 
 ## Quick start
 
-From a fresh clone, in PowerShell (tested on 2026-11-29 on Windows 11):
+From a fresh clone in PowerShell on Windows 11:
 
 ```powershell
 git clone https://github.com/computer-vision-apps/vision-lab.git
@@ -67,27 +70,24 @@ are temporary files; nothing is kept after 30 minutes without use or after a res
 
 ## Results
 
-Measured on the 11 real photos and the real clip on 2026-11-30 (UTC) with `python tools/evaluate_lessons.py 5`: AMD
-Ryzen 7 7840HS laptop, Windows 11, Python 3.13, OpenCV 4.14, onnxruntime 1.32, one run at a time, median of 5.
+Measured on 2026-12-02 with `node tools/run-python.mjs tools/evaluate_lessons.py 5` on Windows 11, AMD Ryzen 7 7840HS.
+The input set is 11 gallery photos and a 200-frame, 480 × 270 traffic clip at 25 source fps. Video medians use five
+sequential passes of 67 kept frames per operation. [Full measurements and timing definitions](docs/evidence/lessons.md).
 
 | What | Result |
 |---|---|
-| NumPy against OpenCV: grayscale and 3 × 3 kernel | identical on all 11 photos |
-| NumPy against OpenCV: bilinear resize | at most 1 gray level apart |
-| Hand-written four-point DLT against OpenCV | within 0.00001 px on all 11 photos |
-| Homography with 200 wrong pairs added: RANSAC / least squares | corner error at most 3.3 px / 306 to 671 px |
-| MobileNetV2: cat; strawberries at ISO 12800 and ISO 125 | "tiger cat" 64%; "strawberry" 90% and 99.6% |
-| YOLOX-Nano: motorway photo | 7 objects after NMS; hand-written NMS kept the same boxes as OpenCV on every photo |
-| Optical flow on the 25 fps clip (480 × 270): Lucas–Kanade / Farnebäck | 641 / 46 frames per second |
-| Lucas–Kanade when the exposure drops 40% | matching error 2.4 → 26; 91 of 137 points lost |
-
-Full tables, including the synthetic samples: [docs/evidence/lessons.md](docs/evidence/lessons.md).
+| NumPy vs. OpenCV, 11 photos | Grayscale and 3 × 3 kernel identical on 11/11. Resize differed by at most 1 gray level. |
+| Homography on 11 generated views | Four-point DLT within 0.00001 px of OpenCV. With 200 added wrong pairs per view, corner error was at most 3.3 px for RANSAC and 306–671 px for least squares. |
+| Matching separate photos, two example pairs | 281/295 matches supported the strawberry pair. The strawberry-and-cat pair had four matches and was refused. |
+| MobileNetV2, selected results from 11 photos | Gravel → “dung beetle” 55.0%. Cat → “tiger cat” 63.9%. Strawberry exposures → “strawberry” 90.4% and 99.6%. |
+| YOLOX-Nano, 11 photos | Motorway by day produced 7 boxes after NMS. NumPy and OpenCV kept the same boxes on 11/11 photos. |
+| Optical flow, Lucas–Kanade / Farnebäck | Operator medians 417 / 35.8 kept fps. Full offline pass medians 322 / 34.9 kept fps including decode. Median process CPU time 1.00 / 2.45 s per pass. |
+| Lucas–Kanade, 40% darker from frame 60 | Median matching error 2.45 → 26.15. At the change, 91 of 137 previously tracked points were lost. |
 
 ## Limitations
 
-- Real photos have no single right answer, so their numbers show behaviour, not accuracy.
-- The keypoint lesson builds its second view from the first with a known homography: no parallax or real lighting
-  change between two photos.
+- The photos lack independent reference labels for classification, detection and alignment accuracy.
+- Separate-photo alignment works best with overlap and a flat scene. Repeating patterns can mislead the match.
 - The neural-network lesson needs its models downloaded first (the container includes them).
 - Timings come from one laptop. Screen readers, phones, Firefox and Safari have not been tested.
 - The public demo's limits are per server process.
@@ -109,7 +109,7 @@ node tools/check.mjs --e2e --audit --package    # plus browser tests in Edge, de
 npm run dev                                     # with `npm run api` in another terminal: hot reload on port 5173
 ```
 
-How the tests are organised, and every behaviour they promise: [docs/testing.md](docs/testing.md).
+[Test commands, coverage and manual checks](docs/testing.md).
 
 ## Project layout
 
