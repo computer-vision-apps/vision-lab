@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+from dataclasses import replace
 from typing import Annotated, Any
 
 import numpy as np
@@ -25,9 +27,10 @@ from vision_lab.api.models import (
     ResultInfo,
 )
 from vision_lab.config import Limits
+from vision_lab.core.catalog_features import MATCH_OPERATOR
 from vision_lab.core.pixels import histogram_counts, pixel_info
 from vision_lab.errors import ErrorCode, LabError
-from vision_lab.service.experiment import Experiment, NewExperiment
+from vision_lab.service.experiment import Experiment, NewExperiment, ReferenceInput
 from vision_lab.service.intake import checked_media, new_experiment, validated_request
 from vision_lab.service.manifest import build_manifest
 from vision_lab.service.samples import SampleCatalog
@@ -77,25 +80,40 @@ def _parse_request_field(raw: object) -> ExperimentRequest:
         raise LabError(ErrorCode.INVALID_REQUEST, field=".".join(str(p) for p in errors[0]["loc"])[:60]) from exc
 
 
-async def _read_form(request: Request) -> tuple[ExperimentRequest, bytes | None]:
-    """Parse the multipart body: a JSON `request` part and, unless a sampleId is given, a `file` part."""
+async def _read_form(
+    request: Request, limits: Limits, *, allow_reference: bool,
+) -> tuple[ExperimentRequest, bytes | None, bytes | None]:
+    """Read the primary input and the optional local matching photograph under the existing upload cap."""
     try:
-        async with request.form(max_files=1, max_fields=1, max_part_size=MAX_FIELD_BYTES) as form:
+        max_files = 2 if allow_reference else 1
+        async with request.form(max_files=max_files, max_fields=1, max_part_size=MAX_FIELD_BYTES) as form:
             dto = _parse_request_field(form.get("request"))
             upload = form.get("file")
+            reference = form.get("reference")
             if upload is not None and not isinstance(upload, UploadFile):
                 raise LabError(ErrorCode.INVALID_REQUEST, field="file")
             if (upload is None) == (dto.sample_id is None):  # exactly one input source
                 raise LabError(ErrorCode.INVALID_REQUEST, field="file")
-            return dto, await upload.read() if upload is not None else None
+            if reference is None:
+                return dto, await upload.read() if upload is not None else None, None
+            if (
+                not allow_reference or dto.operator != MATCH_OPERATOR or not isinstance(reference, UploadFile)
+                or len(form.getlist("reference")) != 1
+            ):
+                raise LabError(ErrorCode.INVALID_REQUEST, field="reference")
+            primary_size = upload.size if upload is not None else 0
+            if primary_size is None or reference.size is None or primary_size + reference.size > limits.max_image_bytes:
+                raise LabError(ErrorCode.PAYLOAD_TOO_LARGE, limit=limits.max_image_bytes)
+            data = await upload.read() if upload is not None else None
+            return dto, data, await reference.read()
     except HTTPException as exc:  # Starlette turns malformed multipart into HTTP 400
         raise LabError(ErrorCode.INVALID_REQUEST, field="body") from exc
 
 
 async def prepare_experiment(
-    request: Request, samples: SampleCatalog, limits: Limits
-) -> tuple[NewExperiment, bytes, str]:
-    dto, uploaded = await _read_form(request)
+    request: Request, samples: SampleCatalog, limits: Limits, *, allow_reference: bool = False,
+) -> tuple[NewExperiment, bytes, str, bytes | None]:
+    dto, uploaded, reference = await _read_form(request, limits, allow_reference=allow_reference)
     spec, parameters = validated_request(dto.operator, dto.parameters, dto.repeats, limits)
     data = uploaded if uploaded is not None else samples.read(str(dto.sample_id))
     fmt = checked_media(data, spec, limits)  # header-only: oversize inputs are refused without a pixel decode
@@ -103,7 +121,10 @@ async def prepare_experiment(
         new = new_experiment(data, spec, parameters, repeats=dto.repeats, source="upload", name="upload")
     else:
         new = new_experiment(data, spec, parameters, repeats=dto.repeats, source="sample", name=str(dto.sample_id))
-    return new, data, fmt
+    if reference is not None:
+        checked_media(reference, spec, limits)
+        new = replace(new, reference=ReferenceInput(hashlib.sha256(reference).hexdigest(), len(reference)))
+    return new, data, fmt, reference
 
 
 @router.post("", status_code=202, response_model=CreatedExperiment)
@@ -111,13 +132,16 @@ async def create_experiment(
     request: Request, response: Response, session: SessionDep, state: StateDep
 ) -> CreatedExperiment:
     state.admit(request)  # demo mode: rate and capacity are checked before the body is read
-    new, data, fmt = await prepare_experiment(request, state.samples, state.settings.limits)
-    state.store.reserve_payload(len(data))
+    new, data, fmt, reference = await prepare_experiment(
+        request, state.samples, state.settings.limits, allow_reference=state.settings.demo is None,
+    )
+    size = len(data) + len(reference or b"")
+    state.store.reserve_payload(size)
     try:
         experiment = state.store.create(session, new)
-        state.runner.submit(experiment, data, fmt)
+        state.runner.submit(experiment, data, fmt, reference=reference)
     except BaseException:
-        state.store.release_payload(len(data))
+        state.store.release_payload(size)
         raise
     response.headers["Location"] = f"/api/v1/experiments/{experiment.id}"
     return CreatedExperiment(experiment_id=experiment.id, status="queued")

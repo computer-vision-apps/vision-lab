@@ -10,11 +10,12 @@ from contextlib import closing
 import numpy as np
 
 from vision_lab.config import Limits
+from vision_lab.core.catalog_features import match_photographs
 from vision_lab.core.operators import OperatorSpec, get_operator
 from vision_lab.core.params import p_int
 from vision_lab.core.pixels import image_info
-from vision_lab.core.types import Image, JsonValue
-from vision_lab.errors import ErrorCode, LabError
+from vision_lab.core.types import Image, JsonValue, OperatorResult
+from vision_lab.errors import ErrorCode, LabError, OperationCancelled
 from vision_lab.io.encode import encode_png
 from vision_lab.io.images import decode_image
 from vision_lab.io.video_source import probe_video, read_sampled_frames, scratch_media
@@ -31,16 +32,26 @@ def array_digest(array: Image) -> str:
 
 
 def run_image(
-    experiment: Experiment, spec: OperatorSpec, payload: bytes, *, store: ExperimentStore, limits: Limits
+    experiment: Experiment, spec: OperatorSpec, payload: bytes, *, store: ExperimentStore, limits: Limits,
+    reference: bytes | None = None,
 ) -> None:
     if spec.run is None:
         raise LabError(ErrorCode.UNKNOWN_OPERATOR, operator=spec.id)
     image = decode_image(payload, limits)
+    second = decode_image(reference, limits) if reference is not None else None
     experiment.input_info = image_info(image)
     run = spec.run
     parameters = experiment.spec.parameters
     budget = CpuBudget(limits.max_job_cpu_seconds)
-    result, timing = measure(lambda: run(image, parameters), experiment.spec.repeats, budget)
+
+    def process() -> OperatorResult:
+        if experiment.cancel_event.is_set():
+            raise OperationCancelled
+        return run(image, parameters) if second is None else match_photographs(image, second, parameters)
+
+    result, timing = measure(process, experiment.spec.repeats, budget)
+    if experiment.cancel_event.is_set():
+        raise OperationCancelled
     store.write_array(experiment, "source.npy", image)
     store.write_bytes(experiment, "source.png", encode_png(image))
     store.write_array(experiment, "output.npy", result.output)
@@ -122,10 +133,13 @@ def run_video(
     experiment.output_digest = digest.hexdigest()
 
 
-def run_experiment(experiment: Experiment, payload: bytes, fmt: str, *, store: ExperimentStore, limits: Limits) -> None:
+def run_experiment(
+    experiment: Experiment, payload: bytes, fmt: str, *, store: ExperimentStore, limits: Limits,
+    reference: bytes | None = None,
+) -> None:
     """Do the work of one experiment. The server's worker pool and the command line both call this."""
     spec = get_operator(experiment.spec.operator)
     if experiment.spec.kind == "image":
-        run_image(experiment, spec, payload, store=store, limits=limits)
+        run_image(experiment, spec, payload, store=store, limits=limits, reference=reference)
     else:
         run_video(experiment, spec, payload, fmt, store=store, limits=limits)

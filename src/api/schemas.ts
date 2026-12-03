@@ -159,4 +159,5 @@ export interface RunRequest {
   readonly parameters: ParamValues;
   readonly repeats: number;
   readonly source: { kind: 'sample'; id: string } | { kind: 'file'; file: File };
+  readonly reference?: File;
 }

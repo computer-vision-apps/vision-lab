@@ -40,12 +40,15 @@ interface Polling {
   readonly id: string;
   readonly signal: AbortSignal;
   readonly pollMs: number;
+  readonly operator: string;
   readonly isCurrent: () => boolean;
   readonly onProgress: (view: ExperimentView) => void;
 }
 
 /** Poll until the experiment settles. Returns null if this run was abandoned in the meantime. */
-async function pollToEnd({ api, id, signal, pollMs, isCurrent, onProgress }: Polling): Promise<RunState | null> {
+async function pollToEnd({
+  api, id, signal, pollMs, operator, isCurrent, onProgress,
+}: Polling): Promise<RunState | null> {
   const deadline = Date.now() + MAX_WAIT_MS;
   while (Date.now() <= deadline) {
     const view = await api.experiment(id, signal);
@@ -55,7 +58,7 @@ async function pollToEnd({ api, id, signal, pollMs, isCurrent, onProgress }: Pol
     onProgress(view);
     await sleep(pollMs, signal);
   }
-  return { phase: 'error', error: new ApiError('processing_failed'), view: null, operator: '' };
+  return { phase: 'error', error: new ApiError('processing_failed'), view: null, operator };
 }
 
 interface Options {
@@ -68,58 +71,77 @@ function viewOf(state: RunState): ExperimentView | null {
   return state.phase === 'idle' || state.phase === 'running' ? null : state.view;
 }
 
+interface ActiveRun {
+  readonly controller: AbortController;
+  id: string | null;
+  cancelRequested: boolean;
+}
+
 /**
  * Starts an experiment and polls it to a terminal state. Starting another run (or unmounting) abandons
  * the previous one: its late responses are ignored, so a slow old request can never overwrite a newer result.
  */
 export function useExperimentRun(api: ApiClient, { pollMs = 150, onFinished }: Options = {}) {
   const [state, setState] = useState<RunState>({ phase: 'idle' });
-  const generation = useRef(0);
-  const controller = useRef<AbortController | null>(null);
-  const activeId = useRef<string | null>(null);
+  const active = useRef<ActiveRun | null>(null);
   const finished = useRef(onFinished);
 
   useEffect(() => {
     finished.current = onFinished; // refs are updated in effects, never during render
   }, [onFinished]);
-  useEffect(() => () => controller.current?.abort(), []);
+  useEffect(() => () => active.current?.controller.abort(), []);
+
+  const sendCancel = useCallback((pending: ActiveRun): void => {
+    if (!pending.id) return;
+    api.cancel(pending.id).catch(() => {
+      if (active.current !== pending) return;
+      pending.cancelRequested = false;
+      setState((previous) => (previous.phase === 'running' ? { ...previous, cancelling: false } : previous));
+    });
+  }, [api]);
 
   const run = useCallback(
     async (request: RunRequest): Promise<void> => {
-      controller.current?.abort();
-      const mine = ++generation.current;
-      const abort = (controller.current = new AbortController());
-      const isCurrent = (): boolean => generation.current === mine && !abort.signal.aborted;
+      active.current?.controller.abort();
+      const controller = new AbortController();
+      const pending: ActiveRun = { controller, id: null, cancelRequested: false };
+      active.current = pending;
+      const isCurrent = (): boolean => active.current === pending && !controller.signal.aborted;
       setState({ phase: 'running', view: null, cancelling: false });
       let outcome: RunState | null = null;
       try {
-        const { experimentId } = await api.createExperiment(request, abort.signal);
-        activeId.current = experimentId;
+        const { experimentId } = await api.createExperiment(request, controller.signal);
+        if (!isCurrent()) return;
+        pending.id = experimentId;
+        if (pending.cancelRequested) sendCancel(pending);
         const onProgress = (view: ExperimentView): void =>
-          setState((previous) => ({ phase: 'running', view, cancelling: previous.phase === 'running' && previous.cancelling }));
-        outcome = await pollToEnd({ api, id: experimentId, signal: abort.signal, pollMs, isCurrent, onProgress });
+          setState({ phase: 'running', view, cancelling: pending.cancelRequested });
+        outcome = await pollToEnd({
+          api, id: experimentId, signal: controller.signal, pollMs, operator: request.operator, isCurrent, onProgress,
+        });
       } catch (error) {
         const failure = error instanceof ApiError ? error : new ApiError('network');
         outcome = { phase: 'error', error: failure, view: null, operator: request.operator };
       }
       if (!isCurrent() || outcome === null) return;
-      if (outcome.phase === 'error' && !outcome.operator) outcome = { ...outcome, operator: request.operator };
+      active.current = null;
       setState(outcome);
       finished.current?.(viewOf(outcome), request);
     },
-    [api, pollMs],
+    [api, pollMs, sendCancel],
   );
 
   const cancel = useCallback((): void => {
-    const id = activeId.current;
-    if (!id) return;
+    const pending = active.current;
+    if (!pending || pending.cancelRequested) return;
+    pending.cancelRequested = true;
     setState((previous) => (previous.phase === 'running' ? { ...previous, cancelling: true } : previous));
-    api.cancel(id).catch(() => undefined); // the polling loop reports the outcome either way
-  }, [api]);
+    sendCancel(pending);
+  }, [sendCancel]);
 
   const reset = useCallback((): void => {
-    generation.current += 1;
-    controller.current?.abort();
+    active.current?.controller.abort();
+    active.current = null;
     setState({ phase: 'idle' });
   }, []);
 
