@@ -118,6 +118,7 @@ function creationForm(request: RunRequest): FormData {
   const body = { operator, parameters, repeats, ...(source.kind === 'sample' ? { sampleId: source.id } : {}) };
   form.append('request', JSON.stringify(body));
   if (source.kind === 'file') form.append('file', source.file);
+  if (request.reference) form.append('reference', request.reference);
   return form;
 }
 

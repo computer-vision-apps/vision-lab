@@ -1,5 +1,33 @@
 # Container and public demo: local checks
 
+## 2026-12-02 replay
+
+Tested revision `63047a5b894284c3d3cf374430bf02e068417363` on WSL2 Ubuntu 24.04 with Docker Engine 29.1.3,
+an AMD Ryzen 7 7840HS host and 31 GB RAM. The checked-build context was exported with `git archive`. The published
+base image tags and digests came from the checked-in Dockerfile and each candidate's one-file PR diff.
+
+| Build context | Command and result |
+|---|---|
+| Pinned Node 22.13.1 and Python 3.13.15 | `PORT=8000 IMAGE=vision-lab:v3-workbench-verify bash tools/verify_container.sh` passed. The container ran as uid 10001 with a read-only root and writable scratch. Health, image/video HTTP journeys, manifest, refusals and clean shutdown passed. |
+| Node 26.13.1 candidate from PR #12 | Swapped only the Node base digest in a scratch copy and ran the same check with `IMAGE=vision-lab:v3-node26-check`. Build, hardened runtime and HTTP smoke test passed. |
+| Python 3.15.2 candidate from PR #11 | Swapped only the three Python base digests and ran the same check with `IMAGE=vision-lab:v3-python315-check`. The build stopped at the hash-pinned runtime install because there was no compatible `onnxruntime==1.32.0` distribution. |
+| Pinned image, demo with 2 vCPU and 4 GiB cap | `python3 tools/smoke_demo.py --base-url http://127.0.0.1:8000` passed. HTTP readiness arrived in 2.78 s; Docker reported 54.49 MiB idle and 147.7 MiB after the smoke test. These are point readings. The image reported 212,038,873 bytes. |
+
+The demo refused a foreign Host header and served the read-only gallery without creating a session. It returned the
+expected cat classification and accepted six runs in the burst before returning 429 with `Retry-After: 5`. Test
+containers and tags were removed. TLS behind Caddy was checked in the earlier run below. Hosting and sustained peak
+memory at concurrent load remain unmeasured.
+
+The pinned workbench image was rebuilt after the multipart validation and development proxy fixes. At
+`757b6786cd8448204b2d3fb7840adca42ea11b14`, the 202 MiB image passed the same hardened smoke test again.
+
+Hosted **Container image build and HTTP smoke test** ran at the [reviewed main SHA](https://github.com/computer-vision-apps/vision-lab/actions/runs/46359443325)
+(passed), [the Node candidate SHA](https://github.com/computer-vision-apps/vision-lab/actions/runs/46359675054)
+(passed), and [the Python candidate SHA](https://github.com/computer-vision-apps/vision-lab/actions/runs/46359669758)
+(failed). The December fix branch was tested locally.
+
+## Earlier run
+
 Date: 2026-11-29. Machine: Windows 11 Home, AMD Ryzen 7 7840HS, 31 GB RAM, Docker Engine 29.1.3 and Docker Compose
 2.40.3 inside WSL2 (Ubuntu 24.04). Code: branch `v2/real-product`, while the demo mode was built. Nothing was pushed or published.
 

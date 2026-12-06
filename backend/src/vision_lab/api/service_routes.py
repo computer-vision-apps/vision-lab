@@ -71,7 +71,7 @@ async def create(request: Request, response: Response, owner: Owner, state: Stat
     handed_off = False
     try:
         async with timeout(UPLOAD_TIMEOUT_SECONDS):
-            spec, data, fmt = await prepare_experiment(request, state.samples, state.limits)
+            spec, data, fmt, _ = await prepare_experiment(request, state.samples, state.limits)
         job_id, job = state.store.admit(owner, spec, key)
         if job is not None:
             state.workers.submit(job, data, fmt, release)

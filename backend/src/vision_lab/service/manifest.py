@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import platform
 import sys
+from dataclasses import asdict
 from typing import Any
 
 import cv2
@@ -65,6 +66,7 @@ def build_manifest(snapshot: dict[str, Any]) -> dict[str, Any]:
             "bytes": spec.input_bytes,
             "kind": spec.kind,
         },
+        **({"reference": asdict(spec.reference)} if spec.reference is not None else {}),
         "operator": {"id": spec.operator, "parameters": dict(spec.parameters)},
         "result": {
             "outputArraySha256": snapshot["output_digest"],

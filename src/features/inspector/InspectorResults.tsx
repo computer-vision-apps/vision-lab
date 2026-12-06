@@ -75,6 +75,9 @@ export function InspectorResults({ current }: { current: ExperimentView }): Reac
         onZoom={view.setZoom}
       />
       <PixelReadout api={api} experimentId={current.experimentId} layer={view.layer} x={view.here.x} y={view.here.y} />
+      {current.result?.measurements['alignmentFound'] === false ? (
+        <p className="banner" role="status">{t('matching.insufficient')}</p>
+      ) : null}
       {current.result ? <Measurements measurements={current.result.measurements} /> : null}
       {current.result ? <TimingPanel timing={current.result.timing} /> : null}
       <Histogram api={api} experimentId={current.experimentId} layer={view.layer} />

@@ -8,6 +8,8 @@ from vision_lab.core.operators import OperatorSpec
 from vision_lab.core.params import enum_param, float_param, int_param, p_float, p_int, p_str
 from vision_lab.core.types import Image, JsonValue, OperatorResult, Params
 
+MATCH_OPERATOR = "keypoints_homography"
+
 
 def _run_hough_lines(img: Image, params: Params) -> OperatorResult:
     picture, measurements = hough_lines(
@@ -66,6 +68,29 @@ def _run_keypoints(img: Image, params: Params) -> OperatorResult:
     return OperatorResult(picture, measurements)
 
 
+def match_photographs(source: Image, reference: Image, params: Params) -> OperatorResult:
+    """Fit the first photograph to the second without a known transform to score against."""
+    a, b = hg.work_copy(source), hg.work_copy(reference)
+    height, width = a.shape[:2]
+    target_height, target_width = b.shape[:2]
+    found = hg.orb_matches(a, b, features=p_int(params, "features"), ratio=p_float(params, "ratio"))
+    estimated, inliers = hg.estimate_photos(found, a, b, threshold=p_float(params, "ransac_px"))
+    measurements: dict[str, JsonValue] = {
+        "alignmentFound": estimated is not None,
+        "workSize": [width, height],
+        "referenceWorkSize": [target_width, target_height],
+        "keypointsA": found.keypoints_a,
+        "keypointsB": found.keypoints_b,
+        "pairsBeforeRatioTest": found.candidate_pairs,
+        "matchesAfterRatioTest": len(found.source),
+        "inliers": int(inliers.sum()),
+        "inlierFraction": round(float(inliers.mean()), 4) if len(inliers) else 0.0,
+        "homographyEstimated": _rounded(estimated),
+    }
+    picture = hg.lesson_picture(a, b, matches=found, inliers=inliers, estimated=estimated, truth=None)
+    return OperatorResult(picture, measurements)
+
+
 OPERATORS: tuple[OperatorSpec, ...] = (
     OperatorSpec(
         "hough_lines",
@@ -98,7 +123,7 @@ OPERATORS: tuple[OperatorSpec, ...] = (
         _run_hough_circles,
     ),
     OperatorSpec(
-        "keypoints_homography",
+        MATCH_OPERATOR,
         "image",
         "features",
         (

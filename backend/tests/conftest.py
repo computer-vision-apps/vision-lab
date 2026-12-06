@@ -96,6 +96,7 @@ def wait_for(client: TestClient, experiment_id: str, *, timeout: float = 20.0) -
 def submit(
     client: TestClient, operator: str, parameters: dict[str, Any] | None = None, *, sample: str | None = None,
     file: tuple[str, bytes, str] | None = None, repeats: int = 2,
+    reference: tuple[str, bytes, str] | None = None,
 ) -> Any:  # fmt: skip
     import json
 
@@ -105,6 +106,8 @@ def submit(
     files: dict[str, Any] = {"request": (None, json.dumps(request))}  # always multipart, like the web app
     if file is not None:
         files["file"] = file
+    if reference is not None:
+        files["reference"] = reference
     return client.post("/api/v1/experiments", files=files)
 
 

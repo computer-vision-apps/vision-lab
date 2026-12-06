@@ -79,8 +79,8 @@ export function LabProvider({ api, children, pollMs }: Props): ReactNode {
   );
 
   const runOperator = useCallback(
-    (operator: string, parameters: ParamValues, repeats: number): void => {
-      if (source) void start({ operator, parameters, repeats, source: toRunSource(source) });
+    (operator: string, parameters: ParamValues, repeats: number, reference?: File): void => {
+      if (source) void start({ operator, parameters, repeats, source: toRunSource(source), reference });
     },
     [source, start],
   );

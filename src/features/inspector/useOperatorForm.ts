@@ -3,6 +3,8 @@ import type { OperatorInfo, ParamValues, SampleInfo } from '../../api/schemas';
 import type { FormPreset } from '../../lab/labContext';
 import { checkNumber, defaultDrafts, parseDrafts, type Draft, type Drafts } from './paramForm';
 
+const PHOTO_SETTINGS = new Set(['features', 'ratio', 'ransac_px']);
+
 interface Selection {
   readonly operatorId: string;
   readonly drafts: Drafts;
@@ -36,12 +38,19 @@ function suggestedSelection(operators: readonly OperatorInfo[], suggestion: Samp
 export function useOperatorForm(
   operators: readonly OperatorInfo[],
   suggestion: SampleInfo | null,
-  maxRepeats: number,
-  preset: FormPreset | null = null,
+  { maxRepeats, preset = null, hasReference = false }: {
+    maxRepeats: number; preset?: FormPreset | null; hasReference?: boolean;
+  },
 ) {
   const [selection, setSelection] = useState(() => initialSelection(operators, suggestion, preset));
   const [repeatsText, setRepeatsText] = useState('5');
-  const operator = operators.find((op) => op.id === selection.operatorId);
+  const base = operators.find((op) => op.id === selection.operatorId);
+  const operator = useMemo(
+    () => hasReference && base?.id === 'keypoints_homography'
+      ? { ...base, params: base.params.filter((param) => PHOTO_SETTINGS.has(param.name)) }
+      : base,
+    [base, hasReference],
+  );
   const parsed = useMemo(
     () => (operator ? parseDrafts(operator.params, selection.drafts) : { values: {}, errors: {} }),
     [operator, selection.drafts],

@@ -24,9 +24,9 @@ class ExperimentRunner:
         self._closed = False
         self._pool = ThreadPoolExecutor(max_workers=settings.workers, thread_name_prefix="lab-worker")
 
-    def submit(self, experiment: Experiment, payload: bytes, fmt: str) -> None:
-        """Queue the job. The caller has already reserved len(payload) with the store."""
-        self._pool.submit(self._execute, experiment, payload, fmt)
+    def submit(self, experiment: Experiment, payload: bytes, fmt: str, *, reference: bytes | None = None) -> None:
+        """Queue the job after the caller reserves space for both inputs."""
+        self._pool.submit(self._execute, experiment, payload, fmt, reference=reference)
 
     @staticmethod
     def _seconds_since_created(experiment: Experiment) -> float:
@@ -41,13 +41,13 @@ class ExperimentRunner:
         self._closed = True
         self._pool.shutdown(wait=True, cancel_futures=True)
 
-    def _execute(self, experiment: Experiment, payload: bytes, fmt: str) -> None:
-        size = len(payload)
+    def _execute(self, experiment: Experiment, payload: bytes, fmt: str, *, reference: bytes | None = None) -> None:
+        size = len(payload) + len(reference or b"")
         try:
             if experiment.cancel_event.is_set():
                 raise OperationCancelled
             experiment.set_status("processing")
-            run_experiment(experiment, payload, fmt, store=self._store, limits=self._limits)
+            run_experiment(experiment, payload, fmt, store=self._store, limits=self._limits, reference=reference)
             experiment.set_status("completed")
         except OperationCancelled:
             experiment.set_status("cancelled")

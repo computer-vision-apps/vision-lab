@@ -18,15 +18,17 @@ import platform
 import statistics
 import sys
 import time
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 import cv2
 import numpy as np
+import psutil
 
 from vision_lab import models
 from vision_lab.config import Limits
+from vision_lab.core.catalog_features import MATCH_OPERATOR, match_photographs
 from vision_lab.core.operators import OperatorSpec, get_operator
 from vision_lab.core.types import Image
 from vision_lab.errors import LabError
@@ -41,6 +43,7 @@ LESSONS = ("hough_lines", "hough_circles", "keypoints_homography", "nn_classify"
 AGREEMENT = (("grayscale", {}), ("resize", {"scale": 0.5, "interpolation": "bilinear_numpy"}),
              ("convolve", {"kernel": "sharpen"}))  # fmt: skip
 VIDEO_LESSONS = ("video_motion", "flow_lucas_kanade", "flow_farneback")
+FRAME_STEP = 3
 
 
 def timed(spec: OperatorSpec, picture: Image, params: dict[str, Any], repeats: int) -> tuple[dict[str, Any], float]:
@@ -84,29 +87,60 @@ def summary(lesson: str, m: dict[str, Any]) -> dict[str, Any]:
         return {"inliers": m["inliers"], "cornerErrorPx": m["cornerErrorPx"], "dltVsOpenCvPx": m["dltVsOpenCvPx"]}
     if lesson == "nn_classify":
         best = m["top5"][0]
-        return {"top1": best["label"], "probability": round(best["probability"], 3)}
+        return {"top1": best["label"], "probability": round(best["probability"], 3),
+                "alternatives": [p["label"] for p in m["top5"][1:]]}
     return {"detections": m["boxesAfterNms"], "nmsNumpyMatchesOpenCV": m["nmsNumpyMatchesOpenCV"],
             "labels": sorted({d["label"] for d in m["detections"]})}  # fmt: skip
 
 
-def video_rows(entry: dict[str, Any], limits: Limits) -> list[dict[str, Any]]:
+def p50_p95(values: list[float]) -> list[float]:
+    return [round(float(value), 3) for value in np.percentile(values, [50, 95])]
+
+
+def video_pass(spec: OperatorSpec, path: Path, limits: Limits) -> tuple[list[float], float, float]:
+    """Measure the offline pass and operator-only elapsed time on each kept frame."""
+    cpu_start, wall_start = time.process_time(), time.perf_counter()
+    info = probe_video(path, limits)
+    assert spec.make_video is not None
+    processor = spec.make_video(spec.validate({"every_nth": FRAME_STEP}), info.width, info.height, info.fps)
+    per_frame = []
+    for index, frame in read_sampled_frames(path, info, FRAME_STEP, limits, should_stop=lambda: False):
+        started = time.perf_counter()
+        processor.process(frame, index)
+        per_frame.append((time.perf_counter() - started) * 1000.0)
+    return per_frame, time.process_time() - cpu_start, time.perf_counter() - wall_start
+
+
+def pass_rates(frame_ms: list[float], wall_seconds: float) -> tuple[float, float]:
+    """Kept frames per second during the operator alone and across the whole pass."""
+    return len(frame_ms) * 1000 / sum(frame_ms), len(frame_ms) / wall_seconds
+
+
+def video_rows(entry: dict[str, Any], limits: Limits, repeats: int) -> list[dict[str, Any]]:
     path = SAMPLES / entry["file"]
     info = probe_video(path, limits)
     rows = []
     for lesson in VIDEO_LESSONS:
         spec = get_operator(lesson)
-        assert spec.make_video is not None
-        parameters = spec.validate({"every_nth": 3})
-        processor = spec.make_video(parameters, info.width, info.height, info.fps)
-        per_frame = []
-        for index, frame in read_sampled_frames(path, info, 3, limits, should_stop=lambda: False):
-            started = time.perf_counter()
-            processor.process(frame, index)
-            per_frame.append((time.perf_counter() - started) * 1000.0)
-        busy = sum(per_frame) / 1000.0
-        rows.append({"sample": entry["id"], "lesson": lesson, "frames": len(per_frame), "sourceFps": info.fps,
-                     "medianMsPerFrame": round(statistics.median(per_frame), 2),
-                     "processedFps": round(len(per_frame) / busy, 1)})  # fmt: skip
+        video_pass(spec, path, limits)  # warm-up
+        psutil.cpu_percent()
+        runs = [video_pass(spec, path, limits) for _ in range(repeats)]
+        system_cpu = psutil.cpu_percent()
+        operator_rates, end_to_end_rates = zip(*(pass_rates(frames, wall) for frames, _, wall in runs), strict=True)
+        frame_count = len(runs[0][0])
+        assert all(len(frames) == frame_count for frames, _, _ in runs)
+        rows.append({
+            "sample": entry["id"], "sha256": entry["sha256"], "lesson": lesson,
+            "size": [info.width, info.height], "sourceFrames": info.frames, "sourceFps": info.fps,
+            "framesPerRun": frame_count, "step": FRAME_STEP, "repeats": repeats, "systemCpuPercent": system_cpu,
+            "frameMsP50P95": p50_p95([value for frames, _, _ in runs for value in frames]),
+            "cpuSecondsP50P95": p50_p95([cpu for _, cpu, _ in runs]),
+            "passSecondsP50P95": p50_p95([wall for _, _, wall in runs]),
+            "operatorFpsP50P95": p50_p95(list(operator_rates)),
+            "passFpsP50P95": p50_p95(list(end_to_end_rates)),
+            "trials": [{"frames": len(frames), "operatorWallMs": sum(frames), "cpuSeconds": cpu, "wallSeconds": wall}
+                       for frames, cpu, wall in runs],
+        })
     return rows
 
 
@@ -163,22 +197,61 @@ def markdown(record: dict[str, Any]) -> str:
                 f"{slowest[0]} ({slowest[1]}) |"
             )
         lines.append("")
-    lines += ["## Video", "", "| sample | lesson | frames processed | clip fps | median ms per frame | processed fps |",
-              "|---|---|---|---|---|---|"]  # fmt: skip
-    lines += [f"| {r['sample']} | {r['lesson']} | {r['frames']} | {r['sourceFps']} | {r['medianMsPerFrame']} | "
-              f"{r['processedFps']} |" for r in record["videos"]]
+    lines += ["## Video", "",
+              "| Sample | Lesson | Size | Source frames at fps | Kept frames per pass (passes) | System CPU "
+              "| Operator ms/frame p50/p95 | Process CPU s p50/p95 | Pass wall s p50/p95 "
+              "| Operator fps p50/p95 | Pass fps p50/p95 |",
+              "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for r in record["videos"]:
+        metrics = ("frameMsP50P95", "cpuSecondsP50P95", "passSecondsP50P95", "operatorFpsP50P95", "passFpsP50P95")
+        percentiles = " | ".join(" / ".join(map(str, r[key])) for key in metrics)
+        width, height = r["size"]
+        lines.append(f"| {r['sample']} | {r['lesson']} | {width} x {height} | {r['sourceFrames']} at {r['sourceFps']} "
+                     f"| {r['framesPerRun']} ({r['repeats']}) | {r['systemCpuPercent']}% | {percentiles} |")
     jump = record["exposureJump"]
-    lines += ["", "Processed fps is how fast this computer worked on the kept frames; it is not the clip's frame rate.",
+    lines += ["", "Each pass starts a fresh operator and keeps every third frame. Operator fps divides kept frames by "
+              "time inside the operator. End-to-end pass fps includes probing and decoding through the final processed "
+              "frame. Browser, HTTP and saving PNGs are outside this offline command. Process CPU sums CPU time across "
+              "this process's threads. System CPU includes other workloads. Percentiles use linear interpolation. "
+              "Pass percentiles describe these few runs and vary with host load.",
               "", "## Brightness constancy breaking (Lucas-Kanade, exposure 40% darker from frame 60)", "",
               f"On `{jump['sample']}`: median matching error {jump['medianErrorBefore']} in the three kept frames "
               f"before the jump, {jump['medianErrorAtJump']} at frame {jump['jumpAtFrame']}; points lost per frame "
               f"at most {jump['lostBefore']} before, {jump['lostAtJump']} at the jump (of "
               f"{jump['trackedBeforeJump']} tracked).", ""]  # fmt: skip
+    lines += ["## Two separate photographs", "",
+              "| First photo | Second photo | Inliers / matches | Fit |",
+              "|---|---|---|---|"]
+    for row in record["pairs"]:
+        measurements = row["measurements"]
+        verdict = "aligned" if measurements["alignmentFound"] else "too few reliable matches"
+        lines.append(f"| {row['source']} | {row['reference']} | {measurements['inliers']} / "
+                     f"{measurements['matchesAfterRatioTest']} | {verdict} |")
+    lines += ["", "These examples were selected from the gallery after inspecting the inputs. "
+              "The evaluation has no independently annotated correspondences or classification reference labels. "
+              "The generated-view transform and exposure step are program-derived.", ""]
     return "\n".join(lines)
+
+
+def photo_pairs(entries: list[dict[str, Any]], limits: Limits) -> list[dict[str, Any]]:
+    photos = {entry["id"]: entry for entry in entries}
+    source = photos["strawberries-iso12800"]
+    a = decode_image((SAMPLES / source["file"]).read_bytes(), limits)
+    parameters = get_operator(MATCH_OPERATOR).validate({})
+    rows = []
+    for reference_id in ("strawberries-iso125", "cat"):
+        reference = photos[reference_id]
+        b = decode_image((SAMPLES / reference["file"]).read_bytes(), limits)
+        results = match_photographs(a, b, parameters)
+        rows.append({"source": source["id"], "sourceSha256": source["sha256"], "reference": reference_id,
+                     "referenceSha256": reference["sha256"], "measurements": results.measurements})
+    return rows
 
 
 def main(argv: list[str]) -> int:
     repeats = int(argv[1]) if len(argv) > 1 else 5
+    if repeats < 1:
+        raise ValueError("repeats must be positive")
     limits = Limits()
     models.configure(Path(os.environ["VISION_LAB_MODELS_DIR"]) if "VISION_LAB_MODELS_DIR" in os.environ else None)
     manifest = json.loads((SAMPLES / "manifest.json").read_text(encoding="utf-8"))
@@ -190,18 +263,19 @@ def main(argv: list[str]) -> int:
             images.append({"origin": origin, **image_row(entry, picture, repeats)})
             print(f"{entry['id']:22s} done", flush=True)
         elif entry["id"] in {"motorway-clip", "moving-blob"}:
-            videos += video_rows(entry, limits)
+            videos += video_rows(entry, limits, repeats)
             if origin == "real":
                 jump = exposure_jump(entry, limits)
     import onnxruntime
 
     record = {
-        "date": datetime.now(UTC).strftime("%Y-%m-%d"), "repeats": repeats,
+        "date": datetime.now().astimezone().date().isoformat(), "repeats": repeats,
+        "revision": os.environ.get("VISION_LAB_EVAL_REVISION"),
         "environment": {**environment(), "machine": platform.platform(terse=True),
                         "cpu": os.environ.get("VISION_LAB_CPU_NAME", platform.processor()),
                         "onnxruntime": onnxruntime.__version__, "cv2Threads": cv2.getNumThreads(),
                         "numpy": np.__version__},
-        "images": images, "videos": videos, "exposureJump": jump,
+        "images": images, "videos": videos, "exposureJump": jump, "pairs": photo_pairs(manifest["samples"], limits),
     }  # fmt: skip
     TARGET.with_suffix(".json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8", newline="\n")
     TARGET.with_suffix(".md").write_text(markdown(record), encoding="utf-8", newline="\n")
