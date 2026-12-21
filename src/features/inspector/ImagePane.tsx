@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import type { Layer } from '../../api/schemas';
 import { useContent } from '../../content/context';
 
@@ -18,6 +18,7 @@ interface Props {
   readonly alt: string;
   readonly heading: string;
   readonly selected: boolean;
+  readonly hidden?: boolean;
   readonly zoom: Zoom;
   readonly cursor: Cursor | null;
   readonly onSize: (layer: Layer, size: Size) => void;
@@ -57,13 +58,31 @@ function markerStyle(cursor: Cursor | null, natural: Size | null): { left: strin
   };
 }
 
+function keepPixelVisible(frame: HTMLElement, marker: HTMLElement): void {
+  const bounds = frame.getBoundingClientRect();
+  const point = marker.getBoundingClientRect();
+  const x = point.left + point.width / 2 - bounds.left;
+  const y = point.top + point.height / 2 - bounds.top;
+  if (x < 0 || x >= frame.clientWidth) frame.scrollLeft += x - frame.clientWidth / 2;
+  if (y < 0 || y >= frame.clientHeight) frame.scrollTop += y - frame.clientHeight / 2;
+}
+
 export function ImagePane(props: Props): ReactNode {
-  const { layer, src, alt, heading, selected, zoom, cursor, onSize, onPick, onNudge } = props;
+  const { layer, src, alt, heading, selected, hidden, zoom, cursor, onSize, onPick, onNudge } = props;
   const { t } = useContent();
   const [natural, setNatural] = useState<Size | null>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const markerRef = useRef<HTMLSpanElement>(null);
+  const marker = selected ? markerStyle(cursor, natural) : null;
+  const markerX = marker?.left;
+  const markerY = marker?.top;
+  useEffect(() => {
+    if (!hidden && frame.current && markerRef.current) keepPixelVisible(frame.current, markerRef.current);
+  }, [hidden, zoom, markerX, markerY]);
 
   const click = (event: MouseEvent<HTMLButtonElement>): void => {
-    const picked = natural ? pixelAt(event, natural) : null;
+    if (!natural) return;
+    const picked = event.detail === 0 ? cursor : pixelAt(event, natural);
     if (picked) onPick(layer, picked);
   };
   const key = (event: KeyboardEvent<HTMLButtonElement>): void => {
@@ -73,14 +92,12 @@ export function ImagePane(props: Props): ReactNode {
     const step = event.shiftKey ? 10 : 1;
     onNudge(layer, arrow[0] * step, arrow[1] * step);
   };
-  const marker = selected ? markerStyle(cursor, natural) : null;
-
   return (
-    <figure style={{ margin: 0 }}>
+    <figure hidden={hidden} style={{ margin: 0 }}>
       <figcaption>
         <h4>{heading}</h4>
       </figcaption>
-      <div className="pane-frame" data-selected={selected}>
+      <div className="pane-frame" data-selected={selected} ref={frame}>
         <button
           type="button"
           className="pane-hit pane-stage"
@@ -89,17 +106,14 @@ export function ImagePane(props: Props): ReactNode {
           onClick={click}
           onKeyDown={key}
         >
-          <img
-            src={src}
-            alt=""
-            style={imageStyle(zoom, natural)}
-            onLoad={(event) => {
+          <span className="pane-picture" style={imageStyle(zoom, natural)}>
+            <img src={src} alt="" onLoad={(event) => {
               const size = { width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight };
               setNatural(size);
               onSize(layer, size);
-            }}
-          />
-          {marker ? <span className="pane-marker" style={marker} data-testid={`marker-${layer}`} /> : null}
+            }} />
+            {marker ? <span ref={markerRef} className="pane-marker" style={marker} data-testid={`marker-${layer}`} /> : null}
+          </span>
         </button>
       </div>
       {natural ? (

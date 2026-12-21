@@ -6,6 +6,7 @@ import { useLab } from '../../lab/labContext';
 const IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg'];
 const VIDEO_EXTENSIONS = ['.mp4', '.webm'];
 const MIB = 1024 * 1024;
+export const UPLOAD_INPUT_ID = 'gallery-file';
 
 export function classifyFile(name: string): 'image' | 'video' | null {
   const lower = name.toLowerCase();
@@ -21,12 +22,13 @@ interface Props {
   readonly onChosen: (kind: 'image' | 'video') => void;
 }
 
-/** The file stays on this computer: it goes only to the local server, and only when "open" is pressed. */
+/** Open sends the chosen file to the server described in the upload notice. */
 export function UploadPanel({ limits, onChosen }: Props): ReactNode {
   const { t } = useContent();
   const { chooseSource } = useLab();
-  const inputId = useId();
+  const inputId = UPLOAD_INPUT_ID;
   const helpId = useId();
+  const problemId = useId();
   const [file, setFile] = useState<File | null>(null);
   const [problem, setProblem] = useState<Problem>(null);
 
@@ -63,10 +65,11 @@ export function UploadPanel({ limits, onChosen }: Props): ReactNode {
       <div>
         <label htmlFor={inputId}>{t('gallery.upload.choose')}</label>
         <br />
-        <input id={inputId} type="file" accept=".png,.jpg,.jpeg,.mp4,.webm" aria-describedby={helpId} onChange={onPick} />
+        <input id={inputId} type="file" accept=".png,.jpg,.jpeg,.mp4,.webm" onChange={onPick}
+          aria-invalid={problem ? true : undefined} aria-describedby={problem ? `${helpId} ${problemId}` : helpId} />
       </div>
       {problem ? (
-        <p className="field-error" role="alert">
+        <p id={problemId} className="field-error" role="alert">
           {t(problem.key, problem.values)}
         </p>
       ) : null}

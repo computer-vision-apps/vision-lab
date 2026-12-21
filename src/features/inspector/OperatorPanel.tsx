@@ -14,6 +14,10 @@ interface Props {
 }
 
 const GROUP_ORDER = ['pixels', 'filters', 'regions', 'geometry', 'hough', 'features', 'neural', 'video', 'flow'];
+const STARTER_OPERATIONS = new Set([
+  'identity', 'grayscale', 'channel', 'resize', 'box_blur', 'gaussian_blur', 'median_blur',
+  'canny', 'threshold_global', 'contours', 'video_sample',
+]);
 type Form = ReturnType<typeof useOperatorForm>;
 
 function OperatorPicker({ operators, selectedId, onChoose }: {
@@ -21,7 +25,17 @@ function OperatorPicker({ operators, selectedId, onChoose }: {
 }): ReactNode {
   const { t, has } = useContent();
   const id = useId();
-  const groups = GROUP_ORDER.map((group) => ({ group, items: operators.filter((op) => op.group === group) }));
+  const groups = GROUP_ORDER.map((group) => {
+    const items = operators.filter((op) => op.group === group)
+      .sort((a, b) => Number(STARTER_OPERATIONS.has(b.id)) - Number(STARTER_OPERATIONS.has(a.id)));
+    return { group, items };
+  });
+  const option = (op: OperatorInfo): string => {
+    const key = `operators.${op.id}.name`;
+    if (!has(key)) return op.id;
+    const name = t(key);
+    return STARTER_OPERATIONS.has(op.id) ? name : t('operatorPanel.advancedOption', { name });
+  };
   return (
     <div className="param">
       <label htmlFor={id}>{t('operatorPanel.operator')}</label>
@@ -32,7 +46,7 @@ function OperatorPicker({ operators, selectedId, onChoose }: {
             <optgroup key={group} label={t(`groups.${group}`)}>
               {items.map((op) => (
                 <option key={op.id} value={op.id}>
-                  {has(`operators.${op.id}.name`) ? t(`operators.${op.id}.name`) : op.id}
+                  {option(op)}
                 </option>
               ))}
             </optgroup>
@@ -143,15 +157,15 @@ function SuggestionButton({ sample, disabled, onClick }: SuggestionProps): React
   const { t, has } = useContent();
   const key = `samples.${sample.id}.try`;
   return (
-    <button type="button" disabled={disabled} onClick={onClick}>
+    <button type="button" className={sample.id === 'shapes' ? 'primary' : undefined} disabled={disabled} onClick={onClick}>
       {has(key) ? t(key) : t('operatorPanel.trySuggestion')}
     </button>
   );
 }
 
-function referenceLimit(id: string, { catalog, source }: LabValue): number | null {
-  if (id !== 'keypoints_homography' || catalog.status !== 'ready' || catalog.limits.mode !== 'local') return null;
-  return catalog.limits.imageBytes - (source?.kind === 'file' ? source.file.size : 0);
+function referenceLimit(id: string, { limits, source }: LabValue): number | null {
+  if (id !== 'keypoints_homography' || limits?.mode !== 'local') return null;
+  return limits.imageBytes - (source?.kind === 'file' ? source.file.size : 0);
 }
 
 function usePanelForm({ kind, operators, suggestion, maxRepeats }: Props) {
@@ -197,6 +211,7 @@ export function OperatorPanel(props: Props): ReactNode {
   return (
     <form className="card stack" aria-labelledby={headingId} onSubmit={submit}>
       <h3 id={headingId}>{t('operatorPanel.heading')}</h3>
+      {suggestion ? <SuggestionButton sample={suggestion} disabled={running} onClick={trySuggestion} /> : null}
       <OperatorPicker operators={operators} selectedId={form.selectedId} onChoose={choose} />
       {operator ? <OperatorHelp operatorId={operator.id} /> : null}
       {photoLimit === null ? null : (
@@ -209,7 +224,6 @@ export function OperatorPanel(props: Props): ReactNode {
         running={running}
         onReset={() => form.choose(form.selectedId)}
       />
-      {suggestion ? <SuggestionButton sample={suggestion} disabled={running} onClick={trySuggestion} /> : null}
     </form>
   );
 }

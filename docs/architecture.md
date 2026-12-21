@@ -87,8 +87,18 @@ functions listed; none reaches into another's internals.
 Extraction constraint: the store and the runner share in-memory state, so the app runs as one process. Running more
 than one copy needs a shared store and a shared rate limiter, which do not exist.
 
-The web app ([src/](../src)) has one module per concern: `api/` (typed client), `lab/` (shared state: catalogue, current
-source, runs), `content/` (text loading and validation), `features/` (one folder per screen), `styles/` (tokens).
+The web app ([src/](../src)) has one module per concern: `api/` (typed client), `lab/` (catalog data, server policy,
+current source and runs), `content/` (text loading and validation), `features/` (one folder per screen), `styles/` (tokens).
+
+`lab/useCatalog.ts` loads samples, operators and server limits independently. Only a validated `/api/v1/limits`
+response establishes the mode used by the banner, Gallery and Privacy and help. Sample errors and retries leave
+that policy in place. Unknown mode uses neutral copy in English and Spanish and keeps file controls unavailable.
+A new read cancels and supersedes an older read for the same resource.
+
+Before an experiment sends a file, including a repeat run or a second photo, `LabProvider` checks that the
+server policy still matches the notice the visitor saw. A failed or changed policy ends the attempt before the
+multipart request. The visitor must act again after the policy is verified. Built-in samples can still be opened
+when the sample catalog is reachable.
 
 ## 4. Data flow
 
@@ -367,6 +377,28 @@ Rollback is redeploying the previous image: nothing is stored, so there is no da
 | Documentation | README, user guide, architecture, testing, deploy | `docs/` | done | link and term checks (appendix B) | |
 | Exercises | Five stubs and a debugging exercise, excluded from CI | `exercises/` | done | the tests pass against reference solutions kept outside the repository, fail against the stubs, and are skipped without `-m exercise` | |
 
+### Gallery and inspector update, 2026-12-13
+
+- Gallery places the upload shortcut and starter lesson before the sample lists. The shortcut moves focus
+  to the native file picker. Choosing a file leaves it in the browser until the user opens it. File selection
+  errors are associated with the input, and a valid replacement clears the error.
+- The shapes lesson uses the catalog's contour preset with automatic threshold, dark foreground and minimum
+  area 50. It detects three outlines, explains the filter and offers a manifest with the input digest,
+  validated parameters, output digest and three shape measurements.
+- Operator choice stays in the server's task groups. Starter operations appear first within each group
+  and advanced options carry a localized label. Requests and stored manifests use the existing IDs.
+- The still inspector places layer, comparison layout, coordinate and zoom controls above the images.
+  Keyboard activation selects a layer at the current coordinate, and the zoomed viewport follows the cursor.
+  Coordinates clamp to each image's decoded size. A new experiment starts with its own dimensions and viewport.
+- Model asset checks reuse a verified file signature and invalidate the cached session when it changes.
+  An absent ImageNet label file returns a model-specific recovery message before a classification is queued.
+  Classifier measurements explain that the displayed scores rank the labels in the model's vocabulary.
+- A shallow clone of published `v3/fixes` at `86c45e9` contained the separate-photo field, reference photos
+  and install lockfiles. Published `main` was `0f54c7f`. The gallery and inspector updates are local.
+- Fresh MobileNetV2 inference on the gravel sample returned “dung beetle” at 54.98%. The two strawberry photos
+  aligned with 281 inliers out of 295 matches. The strawberry and cat photos had four matches and no fit.
+  The Edge workflow also exercised refusal, cancellation, retry, video and switching the interface language.
+
 ## Appendix B. Checks
 
 Measured results: [evidence/lessons.md](evidence/lessons.md) (lessons on real and synthetic samples),
@@ -375,6 +407,19 @@ Measured results: [evidence/lessons.md](evidence/lessons.md) (lessons on real an
 
 | Date | Command | Environment | Result |
 |---|---|---|---|
+| 2026-12-13 | `npm run check -- --e2e` | Windows, Node 22.13.1, Python 3.13.15 and Edge on 8765 | 198 frontend, 630 backend and 29 browser checks passed. One Windows symlink test skipped. Frontend branch coverage 90.94%, backend combined coverage 98.03%. |
+| 2026-12-13 | `python tools/download_models.py --check` and weights-only browser checks | Separate model folders, loopback 8000 for the partial-asset check | Three assets matched their hashes. With labels absent, English and Spanish reported `imagenet-labels`, then completed a classical operation. |
+| 2026-12-13 | `npm run check -- --e2e` | Windows, Node 22.13.1, Python 3.13.15 and Edge on 8765 | 201 frontend, 630 backend and 33 browser checks passed. Frontend branch coverage was 90.83%. The Windows symlink test was skipped because the account cannot create symlinks. |
+| 2026-12-13 | `npm run test:e2e -- tests/e2e/server-mode.spec.ts` | Verified demo mode on loopback, fresh Edge browser contexts | All four checks passed. |
+
+At reviewed base `86c45e9` with the existing working-tree changes, a sample-list 503 hid the public notice
+even though `/api/v1/limits` succeeded. The fixed build kept the notice and retried samples independently.
+When the mode check failed, the English and Spanish screens paused file processing. Recovery sent nothing
+until the visitor acted again. Uploaded-image results and the selected language survived reload. The full
+browser suite also verified three contours, pixel position at 4× zoom, a downloadable manifest, video frame
+stepping and two-photo alignment on desktop and at 320 px. The model integrity check passed for
+`mobilenetv2`, `imagenet-labels` and `yolox-nano`. The evidence is local. Hosted behavior and independent
+alignment accuracy were outside these checks.
 | 2026-12-02 | `npm run check`, `node tools/check.mjs --e2e --audit --package`, and container smoke checks | Windows 11 / Edge; WSL2 with Docker 29.1.3 | Delivery checks and their scope are recorded in [checks.md](evidence/checks.md) and [container-and-demo.md](evidence/container-and-demo.md). |
 | 2026-11-29 | `node tools/check.mjs --e2e --audit --package` | Windows 11, Python 3.13.15, Node 22.13.1, Edge | all gates passed: 197 web tests, 621 backend tests (1 skipped), wheel clean install and HTTP smoke test, OSV audit 0 findings in 44 PyPI and 511 npm packages, 17 browser tests; see [evidence/checks.md](evidence/checks.md) |
 | 2026-11-29 | README quick start from a fresh clone | Windows 11, PowerShell | passed: server ready, 20 samples, CLI run |

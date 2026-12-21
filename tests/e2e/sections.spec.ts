@@ -22,7 +22,7 @@ test('[VID-01] video: sample a clip, run motion tracking, scrub frames', async (
   await expect(page.getByText(/The largest moving blob is centred at/)).toBeVisible();
   await expect(page.getByText('Processing speed (busy time)')).toBeVisible();
   expect(await axe(page)).toEqual([]);
-  await page.screenshot({ path: 'docs/screenshots/video-explorer.png', fullPage: true });
+  await page.screenshot({ path: test.info().outputPath('video-explorer.png'), fullPage: true });
   expect(watch.problems).toEqual([]);
 });
 
@@ -36,7 +36,7 @@ test('[CMP-01] comparisons: run the edge suite and read real measured numbers', 
   await expect(table.getByRole('row')).toHaveCount(11);
   await expect(page.getByRole('img', { name: /Edges found by Canny without blurring/ })).toBeVisible();
   expect(await axe(page)).toEqual([]);
-  await page.screenshot({ path: 'docs/screenshots/comparisons-edges.png', fullPage: true });
+  await page.screenshot({ path: test.info().outputPath('comparisons-edges.png'), fullPage: true });
   const download = page.waitForEvent('download');
   await page.getByRole('link', { name: 'Download the results as JSON' }).click();
   expect((await download).suggestedFilename()).toBe('vision-lab-evaluation-edges.json');
@@ -66,7 +66,7 @@ test('[A11Y-01] every section passes automated WCAG 2.2 AA checks, including col
     await expect(page.getByText('Finished: Contours.')).toBeVisible();
     await page.getByText('Show as a table').click();
     expect(await axe(page), `inspector (${scheme})`).toEqual([]);
-    if (scheme === 'dark') await page.screenshot({ path: 'docs/screenshots/inspector-dark.png', fullPage: false });
+    if (scheme === 'dark') await page.screenshot({ path: test.info().outputPath('inspector-dark.png'), fullPage: false });
     for (const tab of ['Results', 'Privacy and help']) {
       await page.getByRole('button', { name: tab }).click();
       expect(await axe(page), `${tab} (${scheme})`).toEqual([]);
@@ -112,7 +112,7 @@ for (const width of [320, 768, 1280]) {
     const run = page.getByRole('button', { name: 'Run', exact: true });
     const box = await run.boundingBox();
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44); // touch target
-    await page.screenshot({ path: `docs/screenshots/inspector-${width}.png`, fullPage: width !== 1280 });
+    await page.screenshot({ path: test.info().outputPath(`inspector-${width}.png`), fullPage: width !== 1280 });
   });
 }
 
@@ -125,6 +125,14 @@ test('[A11Y-05] 200% text zoom keeps every control on screen', async ({ page }) 
   await waitUntilSettled(page); // measure the finished layout, not whichever intermediate one a slow machine is in
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '';
+    document.documentElement.style.zoom = '2';
+  });
+  await page.getByLabel('Comparison view').selectOption('single');
+  await expect(page.getByRole('button', { name: /^Result:/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth))
+    .toBeLessThanOrEqual(0);
 });
 
 test('[LANG-01] Spanish: the whole interface switches and the choice survives a reload', async ({ page }) => {
@@ -134,12 +142,12 @@ test('[LANG-01] Spanish: the whole interface switches and the choice survives a 
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Elige algo para observar' })).toBeVisible();
-  await page.screenshot({ path: 'docs/screenshots/gallery-es.png' });
+  await page.screenshot({ path: test.info().outputPath('gallery-es.png') });
 });
 
 test('gallery screenshot for the README', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');
   await expect(page.getByRole('img', { name: /Preview of the sample/ }).first()).toBeVisible();
-  await page.screenshot({ path: 'docs/screenshots/gallery.png' });
+  await page.screenshot({ path: test.info().outputPath('gallery.png') });
 });

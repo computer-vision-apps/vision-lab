@@ -44,18 +44,18 @@ export const sampleSchema = z.object({
 export type SampleInfo = z.infer<typeof sampleSchema>;
 
 export const limitsSchema = z.object({
-  imageBytes: z.number(),
-  videoBytes: z.number(),
-  imageSide: z.number(),
-  imagePixels: z.number(),
-  videoSide: z.number(),
-  videoSeconds: z.number(),
-  videoFrames: z.number(),
-  storedFrames: z.number(),
-  timingRepeats: z.number(),
-  experimentsPerSession: z.number(),
-  mode: z.string(),
-  retentionMinutes: z.number(),
+  imageBytes: z.number().int().positive(),
+  videoBytes: z.number().int().positive(),
+  imageSide: z.number().int().positive(),
+  imagePixels: z.number().int().positive(),
+  videoSide: z.number().int().positive(),
+  videoSeconds: z.number().positive(),
+  videoFrames: z.number().int().positive(),
+  storedFrames: z.number().int().positive(),
+  timingRepeats: z.number().int().positive(),
+  experimentsPerSession: z.number().int().positive(),
+  mode: z.enum(['local', 'demo']),
+  retentionMinutes: z.number().int().nonnegative(),
 });
 export type Limits = z.infer<typeof limitsSchema>;
 

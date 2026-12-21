@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ExperimentView, RunRequest } from '../api/schemas';
+import type { ExperimentView, RunRequest, SampleInfo } from '../api/schemas';
 import { SAMPLES } from '../test/fakeApi';
 import type { SourceChoice } from './labContext';
 import { MAX_REMEMBERED_FILES, NOTHING_SHOWN, rememberFile, shownReducer, sourceOf, type Shown } from './shownResult';
@@ -19,7 +19,7 @@ function view(id: string, input: Partial<ExperimentView['input']> = {}): Experim
   };
 }
 const fileRun = (file: File): RunRequest => ({ operator: 'sobel', parameters: {}, repeats: 1, source: { kind: 'file', file } });
-const ready: CatalogState = { status: 'ready', operators: [], samples: SAMPLES, limits: {} as never };
+const ready: CatalogState<readonly SampleInfo[]> = { status: 'ready', data: SAMPLES };
 
 describe('what is on screen', () => {
   it('choosing a new input clears the reopened settings and the previous picture', () => {

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import stat
 import threading
 from dataclasses import dataclass
 from pathlib import Path
@@ -67,7 +68,7 @@ class ModelStore:
     def __init__(self, directory: Path | None, register: dict[str, ModelEntry]) -> None:
         self.directory = directory
         self.register = register
-        self._verified: set[str] = set()
+        self._verified: dict[str, tuple[int, int, int]] = {}
         self._sessions: dict[str, Any] = {}
         self._lock = threading.Lock()
 
@@ -78,13 +79,19 @@ class ModelStore:
             raise LabError(ErrorCode.MODEL_MISSING, model=model_id)
         path = self.directory / entry.file
         with self._lock:
-            if model_id in self._verified:
-                return path
-            if not path.is_file():
+            try:
+                info = path.stat()
+            except FileNotFoundError as error:
+                raise LabError(ErrorCode.MODEL_MISSING, model=model_id) from error
+            if not stat.S_ISREG(info.st_mode):
                 raise LabError(ErrorCode.MODEL_MISSING, model=model_id)
-            if path.stat().st_size != entry.bytes or _sha256(path) != entry.sha256:
+            signature = (info.st_size, info.st_mtime_ns, info.st_ino)
+            if self._verified.get(model_id) == signature:
+                return path
+            self._sessions.pop(model_id, None)
+            if info.st_size != entry.bytes or _sha256(path) != entry.sha256:
                 raise LabError(ErrorCode.MODEL_CORRUPT, model=model_id)
-            self._verified.add(model_id)
+            self._verified[model_id] = signature
         return path
 
     def available(self, model_id: str) -> bool:
@@ -95,7 +102,10 @@ class ModelStore:
         return True
 
     def labels(self, model_id: str) -> list[str]:
-        return self.path(model_id).read_text(encoding="utf-8").splitlines()
+        try:
+            return self.path(model_id).read_text(encoding="utf-8").splitlines()
+        except FileNotFoundError as error:
+            raise LabError(ErrorCode.MODEL_MISSING, model=model_id) from error
 
     def run(self, model_id: str, tensor: np.ndarray) -> np.ndarray:
         """One forward pass on the CPU. Returns the model's first output as float32."""

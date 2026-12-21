@@ -45,7 +45,7 @@ describe('gallery', () => {
 
   it('[GAL-02] explains load failures and recovers when retrying', async () => {
     const api = makeFakeApi();
-    (api.limits as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new ApiError('network'));
+    vi.mocked(api.samples).mockRejectedValueOnce(new ApiError('network'));
     renderApp({ api });
     expect(await screen.findByRole('alert')).toHaveTextContent('The samples could not be loaded. Could not reach the Vision Lab server');
     await userEvent.setup().click(screen.getByRole('button', { name: 'Try again' }));
@@ -55,7 +55,8 @@ describe('gallery', () => {
 
   it('[GAL-03] shows the loading state first', () => {
     renderApp();
-    expect(screen.getByRole('status')).toHaveTextContent('Loading the samples…');
+    expect(within(screen.getByRole('main')).getByRole('status')).toHaveTextContent('Loading the samples…');
+    expect(screen.getByText('Checking server mode. Uploads are paused.')).toBeInTheDocument();
   });
 
   describe('opening your own file', () => {

@@ -1,17 +1,65 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError, type ApiClient } from '../api/client';
-import type { ExperimentView, RunRequest } from '../api/schemas';
+import type { ExperimentView, Limits, RunRequest } from '../api/schemas';
 import { createTranslator } from '../content/format';
 import { bundledContent } from '../content/loader';
-import { makeFakeApi } from '../test/fakeApi';
+import { LIMITS, makeFakeApi } from '../test/fakeApi';
 import { describeError } from './errorText';
 import { useExperimentRun } from './useExperimentRun';
+import { useCatalog } from './useCatalog';
 import { usePlayback } from '../features/video/usePlayback';
 
 const request: RunRequest = { operator: 'sobel', parameters: {}, repeats: 1, source: { kind: 'sample', id: 'shapes' } };
 
+describe('server mode', () => {
+  it('ignores an older limits response even when the reader does not honor cancellation', async () => {
+    const api = makeFakeApi();
+    const demo: Limits = { ...LIMITS, mode: 'demo' };
+    let release: (limits: Limits) => void = () => undefined;
+    const slow = new Promise<Limits>((resolve) => { release = resolve; });
+    vi.mocked(api.limits).mockReturnValueOnce(slow).mockResolvedValueOnce(demo);
+    const { result } = renderHook(() => useCatalog(api));
+    await waitFor(() => expect(api.limits).toHaveBeenCalledTimes(1));
+    await act(() => { result.current.server.reload(); return Promise.resolve(); });
+    expect(result.current.limits).toEqual(demo);
+    expect(vi.mocked(api.limits).mock.calls[0]?.[0]?.aborted).toBe(true);
+    await act(async () => { release(LIMITS); await slow; });
+    expect(result.current.limits).toEqual(demo);
+  });
+
+  it('keeps the reference photo local and requires another action when mode changes', async () => {
+    const api = makeFakeApi();
+    const photo = new File(['test'], 'reference.png');
+    const demo: Limits = { ...LIMITS, mode: 'demo' };
+    vi.mocked(api.limits).mockResolvedValueOnce(LIMITS).mockResolvedValueOnce(demo);
+    const { result } = renderHook(() => useCatalog(api));
+    await waitFor(() => expect(result.current.limits).toEqual(LIMITS));
+    await act(async () => expect(await result.current.confirmMedia({ ...request, reference: photo })).toBe(false));
+    expect(result.current.limits).toEqual(demo);
+    await expect(result.current.confirmMedia({ ...request, reference: photo })).resolves.toBe(false);
+    expect(api.limits).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('useExperimentRun', () => {
+  it('does not POST file bytes when a mode check fails or the user cancels during it', async () => {
+    const api = makeFakeApi();
+    let allow: (allowed: boolean) => void = () => undefined;
+    const slow = new Promise<boolean>((resolve) => { allow = resolve; });
+    const confirmMedia = vi.fn().mockResolvedValueOnce(false).mockReturnValueOnce(slow);
+    const withFile: RunRequest = { ...request, source: { kind: 'file', file: new File(['test'], 'picture.png') } };
+    const { result } = renderHook(() => useExperimentRun(api, { confirmMedia }));
+    await act(() => result.current.run(withFile));
+    expect(result.current.state).toEqual({ phase: 'idle' });
+    let running = Promise.resolve();
+    act(() => { running = result.current.run(withFile); });
+    act(() => result.current.cancel());
+    await act(async () => { allow(true); await running; });
+    expect(result.current.state.phase).toBe('cancelled');
+    expect(api.createExperiment).not.toHaveBeenCalled();
+  });
+
   it('[RUN-05] ignores a slow earlier run once a newer one has started', async () => {
     const base = makeFakeApi();
     let releaseFirst: (view: ExperimentView) => void = () => undefined;

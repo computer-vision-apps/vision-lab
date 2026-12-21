@@ -1,5 +1,26 @@
 import { expect, test } from '@playwright/test';
 
+for (const viewport of [{ width: 320, height: 640 }, { width: 1280, height: 800 }]) {
+  test(`upload is reachable from the first viewport at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    const upload = page.getByRole('link', { name: 'Upload a picture or video' });
+    await expect(upload).toBeInViewport();
+    await upload.focus();
+    await page.keyboard.press('Enter');
+    const picker = page.getByLabel('Choose a picture or video');
+    await expect(picker).toBeFocused();
+    await picker.setInputFiles({ name: 'oops.txt', mimeType: 'text/plain', buffer: Buffer.from('text') });
+    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(picker).toHaveAttribute('aria-invalid', 'true');
+    await picker.setInputFiles('samples/shapes.png');
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Open in the inspector' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { name: 'Inspector', level: 2 })).toBeFocused();
+  });
+}
+
 for (const language of ['en', 'es']) {
   for (const zoom of [100, 200]) {
     test(`gallery fits 320 px in ${language} at ${zoom}% text`, async ({ page }) => {

@@ -1,39 +1,67 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, type ApiClient } from '../api/client';
-import type { Limits, OperatorInfo, SampleInfo } from '../api/schemas';
+import type { RunRequest } from '../api/schemas';
 
-export type CatalogState =
+const READ_TIMEOUT_MS = 10_000;
+
+export type CatalogState<T> =
   | { readonly status: 'loading' }
   | { readonly status: 'error'; readonly error: ApiError }
-  | {
-      readonly status: 'ready';
-      readonly operators: readonly OperatorInfo[];
-      readonly samples: readonly SampleInfo[];
-      readonly limits: Limits;
-    };
+  | { readonly status: 'ready'; readonly data: T };
 
-/** Loads the operator catalog, the samples and the server limits once, with a retry. */
-export function useCatalog(api: ApiClient): { state: CatalogState; reload: () => void } {
-  const [state, setState] = useState<CatalogState>({ status: 'loading' });
-  const [attempt, setAttempt] = useState(0);
+export interface CatalogResource<T> {
+  readonly state: CatalogState<T>;
+  readonly reload: () => void;
+}
+
+function useCatalogResource<T>(request: (signal: AbortSignal) => Promise<T>) {
+  const [state, setState] = useState<CatalogState<T>>({ status: 'loading' });
+  const pending = useRef<AbortController | null>(null);
+  const read = useCallback((): Promise<T | undefined> => {
+    pending.current?.abort();
+    const controller = new AbortController();
+    pending.current = controller;
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(READ_TIMEOUT_MS)]);
+    const fail = (error: unknown): undefined => {
+      if (!controller.signal.aborted) {
+        setState({ status: 'error', error: error instanceof ApiError ? error : new ApiError('network') });
+      }
+      return undefined;
+    };
+    return request(signal).then((data) => {
+      if (signal.aborted) return fail(signal.reason);
+      setState({ status: 'ready', data });
+      return data;
+    }, fail);
+  }, [request]);
 
   useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    Promise.all([api.operators(signal), api.samples(signal), api.limits(signal)]).then(
-      ([operators, samples, limits]) => setState({ status: 'ready', operators, samples, limits }),
-      (error: unknown) => {
-        if (signal.aborted) return;
-        setState({ status: 'error', error: error instanceof ApiError ? error : new ApiError('network') });
-      },
-    );
-    return () => controller.abort();
-  }, [api, attempt]);
+    let active = true;
+    queueMicrotask(() => { if (active) void read(); });
+    return () => {
+      active = false;
+      pending.current?.abort();
+    };
+  }, [read]);
 
-  // The retry button shows the loading state from the event handler, not from inside the effect.
   const reload = useCallback(() => {
     setState({ status: 'loading' });
-    setAttempt((n) => n + 1);
-  }, []);
-  return { state, reload };
+    void read();
+  }, [read]);
+  return useMemo(() => ({ state, reload, read }), [state, reload, read]);
+}
+
+/** Failure or retry in one resource leaves the other two alone. */
+export function useCatalog(api: ApiClient) {
+  const samples = useCatalogResource(api.samples);
+  const operators = useCatalogResource(api.operators);
+  const server = useCatalogResource(api.limits);
+  const limits = server.state.status === 'ready' ? server.state.data : undefined;
+  const readLimits = server.read;
+  const confirmMedia = useCallback(async (request: RunRequest): Promise<boolean> => {
+    if (!limits || (request.reference && limits.mode !== 'local')) return false;
+    const latest = await readLimits();
+    return JSON.stringify(latest) === JSON.stringify(limits);
+  }, [limits, readLimits]);
+  return { samples, operators, server, limits, confirmMedia };
 }

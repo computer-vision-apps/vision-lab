@@ -152,6 +152,20 @@ def test_a_verified_file_is_hashed_once(model_dir: Path, monkeypatch: pytest.Mon
     assert models.ModelStore(None, store.register).available("labels") is False
 
 
+def test_missing_labels_after_verification_are_refused_before_queueing(model_dir: Path, client: TestClient) -> None:
+    store = models.store()
+    for name in ("mobilenetv2", "imagenet-labels"):
+        data = b"fixture asset"
+        store.register[name] = models.ModelEntry(name, name, hashlib.sha256(data).hexdigest(), len(data), 0, None)
+        (model_dir / name).write_bytes(data)
+        assert store.available(name)
+    (model_dir / store.register["imagenet-labels"].file).unlink()
+    response = submit(client, "nn_classify", {}, sample="shapes")
+    assert response.status_code == 503
+    assert response.json()["error"]["params"]["model"] == "imagenet-labels"
+    assert client.get("/api/v1/experiments").json() == []
+
+
 def test_the_register_lists_pinned_https_sources_with_licenses() -> None:
     data = json.loads((REPO_ROOT / "models" / "register.json").read_text(encoding="utf-8"))
     for entry in data["models"]:

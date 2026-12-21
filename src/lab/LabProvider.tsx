@@ -45,7 +45,7 @@ function useExperimentList(api: ApiClient) {
 }
 
 export function LabProvider({ api, children, pollMs }: Props): ReactNode {
-  const { state: catalog, reload } = useCatalog(api);
+  const { samples, operators, server, limits, confirmMedia } = useCatalog(api);
   const { experiments, listProblem, refreshExperiments } = useExperimentList(api);
   const [{ source, preset, current }, dispatch] = useReducer(shownReducer, NOTHING_SHOWN);
   const files = useRef(new Map<string, SourceChoice>());
@@ -60,22 +60,23 @@ export function LabProvider({ api, children, pollMs }: Props): ReactNode {
     },
     [refreshExperiments],
   );
-  const { state: run, run: start, cancel, reset } = useExperimentRun(api, { pollMs, onFinished });
+  const { state: run, run: start, cancel, reset } = useExperimentRun(api, { pollMs, onFinished, confirmMedia });
 
   const chooseSource = useCallback(
     (choice: SourceChoice): void => {
+      if (choice.kind === 'file' && !limits) return;
       dispatch({ type: 'choose', source: choice });
       void start({ ...LOAD_OPERATOR[mediaKind(choice)], repeats: 1, source: toRunSource(choice) });
     },
-    [start],
+    [limits, start],
   );
 
   const openExperiment = useCallback(
     (view: ExperimentView): void => {
       reset();
-      dispatch({ type: 'open', view, source: sourceOf(view, catalog, files.current) }); // Run uses what is on screen
+      dispatch({ type: 'open', view, source: sourceOf(view, samples.state, files.current) });
     },
-    [reset, catalog],
+    [reset, samples.state],
   );
 
   const runOperator = useCallback(
@@ -98,11 +99,11 @@ export function LabProvider({ api, children, pollMs }: Props): ReactNode {
 
   const value = useMemo<LabValue>(
     () => ({
-      api, catalog, reloadCatalog: reload, source, chooseSource, run, current, preset, runOperator,
+      api, samples, operators, server, limits, source, chooseSource, run, current, preset, runOperator,
       cancelRun: cancel, experiments, listProblem, refreshExperiments, removeExperiment, openExperiment,
     }),
     [
-      api, catalog, reload, source, chooseSource, run, current, preset, runOperator, cancel,
+      api, samples, operators, server, limits, source, chooseSource, run, current, preset, runOperator, cancel,
       experiments, listProblem, refreshExperiments, removeExperiment, openExperiment,
     ],
   );

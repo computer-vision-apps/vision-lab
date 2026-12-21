@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { useContent } from '../../content/context';
-import { formKey, useLab, type SourceChoice } from '../../lab/labContext';
+import { useLab, type SourceChoice } from '../../lab/labContext';
 import { NoResultYet, type Tab } from '../inspector/Inspector';
-import { OperatorPanel } from '../inspector/OperatorPanel';
 import { RunStatus } from '../inspector/RunStatus';
+import { SourceControls } from '../inspector/SourceControls';
 import { FrameExplorer } from './FrameExplorer';
 
 function sourceIsVideo(source: SourceChoice | null, currentKind: string | undefined): boolean {
@@ -21,7 +21,7 @@ function Progress(): ReactNode {
 
 export function VideoExplorer({ onNavigate }: { onNavigate: (tab: Tab) => void }): ReactNode {
   const { t } = useContent();
-  const { source, current, catalog, preset } = useLab();
+  const { source, current } = useLab();
   const isVideo = sourceIsVideo(source, current?.kind);
 
   if (!isVideo) {
@@ -44,19 +44,7 @@ export function VideoExplorer({ onNavigate }: { onNavigate: (tab: Tab) => void }
       </h2>
       <p>{t('video.intro')}</p>
       <div className="inspector-grid">
-        {source && catalog.status === 'ready' ? (
-          <OperatorPanel
-            key={formKey(source, preset)}
-            kind="video"
-            operators={catalog.operators.filter((op) => op.kind === 'video')}
-            suggestion={source.kind === 'sample' ? source.sample : null}
-            maxRepeats={catalog.limits.timingRepeats}
-          />
-        ) : (
-          <div className="card">
-            <p>{t('inspector.noSourceForRun')}</p>
-          </div>
-        )}
+        <SourceControls kind="video" />
         <div className="stack">
           <RunStatus />
           <Progress />
