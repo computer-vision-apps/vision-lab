@@ -17,6 +17,12 @@ TERMINAL: frozenset[str] = frozenset({"completed", "failed", "cancelled"})
 
 
 @dataclass(frozen=True)
+class ReferenceInput:
+    sha256: str
+    bytes: int
+
+
+@dataclass(frozen=True)
 class NewExperiment:
     kind: Kind
     operator: str
@@ -26,6 +32,7 @@ class NewExperiment:
     input_name: str
     input_sha256: str
     input_bytes: int
+    reference: ReferenceInput | None = None
 
 
 @dataclass

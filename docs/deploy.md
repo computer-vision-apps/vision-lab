@@ -1,11 +1,10 @@
 # Deploying the public demo
 
-This guide puts Vision Lab on the internet as a **public demo**: anyone can open it, nobody signs in, uploads are
-deleted after processing, and every page carries a banner saying so. It takes about 15 minutes once you have a
-server or an account.
+Use these steps to run Vision Lab as a **public demo**. Visitors can open it without an account and see a banner
+explaining where their files go.
 
-Neither target below has been deployed yet. The container image and the demo mode have been built and tested on
-one machine (see [Checked locally](#checked-locally)). Steps marked **not tested** have not been run.
+The container and the demo were tested on a local machine. The hosted commands, real DNS and public TLS
+certificate steps are **not tested**. [Local checks](#checked-locally).
 
 ## What demo mode does
 
@@ -25,9 +24,7 @@ Set `VISION_LAB_MODE=demo` and the server:
 The limits live in this one process. If you run several copies of the demo behind one address, each keeps its own
 counts, so the totals multiply.
 
-## Option A: a small Linux server with Docker Compose and Caddy (recommended)
-
-This is the better choice if you will host several portfolio apps: one server, one Caddy, one certificate per name.
+## Option A: a Linux server with Docker Compose and Caddy
 
 **You need:** a Linux server with 2 CPU cores and 4 GB of memory or more, Docker Engine with the Compose plugin, a
 domain name, and ports 80 and 443 open to the internet. Prices vary by provider; check them yourself.
@@ -82,9 +79,8 @@ strings, headers, cookies or uploads are logged.
 
 Spaces builds the repository's `Dockerfile` and runs it behind Hugging Face's own HTTPS proxy.
 
-**Check the price first.** Whether a Docker Space can run on free CPU hardware has to be checked when you deploy:
-community reports from 2026 say Docker Spaces may need a paid plan. Read the current Spaces pricing page before you
-start.
+**Check the plan first.** Review the current Docker Space creation requirements and hardware limits before opening
+an account. [Hugging Face Spaces hardware](https://huggingface.co/docs/hub/spaces-overview).
 
 1. Create a new Space, choose **Docker** as the SDK and a blank template.
 2. A Space reads its settings from a YAML block at the top of its own `README.md`. In your clone of the Space, copy
@@ -116,11 +112,13 @@ The image runs as an unprivileged user and writes only to `/tmp`.
 
 ## Checked locally
 
-All on 2026-11-29, Docker Engine 29.1.3 in WSL2. Full output: [evidence/container-and-demo.md](evidence/container-and-demo.md).
+The 2026-12-02 replay used Docker Engine 29.1.3 in WSL2. The hardened image passed and measured 202 MiB.
+The demo reached HTTP readiness in 2.78 s at 2 vCPU and a 4 GiB cap, with 54.49 MiB idle and 147.7 MiB after the
+sample smoke test. These are point readings from one local run. [Container checks](evidence/container-and-demo.md).
 
 | What | Result |
 |---|---|
 | `bash tools/verify_container.sh`: build, read-only unprivileged run, health, HTTP smoke test, clean stop | passed; image 202 MiB |
 | The demo without Caddy, `tools/smoke_demo.py --base-url http://127.0.0.1:8000` | passed: banner text served, foreign Host refused, no session for lookers, classifier ran, 7th run in a burst got 429 with `Retry-After` |
-| The demo behind Caddy with `VISION_LAB_DOMAIN=localhost` (Caddy's local certificate) | HTTPS works, HTTP redirects to HTTPS, the session cookie is `Secure` |
+| The demo behind Caddy with `VISION_LAB_DOMAIN=localhost` (Caddy's local certificate) | on 2026-11-29, HTTPS worked, HTTP redirected to HTTPS, and the session cookie was `Secure` |
 | Caddy with a real domain and certificate; Hugging Face Spaces | not run: needs a server, a domain or an account |

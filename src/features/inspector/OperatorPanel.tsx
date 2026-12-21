@@ -1,8 +1,9 @@
-import { useId, type FormEvent, type ReactNode } from 'react';
+import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import type { OperatorInfo, SampleInfo } from '../../api/schemas';
 import { useContent } from '../../content/context';
-import { useLab } from '../../lab/labContext';
+import { useLab, type LabValue } from '../../lab/labContext';
 import { ParamField } from './ParamField';
+import { ReferencePhotoField } from './ReferencePhotoField';
 import { useOperatorForm } from './useOperatorForm';
 
 interface Props {
@@ -15,14 +16,16 @@ interface Props {
 const GROUP_ORDER = ['pixels', 'filters', 'regions', 'geometry', 'hough', 'features', 'neural', 'video', 'flow'];
 type Form = ReturnType<typeof useOperatorForm>;
 
-function OperatorPicker({ operators, form }: { operators: readonly OperatorInfo[]; form: Form }): ReactNode {
+function OperatorPicker({ operators, selectedId, onChoose }: {
+  operators: readonly OperatorInfo[]; selectedId: string; onChoose: (id: string) => void;
+}): ReactNode {
   const { t, has } = useContent();
   const id = useId();
   const groups = GROUP_ORDER.map((group) => ({ group, items: operators.filter((op) => op.group === group) }));
   return (
     <div className="param">
       <label htmlFor={id}>{t('operatorPanel.operator')}</label>
-      <select id={id} value={form.selectedId} onChange={(e) => form.choose(e.target.value)}>
+      <select id={id} value={selectedId} onChange={(e) => onChoose(e.target.value)}>
         {groups
           .filter(({ items }) => items.length > 0)
           .map(({ group, items }) => (
@@ -146,34 +149,66 @@ function SuggestionButton({ sample, disabled, onClick }: SuggestionProps): React
   );
 }
 
-export function OperatorPanel({ kind, operators, suggestion, maxRepeats }: Props): ReactNode {
-  const { t } = useContent();
-  const { run, runOperator, preset } = useLab();
-  const headingId = useId();
-  const form = useOperatorForm(operators, suggestion, maxRepeats, preset); // the parent keys this panel by formKey
+function referenceLimit(id: string, { catalog, source }: LabValue): number | null {
+  if (id !== 'keypoints_homography' || catalog.status !== 'ready' || catalog.limits.mode !== 'local') return null;
+  return catalog.limits.imageBytes - (source?.kind === 'file' ? source.file.size : 0);
+}
+
+function usePanelForm({ kind, operators, suggestion, maxRepeats }: Props) {
+  const lab = useLab();
+  const [photo, setPhoto] = useState<File | null>(null);
+  const form = useOperatorForm(operators, suggestion, { maxRepeats, preset: lab.preset, hasReference: photo !== null });
   const { operator } = form;
-  const running = run.phase === 'running';
+  const photoLimit = referenceLimit(form.selectedId, lab);
+  const tooLarge = (photo?.size ?? 0) > (photoLimit ?? Infinity);
+  const running = lab.run.phase === 'running';
   const invalid = form.hasErrors || (kind === 'image' && !form.repeats.ok);
-  const canRun = operator !== undefined && !invalid && !running;
+  const canRun = !invalid && !tooLarge && !running;
+
+  const choose = (id: string): void => {
+    if (id !== form.selectedId) setPhoto(null);
+    form.choose(id);
+  };
 
   const repeats = form.repeats.ok ? form.repeats.value : 1;
   const submit = (event: FormEvent): void => {
     event.preventDefault();
-    if (operator && canRun) runOperator(operator.id, form.values, repeats);
+    if (!operator || !canRun) return;
+    lab.runOperator(operator.id, form.values, repeats, photo ?? undefined);
   };
   const trySuggestion = (): void => {
     const picked = form.applySuggestion();
-    if (picked) runOperator(picked.operatorId, picked.values, repeats); // the label names an action, so do it
+    if (picked) {
+      setPhoto(null);
+      lab.runOperator(picked.operatorId, picked.values, repeats);
+    }
   };
+  return { form, choose, photo, setPhoto, photoLimit, tooLarge, running, canRun, submit, trySuggestion };
+}
 
+export function OperatorPanel(props: Props): ReactNode {
+  const { t } = useContent();
+  const headingId = useId();
+  const { kind, operators, suggestion, maxRepeats } = props;
+  const {
+    form, choose, photo, setPhoto, photoLimit, tooLarge, running, canRun, submit, trySuggestion,
+  } = usePanelForm(props);
+  const { operator } = form;
   return (
     <form className="card stack" aria-labelledby={headingId} onSubmit={submit}>
       <h3 id={headingId}>{t('operatorPanel.heading')}</h3>
-      <OperatorPicker operators={operators} form={form} />
+      <OperatorPicker operators={operators} selectedId={form.selectedId} onChoose={choose} />
       {operator ? <OperatorHelp operatorId={operator.id} /> : null}
+      {photoLimit === null ? null : (
+        <ReferencePhotoField photo={photo} tooLarge={tooLarge} disabled={running} onPick={setPhoto} />
+      )}
       {operator ? <ParamFieldset operator={operator} form={form} /> : null}
       {kind === 'image' ? <RepeatsField form={form} max={maxRepeats} /> : null}
-      <ActionRow canRun={canRun} running={running} onReset={() => form.choose(form.selectedId)} />
+      <ActionRow
+        canRun={operator !== undefined && canRun}
+        running={running}
+        onReset={() => form.choose(form.selectedId)}
+      />
       {suggestion ? <SuggestionButton sample={suggestion} disabled={running} onClick={trySuggestion} /> : null}
     </form>
   );

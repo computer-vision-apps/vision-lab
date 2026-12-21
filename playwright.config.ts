@@ -21,7 +21,8 @@ export default defineConfig({
   webServer: {
     command: 'node tools/run-python.mjs -m vision_lab',
     url: `http://127.0.0.1:${PORT}/health/ready`,
-    env: { VISION_LAB_PORT: String(PORT), VISION_LAB_STATIC_DIR: 'dist' },
+    // Fresh browser contexts can leave sessions until expiry. Keep spare slots for the entire suite.
+    env: { VISION_LAB_PORT: String(PORT), VISION_LAB_STATIC_DIR: 'dist', VISION_LAB_MAX_SESSIONS: '64' },
     reuseExistingServer: false,
     timeout: 60_000,
   },

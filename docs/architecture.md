@@ -98,13 +98,16 @@ sequenceDiagram
   participant A as API
   participant S as Store
   participant W as Worker thread
-  B->>A: POST /api/v1/experiments (request JSON, and a file or a sampleId)
+  B->>A: POST /api/v1/experiments (request JSON, primary input, optional reference)
   A->>A: demo mode: rate and busy check, before reading the body
   A->>A: stream-limit the body, sniff the type, read dimensions from the header, validate settings
   A->>S: create (quota checks under the store lock)
   A-->>B: 202 experimentId
   A->>W: submit
   W->>W: decode, run the operator (timed, CPU budget), write PNG and .npy atomically
+  opt user presses Cancel
+    B->>A: POST /api/v1/experiments/{id}/cancel (after the run ID arrives)
+  end
   loop until finished
     B->>A: GET /api/v1/experiments/{id}
   end
@@ -137,7 +140,7 @@ change state need the header `X-Vision-Lab-Client: web` and a same-origin `Origi
 | `GET /api/v1/analysis/suites`, `POST /{id}/run`, `GET /{id}/export` | Comparison suites with known answers | 200; 429 while one runs |
 | `GET /metrics` | Prometheus text, only with `VISION_LAB_METRICS=on` (refused in demo mode) | 200 or 404 |
 
-**Start a run.** Request (multipart):
+**Start a run.** Example multipart request:
 
 ```text
 request = {"operator":"hough_circles","parameters":{"min_radius":15,"max_radius":40},"repeats":3,"sampleId":"coins"}
@@ -148,6 +151,17 @@ Response `202`, header `Location: /api/v1/experiments/491a8e4e…`:
 ```json
 {"experimentId": "491a8e4ebb03d149aa2e912c51bd28fe", "status": "queued"}
 ```
+
+In the local workbench, `operator: "keypoints_homography"` accepts a second multipart file part named
+`reference`. For example, set `sampleId: "strawberries-iso12800"` and attach `strawberries-iso125.jpg` in that part.
+When both photos are uploaded, their combined file bytes share the normal image limit. The existing streaming body
+cap still applies. Both photographs must pass the image signature and header-dimension checks before decoding.
+With a reference, RANSAC uses `features`, `ratio`, and `ransac_px`. Generated-view settings apply only when
+`reference` is absent. The demo and experimental authenticated endpoint reject the second file part.
+
+The finished result includes `alignmentFound`, inliers, and either the estimated matrix or `null`. For example, a
+pair without a reliable fit returns `"measurements": {"alignmentFound": false, "homographyEstimated": null, ...}`,
+with a picture of the attempted matches. The manifest adds `"reference": {"sha256": "...", "bytes": 480986}`.
 
 **Poll a run** (`GET /api/v1/experiments/{id}`, abridged):
 
@@ -179,6 +193,22 @@ A 429 also carries `Retry-After`, for example `{"code": "resource_limit", "param
 "retryAfter": 5}}`. A lesson whose model is missing answers 503 `model_missing` with `{"model": "yolox-nano"}`.
 All codes and their statuses are in [errors.py](../backend/src/vision_lab/errors.py).
 
+Other requests and illustrative responses (large response bodies are abbreviated):
+
+| Request | Response |
+|---|---|
+| `GET /health/live`, `GET /health/ready` | `{"status":"ok"}`; readiness also includes the sample and operator counts and named checks |
+| `GET /api/v1/operators` | `[{"id":"grayscale","kind":"image","group":"pixels","params":[]}]` (one entry) |
+| `GET /api/v1/samples`, `GET /api/v1/samples/gravel/file`, `GET /api/v1/samples/gravel/preview` | Sample records with `id: "gravel"` and provenance; original JPEG; PNG preview |
+| `GET /api/v1/limits` | `{"mode":"local","imageBytes":10485760,"retentionMinutes":30,...}` |
+| `GET /api/v1/experiments` | `[]` in a fresh browser |
+| `POST /api/v1/experiments/{id}/cancel`, `DELETE /api/v1/experiments/{id}` | 202 with the current run object (poll for the terminal state); 204 with an empty body |
+| `GET /api/v1/experiments/{id}/source?frame=0`, `GET /api/v1/experiments/{id}/output?frame=0` | `Content-Type: image/png` with the matching source or derived frame |
+| `GET /api/v1/experiments/{id}/histogram?layer=output`, `GET /api/v1/experiments/{id}/frames` | `{"bins":256,"total":76800,"channels":{...}}`; `[{"position":0,"index":0,"timeSeconds":0,"measurements":{...}}]` |
+| `GET /api/v1/experiments/{id}/manifest` | Attachment named `vision-lab-experiment-491a8e4e.json`, with `schemaVersion: 1` and the input hash |
+| `GET /api/v1/analysis/suites`, `POST /api/v1/analysis/suites/edges_vs_noise/run`, `GET /api/v1/analysis/suites/edges_vs_noise/export` | `[{"id":"edges_vs_noise","hasResult":false}]` (one entry); comparison tables and image data; the saved result as a JSON attachment |
+| `GET /metrics` with metrics enabled | Prometheus lines such as `vision_lab_sessions 0` |
+
 ## 6. Data model
 
 There is no database in the workbench and the demo. Everything lives in memory and in one temporary folder per server
@@ -187,7 +217,7 @@ process.
 | Record | Fields | Lifetime |
 |---|---|---|
 | Session | random token (cookie `vl_session`, HttpOnly, SameSite=Strict, Secure over HTTPS), folder id, last seen | until idle for the TTL (default 30 min) |
-| Experiment | id, operator, parameters, repeats, input source, name, SHA-256 and size, status, progress, measurements, timing, output digest, error | until deleted, idle for the TTL, or shutdown |
+| Experiment | id, operator, parameters, repeats, input source, SHA-256 and size, optional second file hash and size, status, progress, measurements, timing, output digest, error | until deleted, idle for the TTL, or shutdown |
 | Experiment files | `source.npy`, `output.npy` (stills, for O(1) pixel reads), `source.png`, `output.png`; video frames as PNG | same as the experiment |
 | Sample | `samples/manifest.json` schema 2: id, file, kind, size, SHA-256, origin, license, license URL, author, attribution, source, original SHA-1, suggested run | committed |
 | Model | `models/register.json`: id, file, URL, SHA-256, bytes, input size, preprocessing, license | committed; weights downloaded |
@@ -235,9 +265,13 @@ its file page and the original's SHA-1, strips metadata and records the attribut
 photos (welcome later), stock sites (licenses less clear). *Consequences:* real samples have no ground truth; the
 gallery says so.
 
-**ADR-8. A second view with a known homography (2026-11-29).** *Context:* the keypoint lesson needs two views and a way
-to score the estimate. *Decision:* make view B from A with a known homography, so the corner error is exact.
-*Alternative:* real photo pairs (no ground truth, parallax). *Consequences:* no parallax or real lighting change.
+**ADR-8. Generated views and separate photographs.** *Context:* the keypoint lesson needs both an exact reference
+and examples of real exposure and perspective changes. *Decision:* keep the generated pair, and allow a second
+image in the local workbench. The uploaded pair uses RANSAC with a minimum of 12 inliers and 35% agreement,
+and checks that the projected outline is bounded and convex before drawing a warp. These are plausibility checks
+and can still accept a wrong fit in a repeating pattern. *Alternative:* use only generated pairs, which provide
+known geometry while leaving out differences between captures. *Consequences:* real pairs expose matches and the
+fit, while only generated pairs expose corner error against a known answer.
 
 **ADR-9. onnxruntime on the CPU, weights not committed (2026-11-29).** *Decision:* MobileNetV2 (OpenCV Zoo) and
 YOLOX-Nano (official release), both Apache-2.0, listed with URL, SHA-256 and size in
@@ -281,6 +315,7 @@ mode anyone on the internet.
 | Data | Destination | Trigger | Retention |
 |---|---|---|---|
 | Uploaded picture or clip | The server only | Open or Run | memory; video in a scratch file while decoding; results until delete, TTL or shutdown |
+| Optional second photo | Local workbench server | Run | compressed bytes and decoded pixels in memory during the run; the result can show both photos and expires with the experiment |
 | Manifest | The user's downloads | Manifest button | the user's |
 | Language choice | Browser storage | Choosing a language | until cleared |
 | Model weights | Downloaded from Hugging Face and GitHub | `tools/download_models.py` or the image build, never by the running server | on disk |
@@ -322,10 +357,11 @@ Rollback is redeploying the previous image: nothing is stored, so there is no da
 |---|---|---|---|---|---|
 | Real photos and video | 8 to 12 licensed photos and one clip, credited, metadata-free; grouped in the gallery | `tools/import_real_samples.py`, `service/samples.py`, `features/gallery/` | done | `test_samples_config.py`, `App.gallery.test.tsx` | a license page could change later; the import tool re-checks it |
 | Real-photo notes | Operators explain what changes on photos | `vision-lab.model.json` (`operators.*.realPhotos`) | done | `App.lessons.test.tsx` | Spanish not reviewed by a native speaker |
-| Keypoints and homography | ORB, ratio test, RANSAC against least squares, DLT within 0.001 px of OpenCV | `core/homography.py` | done | `test_lesson_homography.py`, `App.lessons.test.tsx` | generated second view only |
-| Optical flow | Lucas–Kanade tracks and Farnebäck colours; exposure change shows the failure | `core/flow.py` | done | `test_lesson_flow.py`, `App.lessons.test.tsx` | measured on one clip |
+| Keypoints and homography | Compare RANSAC and least squares with generated geometry, then match or refuse a second photo | `core/homography.py`, `api/routes_experiments.py` | done locally | `test_lesson_homography.py`, `test_api_experiments.py`, `real-lessons.spec.ts` | overlapping, mostly flat scenes; no independently measured geometry |
+| Optical flow | Lucas–Kanade tracks and Farnebäck colours; exposure failure and distinct frame rate, CPU and wall time | `core/flow.py`, `tools/evaluate_lessons.py` | done locally | `test_lesson_flow.py`, `test_evaluate_lessons.py`, [lesson measurements](evidence/lessons.md) | measured on one real clip |
 | Hough transforms | Lines and circles with the texture failure case | `core/hough.py` | done | `test_lesson_hough.py` | defaults tuned on a few photos |
 | Neural networks | Preprocessing as numbers, softmax top 5, boxes before and after NMS, NumPy NMS equals OpenCV | `core/nn.py`, `core/catalog_neural.py`, `models.py` | done | `test_lesson_nn.py`, `App.lessons.test.tsx` | needs the models downloaded |
+| Gallery reflow and lessons | 20 samples reachable by keyboard at 320 px and 200% text in English and Spanish; photo and classifier exercised at 320 and 1280 px | `styles/layout.css`, `features/inspector/` | checked in Edge | `gallery-reflow.spec.ts`, `real-lessons.spec.ts` | physical phone, screen reader and native Spanish review pending |
 | Frozen service | Tests green, out of the README | `service/durable_store.py` and related | frozen | 32 service tests | the maintainer decides to keep or delete it |
 | Public demo | Admission before decode, TTL of 30 min or less, CPU budget, banner, Compose setup with Caddy | `service/admission.py`, `api/middleware.py`, `compose.yaml` | done locally | `test_demo_mode.py`, `App.demo.test.tsx`; container and Caddy runs | not deployed |
 | Documentation | README, user guide, architecture, testing, deploy | `docs/` | done | link and term checks (appendix B) | |
@@ -335,10 +371,11 @@ Rollback is redeploying the previous image: nothing is stored, so there is no da
 
 Measured results: [evidence/lessons.md](evidence/lessons.md) (lessons on real and synthetic samples),
 [evidence/RESULTS.md](evidence/RESULTS.md) (comparison suites and benchmarks), [evidence/container-and-demo.md](evidence/container-and-demo.md)
-(image and demo). Gate results per milestone are in the final report of each change and in [testing.md](testing.md).
+(image and demo). Test scenarios and manual checks are in [testing.md](testing.md).
 
 | Date | Command | Environment | Result |
 |---|---|---|---|
+| 2026-12-02 | `npm run check`, `node tools/check.mjs --e2e --audit --package`, and container smoke checks | Windows 11 / Edge; WSL2 with Docker 29.1.3 | Delivery checks and their scope are recorded in [checks.md](evidence/checks.md) and [container-and-demo.md](evidence/container-and-demo.md). |
 | 2026-11-29 | `node tools/check.mjs --e2e --audit --package` | Windows 11, Python 3.13.15, Node 22.13.1, Edge | all gates passed: 197 web tests, 621 backend tests (1 skipped), wheel clean install and HTTP smoke test, OSV audit 0 findings in 44 PyPI and 511 npm packages, 17 browser tests; see [evidence/checks.md](evidence/checks.md) |
 | 2026-11-29 | README quick start from a fresh clone | Windows 11, PowerShell | passed: server ready, 20 samples, CLI run |
 | 2026-11-29 | `bash tools/verify_container.sh` | WSL2, Docker 29.1.3 | passed; image 202 MiB |

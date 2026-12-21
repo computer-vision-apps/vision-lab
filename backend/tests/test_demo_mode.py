@@ -21,7 +21,7 @@ from vision_lab.service.admission import Admission
 from vision_lab.service.store import ExperimentStore
 from vision_lab.service.timing import CpuBudget
 
-from .conftest import submit, wait_for
+from .conftest import SAMPLES_DIR, submit, wait_for
 
 HOST = "127.0.0.1:8000"  # what the test client sends as Host
 PROXY = ip_network("10.0.0.0/8")
@@ -96,6 +96,18 @@ def test_the_token_bucket_refills_and_never_evicts_a_live_budget() -> None:
 @pytest.fixture
 def demo_client(make_client: Callable[..., TestClient]) -> Callable[..., TestClient]:
     return lambda **changes: make_client(demo(**changes))
+
+
+def test_demo_keeps_the_generated_pair_and_refuses_a_second_upload(demo_client: Callable[..., TestClient]) -> None:
+    client = demo_client()
+    photo = (SAMPLES_DIR / "cat.jpg").read_bytes()
+    refused = submit(client, "keypoints_homography", sample="shapes", reference=("cat.jpg", photo, "image/jpeg"))
+    assert refused.status_code == 400
+    accepted = submit(client, "keypoints_homography", sample="shapes")
+    assert accepted.status_code == 202
+    done = wait_for(client, accepted.json()["experimentId"])
+    assert done["status"] == "completed"
+    assert done["result"]["measurements"]["homographyTrue"]
 
 
 # Scenario [DEMO-02] (docs/testing.md)

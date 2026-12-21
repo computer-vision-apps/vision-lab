@@ -1,6 +1,7 @@
 {
-  "date": "2026-11-30",
+  "date": "2026-12-02",
   "repeats": 5,
+  "revision": "63047a5b894284c3d3cf374430bf02e068417363",
   "environment": {
     "python": "3.13.15",
     "numpy": "2.5.4",
@@ -8,7 +9,7 @@
     "platform": "Windows-11-10.0.26300-SP0",
     "machine": "Windows-11",
     "cpuCount": 16,
-    "cpu": "AMD Ryzen 7 7840HS (8 cores, 16 threads), 31 GB RAM",
+    "cpu": "AMD Ryzen 7 7840HS w/ Radeon 780M Graphics",
     "onnxruntime": "1.32.0",
     "cv2Threads": 16
   },
@@ -21,26 +22,32 @@
       "resizeMaxDiff": 1,
       "convolveMaxDiff": 0,
       "hough_lines": {
-        "medianMs": 1.55,
+        "medianMs": 1.96,
         "lines": 2
       },
       "hough_circles": {
-        "medianMs": 1.85,
+        "medianMs": 3.22,
         "circles": 0
       },
       "keypoints_homography": {
-        "medianMs": 8.19,
+        "medianMs": 16.67,
         "inliers": 7,
         "cornerErrorPx": 24.736,
         "dltVsOpenCvPx": "9.3e-07"
       },
       "nn_classify": {
-        "medianMs": 8.22,
+        "medianMs": 9.45,
         "top1": "envelope",
-        "probability": 0.444
+        "probability": 0.444,
+        "alternatives": [
+          "wall clock",
+          "rule",
+          "ping-pong ball",
+          "analog clock"
+        ]
       },
       "nn_detect": {
-        "medianMs": 15.98,
+        "medianMs": 16.94,
         "detections": 2,
         "nmsNumpyMatchesOpenCV": true,
         "labels": [
@@ -58,26 +65,32 @@
       "resizeMaxDiff": 1,
       "convolveMaxDiff": 0,
       "hough_lines": {
-        "medianMs": 1.03,
+        "medianMs": 2.68,
         "lines": 3
       },
       "hough_circles": {
-        "medianMs": 2.03,
+        "medianMs": 3.06,
         "circles": 0
       },
       "keypoints_homography": {
-        "medianMs": 8.78,
+        "medianMs": 13.22,
         "inliers": 58,
         "cornerErrorPx": 2.113,
         "dltVsOpenCvPx": "9.3e-07"
       },
       "nn_classify": {
-        "medianMs": 9.37,
+        "medianMs": 9.01,
         "top1": "matchstick",
-        "probability": 0.313
+        "probability": 0.313,
+        "alternatives": [
+          "maze",
+          "wall clock",
+          "parallel bars",
+          "walking stick"
+        ]
       },
       "nn_detect": {
-        "medianMs": 9.51,
+        "medianMs": 16.5,
         "detections": 0,
         "nmsNumpyMatchesOpenCV": true,
         "labels": []
@@ -93,26 +106,32 @@
       "resizeMaxDiff": 1,
       "convolveMaxDiff": 0,
       "hough_lines": {
-        "medianMs": 2.1,
+        "medianMs": 4.3,
         "lines": 0
       },
       "hough_circles": {
-        "medianMs": 2.62,
+        "medianMs": 5.5,
         "circles": 13
       },
       "keypoints_homography": {
-        "medianMs": 46.07,
+        "medianMs": 70.47,
         "inliers": 17,
         "cornerErrorPx": 3.324,
         "dltVsOpenCvPx": "9.3e-07"
       },
       "nn_classify": {
-        "medianMs": 8.95,
+        "medianMs": 8.4,
         "top1": "crossword puzzle",
-        "probability": 0.392
+        "probability": 0.392,
+        "alternatives": [
+          "book jacket",
+          "computer keyboard",
+          "doormat",
+          "cockroach"
+        ]
       },
       "nn_detect": {
-        "medianMs": 14.84,
+        "medianMs": 16.9,
         "detections": 0,
         "nmsNumpyMatchesOpenCV": true,
         "labels": []
@@ -128,26 +147,32 @@
       "resizeMaxDiff": 1,
       "convolveMaxDiff": 0,
       "hough_lines": {
-        "medianMs": 2.72,
+        "medianMs": 4.06,
         "lines": 15
       },
       "hough_circles": {
-        "medianMs": 2.4,
+        "medianMs": 3.86,
         "circles": 0
       },
       "keypoints_homography": {
-        "medianMs": 45.48,
+        "medianMs": 63.06,
         "inliers": 39,
         "cornerErrorPx": 1.083,
         "dltVsOpenCvPx": "2.4e-06"
       },
       "nn_classify": {
-        "medianMs": 9.36,
+        "medianMs": 9.54,
         "top1": "envelope",
-        "probability": 0.521
+        "probability": 0.521,
+        "alternatives": [
+          "wallet",
+          "pencil box",
+          "binder",
+          "tray"
+        ]
       },
       "nn_detect": {
-        "medianMs": 11.67,
+        "medianMs": 13.24,
         "detections": 0,
         "nmsNumpyMatchesOpenCV": true,
         "labels": []
@@ -163,26 +188,32 @@
       "resizeMaxDiff": 0,
       "convolveMaxDiff": 0,
       "hough_lines": {
-        "medianMs": 0.1,
+        "medianMs": 0.16,
         "lines": 0
       },
       "hough_circles": {
-        "medianMs": 0.23,
+        "medianMs": 0.24,
         "circles": 0
       },
       "keypoints_homography": {
-        "medianMs": 0.48,
+        "medianMs": 0.97,
         "inliers": 0,
         "cornerErrorPx": null,
         "dltVsOpenCvPx": "1.0e-07"
       },
       "nn_classify": {
-        "medianMs": 9.14,
+        "medianMs": 8.3,
         "top1": "digital clock",
-        "probability": 0.162
+        "probability": 0.162,
+        "alternatives": [
+          "ballpoint",
+          "microphone",
+          "strainer",
+          "hair spray"
+        ]
       },
       "nn_detect": {
-        "medianMs": 14.48,
+        "medianMs": 14.21,
         "detections": 0,
         "nmsNumpyMatchesOpenCV": true,
         "labels": []
@@ -198,26 +229,32 @@
       "resizeMaxDiff": 1,
       "convolveMaxDiff": 0,
       "hough_lines": {
-        "medianMs": 0.25,
+        "medianMs": 0.24,
         "lines": 0
       },
       "hough_circles": {
-        "medianMs": 0.36,
+        "medianMs": 0.41,
         "circles": 0
       },
       "keypoints_homography": {
-        "medianMs": 1.52,
+        "medianMs": 2.04,
         "inliers": 0,
         "cornerErrorPx": null,
         "dltVsOpenCvPx": "1.9e-06"
       },
       "nn_classify": {
-        "medianMs": 6.68,
+        "medianMs": 8.87,
         "top1": "table lamp",
-        "probability": 0.049
+        "probability": 0.049,
+        "alternatives": [
+          "dishwasher",
+          "lampshade",
+          "spotlight",
+          "radiator"
+        ]
       },
       "nn_detect": {
-        "medianMs": 11.12,
+        "medianMs": 15.02,
         "detections": 0,
         "nmsNumpyMatchesOpenCV": true,
         "labels": []
@@ -233,26 +270,32 @@
       "resizeMaxDiff": 1,
       "convolveMaxDiff": 0,
       "hough_lines": {
-        "medianMs": 18.37,
+        "medianMs": 24.7,
         "lines": 0
       },
       "hough_circles": {
-        "medianMs": 21.23,
+        "medianMs": 26.27,
         "circles": 4
       },
       "keypoints_homography": {
-        "medianMs": 50.47,
+        "medianMs": 60.08,
         "inliers": 361,
         "cornerErrorPx": 1.144,
         "dltVsOpenCvPx": "7.4e-06"
       },
       "nn_classify": {
-        "medianMs": 12.33,
+        "medianMs": 16.63,
         "top1": "envelope",
-        "probability": 0.087
+        "probability": 0.087,
+        "alternatives": [
+          "rubber eraser",
+          "parking meter",
+          "wing",
+          "tripod"
+        ]
       },
       "nn_detect": {
-        "medianMs": 14.48,
+        "medianMs": 16.69,
         "detections": 0,
         "nmsNumpyMatchesOpenCV": true,
         "labels": []
@@ -268,26 +311,32 @@
       "resizeMaxDiff": 1,
       "convolveMaxDiff": 0,
       "hough_lines": {
-        "medianMs": 66.05,
+        "medianMs": 100.77,
         "lines": 2
       },
       "hough_circles": {
-        "medianMs": 393.0,
+        "medianMs": 585.06,
         "circles": 726
       },
       "keypoints_homography": {
-        "medianMs": 74.81,
+        "medianMs": 98.37,
         "inliers": 390,
         "cornerErrorPx": 0.954,
         "dltVsOpenCvPx": "5.3e-06"
       },
       "nn_classify": {
-        "medianMs": 19.28,
+        "medianMs": 18.89,
         "top1": "dung beetle",
-        "probability": 0.55
+        "probability": 0.55,
+        "alternatives": [
+          "ant",
+          "acorn",
+          "ground beetle",
+          "wolf spider"
+        ]
       },
       "nn_detect": {
-        "medianMs": 13.78,
+        "medianMs": 23.08,
         "detections": 0,
         "nmsNumpyMatchesOpenCV": true,
         "labels": []
@@ -303,26 +352,32 @@
       "resizeMaxDiff": 1,
       "convolveMaxDiff": 0,
       "hough_lines": {
-        "medianMs": 55.38,
+        "medianMs": 73.06,
         "lines": 0
       },
       "hough_circles": {
-        "medianMs": 95.17,
+        "medianMs": 110.4,
         "circles": 0
       },
       "keypoints_homography": {
-        "medianMs": 47.35,
+        "medianMs": 56.52,
         "inliers": 317,
         "cornerErrorPx": 0.281,
         "dltVsOpenCvPx": "6.3e-06"
       },
       "nn_classify": {
-        "medianMs": 40.65,
+        "medianMs": 38.0,
         "top1": "strawberry",
-        "probability": 0.904
+        "probability": 0.904,
+        "alternatives": [
+          "pomegranate",
+          "pineapple",
+          "hip",
+          "banana"
+        ]
       },
       "nn_detect": {
-        "medianMs": 16.78,
+        "medianMs": 17.68,
         "detections": 4,
         "nmsNumpyMatchesOpenCV": true,
         "labels": [
@@ -341,26 +396,32 @@
       "resizeMaxDiff": 1,
       "convolveMaxDiff": 0,
       "hough_lines": {
-        "medianMs": 61.91,
+        "medianMs": 70.97,
         "lines": 0
       },
       "hough_circles": {
-        "medianMs": 91.89,
+        "medianMs": 128.83,
         "circles": 0
       },
       "keypoints_homography": {
-        "medianMs": 52.82,
+        "medianMs": 66.25,
         "inliers": 417,
         "cornerErrorPx": 0.348,
         "dltVsOpenCvPx": "6.3e-06"
       },
       "nn_classify": {
-        "medianMs": 41.9,
+        "medianMs": 45.43,
         "top1": "strawberry",
-        "probability": 0.996
+        "probability": 0.996,
+        "alternatives": [
+          "pineapple",
+          "pomegranate",
+          "fig",
+          "orange"
+        ]
       },
       "nn_detect": {
-        "medianMs": 20.72,
+        "medianMs": 21.17,
         "detections": 1,
         "nmsNumpyMatchesOpenCV": true,
         "labels": [
@@ -378,26 +439,32 @@
       "resizeMaxDiff": 1,
       "convolveMaxDiff": 0,
       "hough_lines": {
-        "medianMs": 53.2,
+        "medianMs": 74.91,
         "lines": 137
       },
       "hough_circles": {
-        "medianMs": 305.76,
+        "medianMs": 440.23,
         "circles": 405
       },
       "keypoints_homography": {
-        "medianMs": 62.35,
+        "medianMs": 76.44,
         "inliers": 399,
         "cornerErrorPx": 1.266,
         "dltVsOpenCvPx": "8.7e-06"
       },
       "nn_classify": {
-        "medianMs": 19.14,
+        "medianMs": 18.66,
         "top1": "bannister",
-        "probability": 0.203
+        "probability": 0.203,
+        "alternatives": [
+          "prison",
+          "steel arch bridge",
+          "greenhouse",
+          "fountain"
+        ]
       },
       "nn_detect": {
-        "medianMs": 13.27,
+        "medianMs": 18.47,
         "detections": 0,
         "nmsNumpyMatchesOpenCV": true,
         "labels": []
@@ -413,26 +480,32 @@
       "resizeMaxDiff": 1,
       "convolveMaxDiff": 0,
       "hough_lines": {
-        "medianMs": 7.55,
+        "medianMs": 8.44,
         "lines": 3
       },
       "hough_circles": {
-        "medianMs": 7.77,
+        "medianMs": 10.25,
         "circles": 7
       },
       "keypoints_homography": {
-        "medianMs": 31.07,
+        "medianMs": 39.3,
         "inliers": 299,
         "cornerErrorPx": 0.854,
         "dltVsOpenCvPx": "5.4e-06"
       },
       "nn_classify": {
-        "medianMs": 11.38,
+        "medianMs": 11.42,
         "top1": "envelope",
-        "probability": 0.431
+        "probability": 0.431,
+        "alternatives": [
+          "menu",
+          "face powder",
+          "packet",
+          "book jacket"
+        ]
       },
       "nn_detect": {
-        "medianMs": 11.03,
+        "medianMs": 15.42,
         "detections": 0,
         "nmsNumpyMatchesOpenCV": true,
         "labels": []
@@ -448,26 +521,32 @@
       "resizeMaxDiff": 1,
       "convolveMaxDiff": 0,
       "hough_lines": {
-        "medianMs": 22.7,
+        "medianMs": 32.82,
         "lines": 62
       },
       "hough_circles": {
-        "medianMs": 27.17,
+        "medianMs": 31.17,
         "circles": 23
       },
       "keypoints_homography": {
-        "medianMs": 54.11,
+        "medianMs": 64.3,
         "inliers": 278,
         "cornerErrorPx": 5.859,
         "dltVsOpenCvPx": "6.3e-06"
       },
       "nn_classify": {
-        "medianMs": 14.44,
+        "medianMs": 16.4,
         "top1": "crossword puzzle",
-        "probability": 0.805
+        "probability": 0.805,
+        "alternatives": [
+          "abacus",
+          "library",
+          "brass",
+          "maze"
+        ]
       },
       "nn_detect": {
-        "medianMs": 17.6,
+        "medianMs": 17.24,
         "detections": 0,
         "nmsNumpyMatchesOpenCV": true,
         "labels": []
@@ -483,26 +562,32 @@
       "resizeMaxDiff": 1,
       "convolveMaxDiff": 0,
       "hough_lines": {
-        "medianMs": 32.69,
+        "medianMs": 38.94,
         "lines": 40
       },
       "hough_circles": {
-        "medianMs": 26.43,
+        "medianMs": 35.27,
         "circles": 15
       },
       "keypoints_homography": {
-        "medianMs": 55.89,
+        "medianMs": 71.05,
         "inliers": 353,
         "cornerErrorPx": 0.62,
         "dltVsOpenCvPx": "5.3e-06"
       },
       "nn_classify": {
-        "medianMs": 17.02,
+        "medianMs": 17.22,
         "top1": "window screen",
-        "probability": 0.19
+        "probability": 0.19,
+        "alternatives": [
+          "shovel",
+          "bannister",
+          "manhole cover",
+          "spotlight"
+        ]
       },
       "nn_detect": {
-        "medianMs": 15.01,
+        "medianMs": 18.99,
         "detections": 0,
         "nmsNumpyMatchesOpenCV": true,
         "labels": []
@@ -518,26 +603,32 @@
       "resizeMaxDiff": 1,
       "convolveMaxDiff": 0,
       "hough_lines": {
-        "medianMs": 12.52,
+        "medianMs": 16.62,
         "lines": 9
       },
       "hough_circles": {
-        "medianMs": 21.93,
+        "medianMs": 31.32,
         "circles": 28
       },
       "keypoints_homography": {
-        "medianMs": 59.68,
+        "medianMs": 75.53,
         "inliers": 398,
         "cornerErrorPx": 2.206,
         "dltVsOpenCvPx": "7.9e-06"
       },
       "nn_classify": {
-        "medianMs": 14.89,
+        "medianMs": 14.84,
         "top1": "tiger cat",
-        "probability": 0.639
+        "probability": 0.639,
+        "alternatives": [
+          "tabby",
+          "Egyptian cat",
+          "plastic bag",
+          "lynx"
+        ]
       },
       "nn_detect": {
-        "medianMs": 18.26,
+        "medianMs": 17.42,
         "detections": 1,
         "nmsNumpyMatchesOpenCV": true,
         "labels": [
@@ -555,26 +646,32 @@
       "resizeMaxDiff": 1,
       "convolveMaxDiff": 0,
       "hough_lines": {
-        "medianMs": 28.31,
+        "medianMs": 42.59,
         "lines": 79
       },
       "hough_circles": {
-        "medianMs": 75.0,
+        "medianMs": 107.02,
         "circles": 169
       },
       "keypoints_homography": {
-        "medianMs": 47.9,
+        "medianMs": 61.18,
         "inliers": 371,
         "cornerErrorPx": 0.899,
         "dltVsOpenCvPx": "7.3e-06"
       },
       "nn_classify": {
-        "medianMs": 16.08,
+        "medianMs": 18.34,
         "top1": "breakwater",
-        "probability": 0.439
+        "probability": 0.439,
+        "alternatives": [
+          "suspension bridge",
+          "submarine",
+          "pier",
+          "dam"
+        ]
       },
       "nn_detect": {
-        "medianMs": 13.16,
+        "medianMs": 18.73,
         "detections": 7,
         "nmsNumpyMatchesOpenCV": true,
         "labels": [
@@ -594,26 +691,32 @@
       "resizeMaxDiff": 1,
       "convolveMaxDiff": 0,
       "hough_lines": {
-        "medianMs": 21.92,
+        "medianMs": 32.31,
         "lines": 47
       },
       "hough_circles": {
-        "medianMs": 60.25,
+        "medianMs": 76.3,
         "circles": 87
       },
       "keypoints_homography": {
-        "medianMs": 47.03,
+        "medianMs": 62.58,
         "inliers": 402,
         "cornerErrorPx": 1.856,
         "dltVsOpenCvPx": "7.3e-06"
       },
       "nn_classify": {
-        "medianMs": 13.06,
+        "medianMs": 14.46,
         "top1": "suspension bridge",
-        "probability": 0.39
+        "probability": 0.39,
+        "alternatives": [
+          "pier",
+          "dock",
+          "submarine",
+          "steel arch bridge"
+        ]
       },
       "nn_detect": {
-        "medianMs": 17.39,
+        "medianMs": 19.7,
         "detections": 2,
         "nmsNumpyMatchesOpenCV": true,
         "labels": [
@@ -627,51 +730,405 @@
   "videos": [
     {
       "sample": "moving-blob",
+      "sha256": "ea539d3b2217cacada6ebe798edd081468bc3820f5fd63311c54469d278291fb",
       "lesson": "video_motion",
-      "frames": 40,
+      "size": [
+        160,
+        120
+      ],
+      "sourceFrames": 120,
       "sourceFps": 30.0,
-      "medianMsPerFrame": 0.35,
-      "processedFps": 2471.0
+      "framesPerRun": 40,
+      "step": 3,
+      "repeats": 5,
+      "systemCpuPercent": 57.0,
+      "frameMsP50P95": [
+        0.534,
+        0.959
+      ],
+      "cpuSecondsP50P95": [
+        0.094,
+        0.153
+      ],
+      "passSecondsP50P95": [
+        0.046,
+        0.049
+      ],
+      "operatorFpsP50P95": [
+        1652.995,
+        1847.023
+      ],
+      "passFpsP50P95": [
+        862.645,
+        911.303
+      ],
+      "trials": [
+        {
+          "frames": 40,
+          "operatorWallMs": 22.597199960728176,
+          "cpuSeconds": 0.140625,
+          "wallSeconds": 0.04606480000074953
+        },
+        {
+          "frames": 40,
+          "operatorWallMs": 24.74969999457244,
+          "cpuSeconds": 0.046875,
+          "wallSeconds": 0.04636900000332389
+        },
+        {
+          "frames": 40,
+          "operatorWallMs": 21.433400033856742,
+          "cpuSeconds": 0.046875,
+          "wallSeconds": 0.043381900002714247
+        },
+        {
+          "frames": 40,
+          "operatorWallMs": 24.198499973863363,
+          "cpuSeconds": 0.09375,
+          "wallSeconds": 0.0470109999878332
+        },
+        {
+          "frames": 40,
+          "operatorWallMs": 26.087400008691475,
+          "cpuSeconds": 0.15625,
+          "wallSeconds": 0.04935790000308771
+        }
+      ]
     },
     {
       "sample": "moving-blob",
+      "sha256": "ea539d3b2217cacada6ebe798edd081468bc3820f5fd63311c54469d278291fb",
       "lesson": "flow_lucas_kanade",
-      "frames": 40,
+      "size": [
+        160,
+        120
+      ],
+      "sourceFrames": 120,
       "sourceFps": 30.0,
-      "medianMsPerFrame": 0.5,
-      "processedFps": 1868.7
+      "framesPerRun": 40,
+      "step": 3,
+      "repeats": 5,
+      "systemCpuPercent": 82.7,
+      "frameMsP50P95": [
+        0.795,
+        1.447
+      ],
+      "cpuSecondsP50P95": [
+        0.312,
+        0.634
+      ],
+      "passSecondsP50P95": [
+        0.061,
+        0.067
+      ],
+      "operatorFpsP50P95": [
+        1160.53,
+        1262.053
+      ],
+      "passFpsP50P95": [
+        656.087,
+        695.006
+      ],
+      "trials": [
+        {
+          "frames": 40,
+          "operatorWallMs": 34.4670000631595,
+          "cpuSeconds": 0.3125,
+          "wallSeconds": 0.062145699994289316
+        },
+        {
+          "frames": 40,
+          "operatorWallMs": 31.340899993665516,
+          "cpuSeconds": 0.703125,
+          "wallSeconds": 0.0583459000044968
+        },
+        {
+          "frames": 40,
+          "operatorWallMs": 34.51720000884961,
+          "cpuSeconds": 0.3125,
+          "wallSeconds": 0.060967500001424924
+        },
+        {
+          "frames": 40,
+          "operatorWallMs": 33.19190004549455,
+          "cpuSeconds": 0.203125,
+          "wallSeconds": 0.0573586999962572
+        },
+        {
+          "frames": 40,
+          "operatorWallMs": 40.99090000090655,
+          "cpuSeconds": 0.359375,
+          "wallSeconds": 0.0678260999993654
+        }
+      ]
     },
     {
       "sample": "moving-blob",
+      "sha256": "ea539d3b2217cacada6ebe798edd081468bc3820f5fd63311c54469d278291fb",
       "lesson": "flow_farneback",
-      "frames": 40,
+      "size": [
+        160,
+        120
+      ],
+      "sourceFrames": 120,
       "sourceFps": 30.0,
-      "medianMsPerFrame": 2.77,
-      "processedFps": 361.6
+      "framesPerRun": 40,
+      "step": 3,
+      "repeats": 5,
+      "systemCpuPercent": 44.4,
+      "frameMsP50P95": [
+        3.363,
+        4.637
+      ],
+      "cpuSecondsP50P95": [
+        0.156,
+        0.219
+      ],
+      "passSecondsP50P95": [
+        0.152,
+        0.181
+      ],
+      "operatorFpsP50P95": [
+        305.728,
+        310.291
+      ],
+      "passFpsP50P95": [
+        263.967,
+        269.41
+      ],
+      "trials": [
+        {
+          "frames": 40,
+          "operatorWallMs": 159.9984999629669,
+          "cpuSeconds": 0.21875,
+          "wallSeconds": 0.18760350000229664
+        },
+        {
+          "frames": 40,
+          "operatorWallMs": 130.7796000619419,
+          "cpuSeconds": 0.21875,
+          "wallSeconds": 0.153634600006626
+        },
+        {
+          "frames": 40,
+          "operatorWallMs": 128.45260005269665,
+          "cpuSeconds": 0.125,
+          "wallSeconds": 0.14800659999309573
+        },
+        {
+          "frames": 40,
+          "operatorWallMs": 130.83529999130405,
+          "cpuSeconds": 0.15625,
+          "wallSeconds": 0.15036729999701492
+        },
+        {
+          "frames": 40,
+          "operatorWallMs": 132.98300001770258,
+          "cpuSeconds": 0.15625,
+          "wallSeconds": 0.15153400000417605
+        }
+      ]
     },
     {
       "sample": "motorway-clip",
+      "sha256": "53ced82a984d40e2779f6bfa58e7b13bfd11d6d6f2753db26ed872c63c8303dd",
       "lesson": "video_motion",
-      "frames": 67,
+      "size": [
+        480,
+        270
+      ],
+      "sourceFrames": 200,
       "sourceFps": 25.0,
-      "medianMsPerFrame": 2.98,
-      "processedFps": 328.8
+      "framesPerRun": 67,
+      "step": 3,
+      "repeats": 5,
+      "systemCpuPercent": 54.2,
+      "frameMsP50P95": [
+        3.449,
+        4.573
+      ],
+      "cpuSecondsP50P95": [
+        0.469,
+        0.575
+      ],
+      "passSecondsP50P95": [
+        0.294,
+        0.299
+      ],
+      "operatorFpsP50P95": [
+        277.112,
+        283.507
+      ],
+      "passFpsP50P95": [
+        227.649,
+        234.719
+      ],
+      "trials": [
+        {
+          "frames": 67,
+          "operatorWallMs": 236.3199000537861,
+          "cpuSeconds": 0.4375,
+          "wallSeconds": 0.2895245999970939
+        },
+        {
+          "frames": 67,
+          "operatorWallMs": 236.3476000027731,
+          "cpuSeconds": 0.453125,
+          "wallSeconds": 0.2844459000043571
+        },
+        {
+          "frames": 67,
+          "operatorWallMs": 244.150600003195,
+          "cpuSeconds": 0.5,
+          "wallSeconds": 0.2943131999927573
+        },
+        {
+          "frames": 67,
+          "operatorWallMs": 246.64189991017338,
+          "cpuSeconds": 0.59375,
+          "wallSeconds": 0.2989568000048166
+        },
+        {
+          "frames": 67,
+          "operatorWallMs": 241.779600008158,
+          "cpuSeconds": 0.46875,
+          "wallSeconds": 0.29907900000398513
+        }
+      ]
     },
     {
       "sample": "motorway-clip",
+      "sha256": "53ced82a984d40e2779f6bfa58e7b13bfd11d6d6f2753db26ed872c63c8303dd",
       "lesson": "flow_lucas_kanade",
-      "frames": 67,
+      "size": [
+        480,
+        270
+      ],
+      "sourceFrames": 200,
       "sourceFps": 25.0,
-      "medianMsPerFrame": 1.52,
-      "processedFps": 641.3
+      "framesPerRun": 67,
+      "step": 3,
+      "repeats": 5,
+      "systemCpuPercent": 66.8,
+      "frameMsP50P95": [
+        2.217,
+        3.55
+      ],
+      "cpuSecondsP50P95": [
+        1.0,
+        1.059
+      ],
+      "passSecondsP50P95": [
+        0.208,
+        0.23
+      ],
+      "operatorFpsP50P95": [
+        416.985,
+        460.834
+      ],
+      "passFpsP50P95": [
+        321.893,
+        340.073
+      ],
+      "trials": [
+        {
+          "frames": 67,
+          "operatorWallMs": 160.67730003851466,
+          "cpuSeconds": 1.0,
+          "wallSeconds": 0.20814399998926092
+        },
+        {
+          "frames": 67,
+          "operatorWallMs": 168.60059995087795,
+          "cpuSeconds": 1.0625,
+          "wallSeconds": 0.2156909000041196
+        },
+        {
+          "frames": 67,
+          "operatorWallMs": 175.44140011887066,
+          "cpuSeconds": 1.046875,
+          "wallSeconds": 0.23396189999766648
+        },
+        {
+          "frames": 67,
+          "operatorWallMs": 145.15180002490524,
+          "cpuSeconds": 0.890625,
+          "wallSeconds": 0.19910959999833722
+        },
+        {
+          "frames": 67,
+          "operatorWallMs": 146.34379996277858,
+          "cpuSeconds": 0.890625,
+          "wallSeconds": 0.19650040000851732
+        }
+      ]
     },
     {
       "sample": "motorway-clip",
+      "sha256": "53ced82a984d40e2779f6bfa58e7b13bfd11d6d6f2753db26ed872c63c8303dd",
       "lesson": "flow_farneback",
-      "frames": 67,
+      "size": [
+        480,
+        270
+      ],
+      "sourceFrames": 200,
       "sourceFps": 25.0,
-      "medianMsPerFrame": 21.92,
-      "processedFps": 45.9
+      "framesPerRun": 67,
+      "step": 3,
+      "repeats": 5,
+      "systemCpuPercent": 51.4,
+      "frameMsP50P95": [
+        28.027,
+        33.645
+      ],
+      "cpuSecondsP50P95": [
+        2.453,
+        2.65
+      ],
+      "passSecondsP50P95": [
+        1.92,
+        2.318
+      ],
+      "operatorFpsP50P95": [
+        35.843,
+        39.082
+      ],
+      "passFpsP50P95": [
+        34.887,
+        37.95
+      ],
+      "trials": [
+        {
+          "frames": 67,
+          "operatorWallMs": 1705.1008999696933,
+          "cpuSeconds": 2.0,
+          "wallSeconds": 1.7542066000023624
+        },
+        {
+          "frames": 67,
+          "operatorWallMs": 1752.2433000413002,
+          "cpuSeconds": 2.453125,
+          "wallSeconds": 1.812135500003933
+        },
+        {
+          "frames": 67,
+          "operatorWallMs": 1869.2442999163177,
+          "cpuSeconds": 2.21875,
+          "wallSeconds": 1.9204609000007622
+        },
+        {
+          "frames": 67,
+          "operatorWallMs": 1971.3073000020813,
+          "cpuSeconds": 2.625,
+          "wallSeconds": 2.020283699996071
+        },
+        {
+          "frames": 67,
+          "operatorWallMs": 2314.257899983204,
+          "cpuSeconds": 2.65625,
+          "wallSeconds": 2.392905599990627
+        }
+      ]
     }
   ],
   "exposureJump": {
@@ -682,5 +1139,71 @@
     "lostBefore": 2,
     "lostAtJump": 91,
     "trackedBeforeJump": 137
-  }
+  },
+  "pairs": [
+    {
+      "source": "strawberries-iso12800",
+      "sourceSha256": "744c4f31b327ad2b75232fe7893c9533293f001df57eed4049c962d4642eedbd",
+      "reference": "strawberries-iso125",
+      "referenceSha256": "81fee292ca72de8a3b4c21349e82102f98bec04b63b9dcedcdb34e52b0969dcb",
+      "measurements": {
+        "alignmentFound": true,
+        "workSize": [
+          960,
+          640
+        ],
+        "referenceWorkSize": [
+          960,
+          640
+        ],
+        "keypointsA": 686,
+        "keypointsB": 950,
+        "pairsBeforeRatioTest": 686,
+        "matchesAfterRatioTest": 295,
+        "inliers": 281,
+        "inlierFraction": 0.9525,
+        "homographyEstimated": [
+          [
+            1.0006,
+            0.00174,
+            0.0951
+          ],
+          [
+            -0.00084,
+            1.0015,
+            1.05983
+          ],
+          [
+            -0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    {
+      "source": "strawberries-iso12800",
+      "sourceSha256": "744c4f31b327ad2b75232fe7893c9533293f001df57eed4049c962d4642eedbd",
+      "reference": "cat",
+      "referenceSha256": "7b31235cab79d667881f67b0d3fc926b3a9d9551705af9df40d394c89e565d42",
+      "measurements": {
+        "alignmentFound": false,
+        "workSize": [
+          960,
+          640
+        ],
+        "referenceWorkSize": [
+          799,
+          960
+        ],
+        "keypointsA": 686,
+        "keypointsB": 1000,
+        "pairsBeforeRatioTest": 686,
+        "matchesAfterRatioTest": 4,
+        "inliers": 4,
+        "inlierFraction": 1.0,
+        "homographyEstimated": null
+      }
+    }
+  ]
 }

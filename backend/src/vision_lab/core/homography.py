@@ -30,6 +30,9 @@ MAX_WORK_SIDE = 960  # larger pictures are scaled down first, so the lesson stay
 MAX_DRAWN_MATCHES = 150
 DLT_TOLERANCE = 1e-3  # agreement required between the NumPy DLT and OpenCV, in pixels, on noise-free points
 MIN_MATCHES = 4  # a homography has eight unknowns; each pair gives two equations
+MIN_PHOTO_INLIERS = 12  # a transform fitted to the minimum four pairs is too easy to obtain by chance
+MIN_PHOTO_AGREEMENT = 0.35
+MAX_PHOTO_PROJECTION = 4  # maximum projected corner distance, in units of the reference's longer side
 _INLIER = (60, 200, 60)
 _OUTLIER = (40, 40, 230)
 _TRUE = (255, 160, 0)
@@ -202,6 +205,27 @@ def estimate(matches: Matches, *, method: str, threshold: float) -> tuple[Matrix
     return f64(found), inliers
 
 
+def estimate_photos(
+    matches: Matches, source: Image, reference: Image, *, threshold: float,
+) -> tuple[Matrix | None, NDArray[np.bool_]]:
+    estimated, inliers = estimate(matches, method="ransac", threshold=threshold)
+    if estimated is None or inliers.sum() < MIN_PHOTO_INLIERS or inliers.mean() < MIN_PHOTO_AGREEMENT:
+        return None, inliers
+    corners = corners_of(source.shape[1], source.shape[0])
+    mapped = (estimated @ _homogeneous(corners).T).T
+    denominators = mapped[:, 2]
+    # A perspective horizon through the image makes its projected outline unbounded.
+    if not (np.all(denominators > 0) or np.all(denominators < 0)):
+        return None, inliers
+    with np.errstate(divide="ignore", invalid="ignore", over="ignore"):
+        outline = mapped[:, :2] / denominators[:, None]
+    if not np.all(np.abs(outline) <= MAX_PHOTO_PROJECTION * max(reference.shape[:2])):
+        return None, inliers
+    if not cv2.isContourConvex(outline.astype(np.float32)):
+        return None, inliers
+    return estimated, inliers
+
+
 def corner_error(estimated: Matrix | None, truth: Matrix, width: int, height: int) -> float | None:
     """Mean distance, in pixels of B, between where the estimate and the truth put A's four corners."""
     if estimated is None:
@@ -230,23 +254,32 @@ def _outline(canvas: Image, homography: Matrix, size: tuple[int, int], *, color:
 
 
 def lesson_picture(
-    a: Image, b: Image, *, matches: Matches, inliers: NDArray[np.bool_], estimated: Matrix | None, truth: Matrix
+    a: Image, b: Image, *, matches: Matches, inliers: NDArray[np.bool_], estimated: Matrix | None,
+    truth: Matrix | None,
 ) -> Image:
     """Two rows: A | B with the matches (green inliers, red outliers) and both outlines, then A warped onto B | the
     absolute difference between that warp and B (black where the two agree)."""
     height, width = a.shape[:2]
-    top = np.hstack([a, b])
+    target_height, target_width = b.shape[:2]
+    top = np.zeros((max(height, target_height), width + target_width, 3), dtype=np.uint8)
+    top[:height, :width] = a
+    top[:target_height, width:] = b
     step = max(1, len(matches.source) // MAX_DRAWN_MATCHES)
     for index in range(0, len(matches.source), step):
         start = tuple(int(v) for v in np.rint(matches.source[index]))
         end = (round(matches.target[index][0]) + width, round(matches.target[index][1]))
         cv2.line(top, start, end, _INLIER if inliers[index] else _OUTLIER, 1, cv2.LINE_AA)
-    _outline(top, truth, (width, height), color=_TRUE)
+    if truth is not None:
+        _outline(top, truth, (width, height), color=_TRUE)
     if estimated is None:
-        bottom = np.zeros_like(top)
-    else:
-        _outline(top, estimated, (width, height), color=_ESTIMATE)
-        warped = u8(cv2.warpPerspective(a, estimated, (width, height)))
-        blend = u8(cv2.addWeighted(warped, 0.5, b, 0.5, 0))
-        bottom = np.hstack([blend, u8(cv2.absdiff(warped, b))])
+        return top if truth is None else u8(np.vstack([top, np.zeros_like(top)]))
+    _outline(top, estimated, (width, height), color=_ESTIMATE)
+    warped = u8(cv2.warpPerspective(a, estimated, (target_width, target_height)))
+    blend = u8(cv2.addWeighted(warped, 0.5, b, 0.5, 0))
+    bottom = np.hstack([blend, u8(cv2.absdiff(warped, b))])
+    padding = abs(top.shape[1] - bottom.shape[1])
+    if top.shape[1] < bottom.shape[1]:
+        top = np.pad(top, ((0, 0), (0, padding), (0, 0)))
+    elif padding:
+        bottom = np.pad(bottom, ((0, 0), (0, padding), (0, 0)))
     return u8(np.vstack([top, bottom]))

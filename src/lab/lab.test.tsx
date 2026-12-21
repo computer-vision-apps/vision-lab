@@ -80,6 +80,22 @@ describe('useExperimentRun', () => {
     });
     expect(result.current.state.phase).toBe('cancelled');
   });
+
+  it('[RUN-04] remembers Cancel while the server is still accepting the input', async () => {
+    const base = makeFakeApi({ behavior: () => 'hang' });
+    const created = await base.createExperiment(request);
+    let returnId: (id: typeof created) => void = () => undefined;
+    const api = { ...base, createExperiment: () => new Promise<typeof created>((resolve) => { returnId = resolve; }) };
+    const { result } = renderHook(() => useExperimentRun(api, { pollMs: 1 }));
+    let pending = Promise.resolve();
+    act(() => { pending = result.current.run(request); });
+    act(() => result.current.cancel());
+    expect(result.current.state).toMatchObject({ phase: 'running', cancelling: true });
+    expect(base.cancel).not.toHaveBeenCalled();
+    await act(async () => { returnId(created); await pending; });
+    expect(base.cancel).toHaveBeenCalledExactlyOnceWith(created.experimentId);
+    expect(result.current.state.phase).toBe('cancelled');
+  });
 });
 
 describe('describeError', () => {

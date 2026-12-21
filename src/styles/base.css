@@ -43,6 +43,7 @@ input,
 select {
   font: inherit;
   color: inherit;
+  max-inline-size: 100%;
 }
 
 /* A select is as wide as its longest option; long operation names must not widen the page at 320 px. */
@@ -60,6 +61,7 @@ input[type='file'] {
 
 button {
   cursor: pointer;
+  overflow-wrap: anywhere;
   padding: var(--space-2) var(--space-4);
   border: 1px solid var(--border);
   border-radius: var(--radius);

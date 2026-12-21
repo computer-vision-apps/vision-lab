@@ -9,7 +9,11 @@ export default defineConfig({
     host: '127.0.0.1',
     port: 5173,
     strictPort: true,
-    proxy: { '/api': API_TARGET, '/health': API_TARGET },
+    // Forward the browser's Host so the API can check it against Origin on writes.
+    proxy: {
+      '/api': { target: API_TARGET, changeOrigin: false },
+      '/health': { target: API_TARGET, changeOrigin: false },
+    },
   },
   build: { outDir: 'dist', sourcemap: false },
   test: {

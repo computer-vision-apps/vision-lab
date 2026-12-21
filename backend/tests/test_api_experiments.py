@@ -8,9 +8,10 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import pytest
 from fastapi.testclient import TestClient
 
-from vision_lab.config import Settings
+from vision_lab.config import Limits, Settings
 from vision_lab.service.pipelines import array_digest
 
 from .conftest import SAMPLES_DIR, submit, wait_for
@@ -24,6 +25,55 @@ def run_sample(client: TestClient, operator: str, parameters: dict | None = None
     created = submit(client, operator, parameters, sample=sample)
     assert created.status_code == 202, created.text
     return wait_for(client, created.json()["experimentId"])
+
+
+@pytest.mark.parametrize(("sample", "filename", "aligned"), [
+    ("strawberries-iso12800", "strawberries-iso125.jpg", True),
+    ("strawberries-iso12800", "cat.jpg", False),
+])
+def test_match_independent_photographs(client: TestClient, sample: str, filename: str, aligned: bool) -> None:
+    data = (SAMPLES_DIR / filename).read_bytes()
+    created = submit(client, "keypoints_homography", sample=sample, reference=(filename, data, "image/jpeg"))
+    assert created.status_code == 202, created.text
+    done = wait_for(client, created.json()["experimentId"])
+    assert done["status"] == "completed", done["error"]
+    measurements = done["result"]["measurements"]
+    assert measurements["alignmentFound"] is aligned
+    assert (measurements["homographyEstimated"] is not None) is aligned
+    assert "homographyTrue" not in measurements
+    assert "cornerErrorPx" not in measurements
+    base = f"/api/v1/experiments/{done['experimentId']}"
+    manifest = client.get(f"{base}/manifest").json()
+    assert manifest["reference"] == {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
+    output = decode(client.get(f"{base}/output").content)
+    assert output.shape[:2] == ((1280, 1920) if aligned else (960, 1759))
+
+
+def test_reference_must_be_an_image_for_the_matching_lesson(client: TestClient) -> None:
+    picture = (SAMPLES_DIR / "cat.jpg").read_bytes()
+    unexpected = submit(client, "identity", sample="shapes", reference=("cat.jpg", picture, "image/jpeg"))
+    assert unexpected.status_code == 400
+    clip = (SAMPLES_DIR / "moving-blob.mp4").read_bytes()
+    wrong_type = submit(client, "keypoints_homography", sample="shapes", reference=("cat.jpg", clip, "image/jpeg"))
+    assert wrong_type.status_code == 415
+    assert client.get("/api/v1/experiments").json() == []
+
+
+def test_pair_uploads_share_the_image_byte_limit(make_client) -> None:
+    data = (SAMPLES_DIR / "cat.jpg").read_bytes()
+    client = make_client(Settings(limits=Limits(max_image_bytes=len(data) * 2 - 1)))
+    file = ("cat.jpg", data, "image/jpeg")
+    refused = submit(client, "keypoints_homography", file=file, reference=file)
+    assert refused.status_code == 413
+    assert client.get("/api/v1/experiments").json() == []
+
+
+def test_duplicate_primary_upload_is_rejected(client: TestClient) -> None:
+    picture = ("cat.jpg", (SAMPLES_DIR / "cat.jpg").read_bytes(), "image/jpeg")
+    request = (None, json.dumps({"operator": "keypoints_homography", "repeats": 1}))
+    refused = client.post("/api/v1/experiments", files=[("request", request), ("file", picture), ("file", picture)])
+    assert refused.status_code == 400
+    assert client.get("/api/v1/experiments").json() == []
 
 
 def test_health_catalog_and_samples(client: TestClient) -> None:

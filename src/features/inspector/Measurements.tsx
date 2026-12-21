@@ -52,20 +52,22 @@ function classify(key: string, value: unknown, describe: Describe): Entry | null
 function Matrix({ rows, caption }: { rows: number[][]; caption: string }): ReactNode {
   const { formatNumber } = useContent();
   return (
-    <table className="matrix" style={{ width: 'auto' }}>
-      <caption>{caption}</caption>
-      <tbody>
-        {rows.map((row, i) => (
-          <tr key={i}>
-            {row.map((n, j) => (
-              <td key={j} className="num">
-                {formatNumber(n)}
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div className="scroll-x">
+      <table className="matrix">
+        <caption>{caption}</caption>
+        <tbody>
+          {rows.map((row, i) => (
+            <tr key={i}>
+              {row.map((n, j) => (
+                <td key={j} className="num">
+                  {formatNumber(n)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

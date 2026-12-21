@@ -36,7 +36,7 @@ export interface LabValue {
   readonly current: ExperimentView | null;
   /** Settings to start the operator form with after a result was reopened; null for a freshly chosen source. */
   readonly preset: FormPreset | null;
-  readonly runOperator: (operatorId: string, parameters: ParamValues, repeats: number) => void;
+  readonly runOperator: (operatorId: string, parameters: ParamValues, repeats: number, reference?: File) => void;
   readonly cancelRun: () => void;
   readonly experiments: readonly ExperimentView[];
   /** Why the last refresh of `experiments` failed; null when the list is as current as the server's answer. */
