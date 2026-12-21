@@ -1,17 +1,18 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { ExperimentView } from '../../api/schemas';
 import { useContent } from '../../content/context';
 import { useLab } from '../../lab/labContext';
 import { Histogram } from './Histogram';
 import { ImagePane } from './ImagePane';
 import { Measurements } from './Measurements';
-import { PixelControls } from './PixelControls';
+import { PixelControls, type ComparisonLayout } from './PixelControls';
 import { PixelReadout } from './PixelReadout';
 import { TimingPanel } from './TimingPanel';
 import { useInspectorView } from './useInspectorView';
 
 function InfoCard({ view }: { view: ExperimentView }): ReactNode {
   const { t, has, formatNumber } = useContent();
+  const { api } = useLab();
   const { input } = view;
   const known = input.source === 'sample' && has(`samples.${input.name}.title`);
   return (
@@ -31,6 +32,7 @@ function InfoCard({ view }: { view: ExperimentView }): ReactNode {
         <dt>{t('info.sha256')}</dt>
         <dd className="mono">{input.sha256}</dd>
       </dl>
+      <a href={api.manifestUrl(view.experimentId)} download>{t('info.downloadManifest')}</a>
     </section>
   );
 }
@@ -40,6 +42,7 @@ export function InspectorResults({ current }: { current: ExperimentView }): Reac
   const { t, has } = useContent();
   const { api } = useLab();
   const view = useInspectorView();
+  const [layout, setLayout] = useState<ComparisonLayout>('both');
   const operator = has(`operators.${current.operator}.name`) ? t(`operators.${current.operator}.name`) : current.operator;
   const known = has(`samples.${current.input.name}.title`) && current.input.source === 'sample';
   const name = known ? t(`samples.${current.input.name}.title`) : t('inspector.uploadName');
@@ -47,7 +50,18 @@ export function InspectorResults({ current }: { current: ExperimentView }): Reac
 
   return (
     <>
-      <div className="panes">
+      <PixelControls
+        layer={view.layer}
+        cursor={view.here}
+        max={view.size}
+        zoom={view.zoom}
+        layout={layout}
+        onLayout={setLayout}
+        onLayer={view.setLayer}
+        onCursor={(c) => view.pick(view.layer, c)}
+        onZoom={view.setZoom}
+      />
+      <div className="panes" data-layout={layout}>
         <ImagePane
           {...pane}
           layer="source"
@@ -55,6 +69,7 @@ export function InspectorResults({ current }: { current: ExperimentView }): Reac
           alt={t('inspector.sourceAlt', { name })}
           heading={t('inspector.source')}
           selected={view.layer === 'source'}
+          hidden={layout === 'single' && view.layer !== 'source'}
         />
         <ImagePane
           {...pane}
@@ -63,25 +78,26 @@ export function InspectorResults({ current }: { current: ExperimentView }): Reac
           alt={t('inspector.outputAlt', { operator, name })}
           heading={t('inspector.output', { operator })}
           selected={view.layer === 'output'}
+          hidden={layout === 'single' && view.layer !== 'output'}
         />
       </div>
-      <PixelControls
-        layer={view.layer}
-        cursor={view.here}
-        max={view.size}
-        zoom={view.zoom}
-        onLayer={view.setLayer}
-        onCursor={(c) => view.pick(view.layer, c)}
-        onZoom={view.setZoom}
-      />
       <PixelReadout api={api} experimentId={current.experimentId} layer={view.layer} x={view.here.x} y={view.here.y} />
-      {current.result?.measurements['alignmentFound'] === false ? (
-        <p className="banner" role="status">{t('matching.insufficient')}</p>
-      ) : null}
+      <ResultExplanation current={current} />
       {current.result ? <Measurements measurements={current.result.measurements} /> : null}
       {current.result ? <TimingPanel timing={current.result.timing} /> : null}
       <Histogram api={api} experimentId={current.experimentId} layer={view.layer} />
       <InfoCard view={current} />
     </>
   );
+}
+
+function ResultExplanation({ current }: { current: ExperimentView }): ReactNode {
+  const { t } = useContent();
+  if (current.result?.measurements['alignmentFound'] === false) {
+    return <p className="banner" role="status">{t('matching.insufficient')}</p>;
+  }
+  if (current.operator === 'contours' && current.result) {
+    return <p>{t('measure.contourResult')}</p>;
+  }
+  return null;
 }

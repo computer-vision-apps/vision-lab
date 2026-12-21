@@ -40,10 +40,16 @@ for (const width of [320, 1280]) {
       const creation = page.waitForResponse((res) => res.url().endsWith('/api/v1/experiments') && res.request().method() === 'POST');
       await page.keyboard.press('Enter');
 
-      if ((await creation).status() === 503) {
-        await expect(page.getByRole('alert')).toContainText(text['errors.model_missing'].replace('{model}', 'mobilenetv2'));
+      const response = await creation;
+      const expectedMissing = process.env.VISION_LAB_EXPECTED_MISSING_MODEL;
+      if (expectedMissing) expect(response.status()).toBe(503);
+      if (response.status() === 503) {
+        await expect(page.getByRole('alert')).toContainText(
+          text['errors.model_missing'].replace('{model}', expectedMissing ?? 'mobilenetv2'),
+        );
       } else {
         await expect(page.getByText(classified, { exact: true })).toBeVisible();
+        await expect(page.getByText(text['measure.classifierInterpretation'])).toBeVisible();
         const top = page.getByRole('table', { name: text['measure.top5.caption'] });
         await expect(top.getByRole('row')).toHaveCount(6);
         await expect(top.getByRole('row').nth(1)).toContainText('dung beetle');

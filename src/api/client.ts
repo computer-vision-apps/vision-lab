@@ -44,9 +44,9 @@ export interface PixelQuery {
 }
 
 export interface ApiClient {
-  limits(signal?: AbortSignal): Promise<Limits>;
-  operators(signal?: AbortSignal): Promise<OperatorInfo[]>;
-  samples(signal?: AbortSignal): Promise<SampleInfo[]>;
+  limits(this: void, signal?: AbortSignal): Promise<Limits>;
+  operators(this: void, signal?: AbortSignal): Promise<OperatorInfo[]>;
+  samples(this: void, signal?: AbortSignal): Promise<SampleInfo[]>;
   createExperiment(request: RunRequest, signal?: AbortSignal): Promise<{ experimentId: string }>;
   experiment(id: string, signal?: AbortSignal): Promise<ExperimentView>;
   experiments(signal?: AbortSignal): Promise<ExperimentView[]>;
@@ -106,8 +106,9 @@ function makeTransport(fetchImpl: typeof fetch) {
     }
   }
 
-  const getJson = async <S extends z.ZodType>(path: string, schema: S, signal?: AbortSignal): Promise<z.infer<S>> =>
-    parse(await send(path, { signal }), schema);
+  const getJson = async <S extends z.ZodType>(
+    path: string, schema: S, signal?: AbortSignal, cache?: RequestCache,
+  ): Promise<z.infer<S>> => parse(await send(path, { signal, cache }), schema);
 
   return { send, parse, getJson };
 }
@@ -126,7 +127,7 @@ export function createApiClient(fetchImpl: typeof fetch = (...args) => fetch(...
   const { send, parse, getJson } = makeTransport(fetchImpl);
   const experimentPath = (id: string): string => `/api/v1/experiments/${enc(id)}`;
   return {
-    limits: (signal) => getJson('/api/v1/limits', limitsSchema, signal),
+    limits: (signal) => getJson('/api/v1/limits', limitsSchema, signal, 'no-store'),
     operators: (signal) => getJson('/api/v1/operators', z.array(operatorSchema), signal),
     samples: (signal) => getJson('/api/v1/samples', z.array(sampleSchema), signal),
     createExperiment: async (request, signal) =>

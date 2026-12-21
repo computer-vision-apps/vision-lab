@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 import type { ApiClient } from '../api/client';
-import type { ExperimentView, ParamValues, SampleInfo } from '../api/schemas';
-import type { CatalogState } from './useCatalog';
+import type { ExperimentView, Limits, OperatorInfo, ParamValues, SampleInfo } from '../api/schemas';
+import type { CatalogResource } from './useCatalog';
 import type { RunState } from './useExperimentRun';
 
 export type SourceChoice =
@@ -26,8 +26,10 @@ export function formKey(source: SourceChoice, preset: FormPreset | null): string
 
 export interface LabValue {
   readonly api: ApiClient;
-  readonly catalog: CatalogState;
-  readonly reloadCatalog: () => void;
+  readonly samples: CatalogResource<readonly SampleInfo[]>;
+  readonly operators: CatalogResource<readonly OperatorInfo[]>;
+  readonly server: CatalogResource<Limits>;
+  readonly limits: Limits | undefined;
   /** The input that Run uses. Opening a result from Results switches to that result's input when it is known. */
   readonly source: SourceChoice | null;
   readonly chooseSource: (source: SourceChoice) => void;

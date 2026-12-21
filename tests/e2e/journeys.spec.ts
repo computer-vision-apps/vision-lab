@@ -64,7 +64,7 @@ test('[RES-03] going back to a picture result while a video is open shows it, an
   await nav(page, 'Results');
   await expect(page.getByRole('table', { name: '4 results in this browser' })).toBeVisible();
   await expect(page.locator('tbody tr').first()).toContainText('Shapes on a gradient'); // newest first: the picture
-  await page.screenshot({ path: 'docs/screenshots/results.png', fullPage: true }); // used by docs/user-guide.md
+  await page.screenshot({ path: test.info().outputPath('results.png'), fullPage: true });
   expect(watch.problems).toEqual([]);
 });
 
@@ -94,9 +94,14 @@ test('[UPL-05] a file that is not really a picture is refused with a sentence, a
   await expect(page.getByRole('alert')).toContainText('This kind of file is not supported.');
   await expect(page.getByText('No result to show yet. Choose an operation and press Run.')).toBeVisible();
   await expect(page.getByText('Waiting for the first result…')).toHaveCount(0);
-  await page.screenshot({ path: 'docs/screenshots/refused-file.png' }); // used by docs/user-guide.md
+  await page.screenshot({ path: test.info().outputPath('refused-file.png') });
   await nav(page, 'Results');
   await expect(page.getByText(/No results yet/)).toBeVisible();
+  await nav(page, 'Gallery');
+  await picker(page).setInputFiles('samples/shapes.png');
+  await page.getByRole('button', { name: 'Open in the inspector' }).click();
+  await expect(page.getByText('Finished: No change (copy).')).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveCount(0);
   // the refusal itself is the only thing the browser reported
   expect(watch.problems.length).toBeGreaterThan(0);
   expect(watch.problems.filter((p) => !/415/.test(p))).toEqual([]);

@@ -169,13 +169,13 @@ describe('inspector', () => {
       const source = screen.getByRole('button', { name: /^Source\./ });
       const image = source.querySelector('img') as HTMLImageElement;
       image.getBoundingClientRect = () => ({ left: 100, top: 50, width: 640, height: 480, right: 740, bottom: 530, x: 100, y: 50, toJSON: () => ({}) });
-      fireEvent.click(source, { clientX: 100 + 2 * 33, clientY: 50 + 2 * 21 });
+      fireEvent.click(source, { detail: 1, clientX: 100 + 2 * 33, clientY: 50 + 2 * 21 });
       expect(screen.getByLabelText('Pixel X (from the left)')).toHaveValue(33);
       expect(screen.getByLabelText('Pixel Y (from the top)')).toHaveValue(21);
       expect(screen.getByRole('radio', { name: 'Source' })).toBeChecked();
       expect(screen.getByTestId('marker-source')).toBeInTheDocument();
       expect(screen.queryByTestId('marker-output')).not.toBeInTheDocument();
-      fireEvent.click(source, { clientX: 5000, clientY: -500 }); // outside the picture: clamped, never an error
+      fireEvent.click(source, { detail: 1, clientX: 5000, clientY: -500 }); // outside the picture: clamped, never an error
       expect(screen.getByLabelText('Pixel X (from the left)')).toHaveValue(319);
       expect(screen.getByLabelText('Pixel Y (from the top)')).toHaveValue(0);
       await user.click(screen.getByRole('radio', { name: 'Result' }));
@@ -185,9 +185,9 @@ describe('inspector', () => {
       fireEvent.change(x, { target: { value: '-4' } });
       expect(x).toHaveValue(0);
       await user.selectOptions(screen.getByLabelText('Zoom'), '4');
-      expect(source.querySelector('img')).toHaveStyle({ width: '1280px' });
+      expect(source.querySelector('.pane-picture')).toHaveStyle({ width: '1280px' });
       await user.selectOptions(screen.getByLabelText('Zoom'), 'fit');
-      expect(source.querySelector('img')).toHaveStyle({ width: '100%' });
+      expect(source.querySelector('.pane-picture')).toHaveStyle({ width: '100%' });
     });
 
     it('[PIX-02] ignores clicks before the picture has loaded or has no size', async () => {
@@ -199,7 +199,7 @@ describe('inspector', () => {
       expect(screen.getByLabelText('Pixel X (from the left)')).toHaveValue(0);
       loadPaneImages();
       (result.querySelector('img') as HTMLImageElement).getBoundingClientRect = () => ({ left: 0, top: 0, width: 0, height: 0, right: 0, bottom: 0, x: 0, y: 0, toJSON: () => ({}) });
-      fireEvent.click(result, { clientX: 10, clientY: 10 });
+      fireEvent.click(result, { detail: 1, clientX: 10, clientY: 10 });
       expect(screen.getByLabelText('Pixel X (from the left)')).toHaveValue(160);
     });
 

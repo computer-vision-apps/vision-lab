@@ -42,11 +42,20 @@ function useFocusHeading(tab: Tab): void {
   }, [tab]);
 }
 
-/** In demo mode, a notice above every section that the server is public and keeps nothing. */
-function DemoBanner(): ReactNode {
+function ServerNotice(): ReactNode {
   const { t } = useContent();
-  const { catalog } = useLab();
-  if (catalog.status !== 'ready' || catalog.limits.mode !== 'demo') return null;
+  const { server, limits } = useLab();
+  if (server.state.status === 'loading') {
+    return <StatusMessage kind="info">{t('server.loading')}</StatusMessage>;
+  }
+  if (server.state.status === 'error') {
+    return (
+      <StatusMessage kind="error" action={{ label: t('server.retry'), onClick: server.reload }}>
+        {t('server.unavailable')}
+      </StatusMessage>
+    );
+  }
+  if (limits?.mode !== 'demo') return null;
   return (
     <p className="demo-banner" role="note">
       {t('demo.banner')}
@@ -61,7 +70,6 @@ export function App(): ReactNode {
 
   return (
     <>
-      <DemoBanner />
       <a
         className="skip-link"
         href="#main"
@@ -72,6 +80,7 @@ export function App(): ReactNode {
       >
         {t('app.skip')}
       </a>
+      <ServerNotice />
       <header className="app-header">
         <div>
           <h1>{t('app.title')}</h1>

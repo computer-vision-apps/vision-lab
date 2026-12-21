@@ -3,11 +3,15 @@ import type { Layer } from '../../api/schemas';
 import { useContent } from '../../content/context';
 import type { Cursor, Zoom } from './ImagePane';
 
+export type ComparisonLayout = 'both' | 'single';
+
 interface Props {
   readonly layer: Layer;
   readonly cursor: Cursor;
   readonly max: { readonly width: number; readonly height: number };
   readonly zoom: Zoom;
+  readonly layout?: ComparisonLayout;
+  readonly onLayout?: (layout: ComparisonLayout) => void;
   readonly onLayer: (layer: Layer) => void;
   readonly onCursor: (cursor: Cursor) => void;
   readonly onZoom: (zoom: Zoom) => void;
@@ -16,7 +20,9 @@ interface Props {
 const ZOOMS: Zoom[] = ['fit', 1, 2, 4, 8];
 
 /** Keyboard and screen-reader route to everything the mouse can do on the pictures. */
-export function PixelControls({ layer, cursor, max, zoom, onLayer, onCursor, onZoom }: Props): ReactNode {
+export function PixelControls({
+  layer, cursor, max, zoom, layout, onLayout, onLayer, onCursor, onZoom,
+}: Props): ReactNode {
   const { t } = useContent();
   const id = useId();
   const clampTo = (value: string, limit: number): number =>
@@ -51,6 +57,16 @@ export function PixelControls({ layer, cursor, max, zoom, onLayer, onCursor, onZ
             ))}
           </select>
         </div>
+        {onLayout ? (
+          <div className="param">
+            <label htmlFor={`${id}-layout`}>{t('inspector.comparison')}</label>
+            <select id={`${id}-layout`} value={layout}
+              onChange={(e) => onLayout(e.target.value === 'single' ? 'single' : 'both')}>
+              <option value="both">{t('inspector.comparison.both')}</option>
+              <option value="single">{t('inspector.comparison.single')}</option>
+            </select>
+          </div>
+        ) : null}
       </div>
     </div>
   );

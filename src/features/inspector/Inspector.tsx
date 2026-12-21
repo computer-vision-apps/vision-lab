@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { useContent } from '../../content/context';
-import { formKey, useLab } from '../../lab/labContext';
+import { useLab } from '../../lab/labContext';
 import { InspectorResults } from './InspectorResults';
-import { OperatorPanel } from './OperatorPanel';
 import { RunStatus } from './RunStatus';
+import { SourceControls } from './SourceControls';
 
 export type Tab = 'gallery' | 'inspector' | 'video' | 'results' | 'harness' | 'help';
 
@@ -39,32 +39,6 @@ function Notice({ message, action, target, onNavigate }: NoticeProps): ReactNode
   );
 }
 
-function ControlColumn({ onNavigate }: Props): ReactNode {
-  const { t } = useContent();
-  const { source, catalog, preset } = useLab();
-  if (source && catalog.status === 'ready') {
-    return (
-      <OperatorPanel
-        key={formKey(source, preset)}
-        kind="image"
-        operators={catalog.operators.filter((op) => op.kind === 'image')}
-        suggestion={source.kind === 'sample' ? source.sample : null}
-        maxRepeats={catalog.limits.timingRepeats}
-      />
-    );
-  }
-  return (
-    <div className="card stack">
-      <p>{source ? t('common.loading') : t('inspector.noSourceForRun')}</p>
-      {source ? null : (
-        <button type="button" onClick={() => onNavigate('gallery')}>
-          {t('inspector.goGallery')}
-        </button>
-      )}
-    </div>
-  );
-}
-
 export function Inspector({ onNavigate }: Props): ReactNode {
   const { t } = useContent();
   const { source, current } = useLab();
@@ -82,10 +56,10 @@ export function Inspector({ onNavigate }: Props): ReactNode {
         {t('inspector.heading')}
       </h2>
       <div className="inspector-grid">
-        <ControlColumn onNavigate={onNavigate} />
+        <SourceControls kind="image" onGallery={() => onNavigate('gallery')} />
         <div className="stack">
           <RunStatus />
-          {current ? <InspectorResults current={current} /> : <NoResultYet />}
+          {current ? <InspectorResults key={current.experimentId} current={current} /> : <NoResultYet />}
         </div>
       </div>
     </section>

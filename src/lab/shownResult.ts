@@ -1,4 +1,4 @@
-import type { ExperimentView, RunRequest } from '../api/schemas';
+import type { ExperimentView, RunRequest, SampleInfo } from '../api/schemas';
 import type { FormPreset, SourceChoice } from './labContext';
 import type { CatalogState } from './useCatalog';
 import type { RunState } from './useExperimentRun';
@@ -51,11 +51,11 @@ export function rememberFile(files: Map<string, SourceChoice>, view: ExperimentV
 /** The input a result was made from, when this page can still provide it; null when it must be chosen again. */
 export function sourceOf(
   view: ExperimentView,
-  catalog: CatalogState,
+  catalog: CatalogState<readonly SampleInfo[]>,
   files: Map<string, SourceChoice>,
 ): SourceChoice | null {
   if (view.input.source !== 'sample') return files.get(view.experimentId) ?? null;
-  const sample = catalog.status === 'ready' ? catalog.samples.find((s) => s.id === view.input.name) : undefined;
+  const sample = catalog.status === 'ready' ? catalog.data.find((s) => s.id === view.input.name) : undefined;
   return sample ? { kind: 'sample', sample } : null;
 }
 

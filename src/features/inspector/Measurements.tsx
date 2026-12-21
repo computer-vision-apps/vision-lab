@@ -207,6 +207,7 @@ export function Measurements({ measurements }: { measurements: Bag }): ReactNode
   return (
     <section className="card stack" aria-labelledby="measure-heading">
       <h3 id="measure-heading">{t('measure.heading')}</h3>
+      {Array.isArray(measurements['top5']) ? <p>{t('measure.classifierInterpretation')}</p> : null}
       {scalars.length > 0 ? (
         <dl className="kv">
           {scalars.map(({ label, value }) => (
