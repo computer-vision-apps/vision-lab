@@ -1,4 +1,4 @@
-# Dependency audit against OSV (https://osv.dev). STATUS: written, never run on GitHub.
+# Dependency audit against OSV (https://osv.dev).
 # Runs weekly and on demand, and on pull requests that change a lock file, so a new advisory is noticed even when
 # nobody is pushing. tools/audit_deps.py uses only the Python standard library and sends package names and versions
 # to api.osv.dev; nothing else leaves the runner. It exits 1 on a finding and 2 when it could not get a trustworthy
