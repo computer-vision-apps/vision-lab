@@ -36,7 +36,7 @@ or build the container.
 From a fresh clone in PowerShell on Windows 11:
 
 ```powershell
-git clone --branch v3/fixes https://github.com/computer-vision-apps/vision-lab.git
+git clone https://github.com/computer-vision-apps/vision-lab.git
 cd vision-lab
 python -m venv .venv
 .venv\Scripts\python -m pip install --require-hashes -r backend/requirements-build.lock.txt -r backend/requirements-dev.lock.txt
@@ -50,11 +50,11 @@ npm run serve                                     # then open http://127.0.0.1:8
 On macOS or Linux use `.venv/bin/python` (not tested). With Docker instead: `docker compose up --build vision-lab`.
 From the command line: `.venv\Scripts\vision-lab run --op hough_lines --in samples/arcade-lines.jpg --out lines.png`.
 
-The published `v3/fixes` ref at `86c45e9` contains separate-photo alignment. For that lesson, open the ISO
+To align two separate photos, open the ISO
 12800 strawberry photo, select **Keypoints and homography**, then choose `samples/strawberries-iso125.jpg`
 as the second photo. **Run** shows whether the fit found enough agreeing matches.
 
-In the current local build, **Upload a picture or video** focuses the file picker from the top of Gallery.
+**Upload a picture or video** focuses the file picker from the top of Gallery.
 Vision Lab checks whether the server is local or a public demo before offering the picker and before sending a
 file. If the mode check fails, use **Retry server mode**. When only the samples fail to load, **Try again**
 reloads the sample list independently. The public demo warning stays visible while the mode is verified.
